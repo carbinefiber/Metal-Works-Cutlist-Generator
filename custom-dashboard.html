@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Dashboard</title>
+<style>
+:root {
+  --bg: #0d1117; --bg2: #161b22; --bg3: #1e232b;
+  --text: #c9d1d9; --text2: #8b949e; --accent: #58a6ff;
+  --green: #3fb950; --red: #f85149; --amber: #d29922;
+  --card-bg: rgba(22,27,34,0.9); --card-border: rgba(88,166,255,0.15);
+  --card-hover: rgba(88,166,255,0.08);
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--text);
+  min-height: 100vh;
+}
+
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; background: var(--bg2); border-bottom: 1px solid var(--card-border);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 20px; }
+.header h1 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.header h1 .logo { color: var(--accent); }
+.tabs { display: flex; gap: 4px; }
+.tab-btn {
+  padding: 6px 16px; border: 1px solid var(--card-border); background: transparent;
+  color: var(--text2); border-radius: 6px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 500; transition: all 0.2s;
+}
+.tab-btn:hover { background: var(--card-hover); color: var(--text); }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.theme-select, .refresh-btn {
+  padding: 6px 12px; border: 1px solid var(--card-border);
+  background: var(--bg3); color: var(--text); border-radius: 6px; cursor: pointer; font-size: 0.82rem;
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+.card {
+  background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 16px 18px; transition: all 0.2s; cursor: pointer; position: relative;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); border-color: var(--accent); }
+.card.online .card-indicator { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse-green 2s ease-in-out infinite; }
+.card.offline .card-indicator { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.card.slow .card-indicator { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: pulse-green 1s ease-in-out infinite; }
+.card.unknown .card-indicator { background: #555; }
+@keyframes pulse-green { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+.card-top { display: flex; align-items: center; gap: 12px; }
+.card-icon {
+  width: 36px; height: 36px; border-radius: 8px; background: var(--bg3);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+}
+.card-info { flex: 1; }
+.card-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+.card-url { font-size: 0.72rem; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.card-indicator {
+  width: 10px; height: 10px; border-radius: 50%; background: #555; flex-shrink: 0;
+}
+.card-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-border);
+}
+.card-latency { font-size: 0.72rem; font-weight: 600; color: var(--text2); }
+.card-link { font-size: 0.72rem; color: var(--accent); text-decoration: none; }
+.card-link:hover { text-decoration: underline; }
+
+/* Edit-mode card actions */
+.card-actions {
+  position: absolute; top: 8px; right: 8px; display: none; gap: 4px;
+}
+.edit-mode .card-actions { display: flex; }
+.card-actions button {
+  width: 24px; height: 24px; border: none; border-radius: 4px; cursor: pointer;
+  font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+  background: var(--bg3); color: var(--text2); transition: all 0.15s;
+}
+.card-actions button:hover { color: var(--text); background: var(--bg2); }
+.card-actions .del-btn:hover { color: var(--red); background: rgba(248,81,73,0.1); }
+
+.edit-mode .card { border: 1px dashed rgba(88,166,255,0.3); cursor: grab; }
+.edit-mode .card:active { cursor: grabbing; }
+.edit-mode .card.dragging { opacity: 0.5; transform: scale(1.05); border-color: var(--accent); }
+.edit-mode .card.drag-over { border-color: var(--green); background: rgba(63,185,80,0.05); }
+
+.section-header { max-width: 1400px; margin: 24px auto 0; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+.section-header h2 { font-size: 0.95rem; font-weight: 600; color: var(--text2); }
+.status-bar { display: flex; align-items: center; gap: 16px; font-size: 0.78rem; color: var(--text2); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.status-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.status-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.status-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+.discovery-panel { max-width: 1400px; margin: 20px auto; padding: 0 24px; }
+.discovery-panel .card { padding: 14px 18px; }
+.discovery-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.discovery-row input, .discovery-row select {
+  padding: 6px 10px; border: 1px solid var(--card-border);
+  background: var(--bg3); color: var(--text); border-radius: 6px; font-size: 0.82rem;
+}
+.discovery-row input { flex: 1; min-width: 120px; }
+.btn-primary {
+  padding: 6px 14px; border: 1px solid var(--accent); background: var(--accent);
+  color: #fff; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+}
+.btn-primary:hover { filter: brightness(1.15); }
+.btn-secondary {
+  padding: 6px 14px; border: 1px solid var(--card-border); background: var(--bg3);
+  color: var(--text); border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500;
+}
+.btn-secondary:hover { background: var(--card-hover); }
+.btn-danger {
+  padding: 6px 14px; border: 1px solid var(--red); background: rgba(248,81,73,0.1);
+  color: var(--red); border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500;
+}
+.btn-danger:hover { background: rgba(248,81,73,0.2); }
+.discovery-panel h3 { font-size: 0.88rem; margin-bottom: 10px; color: var(--accent); }
+
+/* Edit mode toggle */
+.edit-toggle {
+  padding: 6px 12px; border: 1px solid var(--amber); background: rgba(210,153,34,0.1);
+  color: var(--amber); border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+}
+.edit-toggle.active { background: var(--amber); color: #000; }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 24px; width: 400px; max-width: 90vw; max-height: 80vh; overflow-y: auto;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+}
+.modal h3 { font-size: 1rem; margin-bottom: 16px; color: var(--accent); }
+.modal label { display: block; font-size: 0.82rem; color: var(--text2); margin-bottom: 4px; margin-top: 12px; }
+.modal input, .modal select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--card-border);
+  background: var(--bg3); color: var(--text); border-radius: 6px; font-size: 0.85rem;
+}
+.modal .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+
+@media (max-width: 768px) {
+  .header { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .grid { grid-template-columns: 1fr; padding: 16px; }
+  .section-header, .discovery-panel { padding: 0 16px; }
+}
+
+/* Themes */
+body.light {
+  --bg:#f6f8fa;--bg2:#fff;--bg3:#e8ecf0;--text:#1f2328;--text2:#6e7781;--accent:#0969da;
+  --green:#1a7f37;--red:#cf222e;--amber:#9a6700;--card-bg:rgba(255,255,255,0.9);
+  --card-border:rgba(0,0,0,0.08);
+}
+body.cyberpunk {
+  --bg:#0a0a0f;--bg2:#0d0d18;--bg3:#151525;--text:#e0ffed;--text2:#7dd3a0;
+  --accent:#ff0080;--green:#00ff41;--red:#ff0055;--amber:#ffaa00;
+  --card-border:rgba(255,0,128,0.2);
+}
+body.cyberpunk .card { border-color:rgba(255,0,128,0.15); box-shadow:0 0 8px rgba(255,0,128,0.08); }
+body.cyberpunk .card:hover { box-shadow:0 0 20px rgba(255,0,128,0.2),0 8px 24px rgba(0,0,0,0.6); }
+body.cyberpunk .card-icon { background:rgba(255,0,128,0.1); }
+body.matrix {
+  --bg:#0a0a0a;--bg2:#0d0d0d;--bg3:#1a1a1a;--text:#00ff41;--text2:#008020;
+  --accent:#00ff41;--green:#00ff41;--red:#ff0000;--amber:#ffff00;
+  --card-border:rgba(0,255,65,0.15);--font:'Courier New',monospace;
+}
+body.matrix .card { border-left:2px solid rgba(0,255,65,0.3); }
+body.matrix .card:hover { box-shadow:0 0 12px rgba(0,255,65,0.15); }
+body.matrix .card-icon { background:rgba(0,255,65,0.08); }
+body.glass {
+  --bg:linear-gradient(135deg,#667eea,#764ba2);--bg2:rgba(255,255,255,0.15);
+  --bg3:rgba(255,255,255,0.1);--text:#fff;--text2:rgba(255,255,255,0.7);
+  --accent:#ffd700;--green:#00e676;--red:#ff1744;--amber:#ffea00;
+  --card-border:rgba(255,255,255,0.2);
+}
+body.glass .card { backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px); }
+body.glass .header { backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px); }
+body.sunset {
+  --bg:#1a0a0a;--bg2:#2d1212;--bg3:#3d1c1c;--text:#ffeedd;--text2:#cc9988;
+  --accent:#ff6644;--green:#44cc88;--red:#ff4466;--amber:#ffaa44;
+  --card-border:rgba(255,102,68,0.15);
+}
+body.minimal {
+  --bg:#fff;--bg2:#f8f9fa;--bg3:#e9ecef;--text:#212529;--text2:#86878a;
+  --accent:#007bff;--green:#28a745;--red:#dc3545;--amber:#ffc107;
+  --card-border:#dee2e6;--card-bg:rgba(255,255,255,1);
+}
+body.minimal .card { border:1px solid var(--card-border); }
+body.theme-retro {
+  --bg:#0a1a0a;--bg2:#0d1f0d;--bg3:#132b13;--text:#33ff33;--text2:#1a991a;
+  --accent:#33ff33;--green:#33ff33;--red:#ff3333;--amber:#ffff33;
+  --card-border:rgba(51,255,51,0.2);--font:'Courier New',monospace;--radius:4px;--radius-sm:4px;
+}
+body.theme-retro .card { border:1px solid rgba(51,255,51,0.3); border-left:3px solid var(--green); }
+body.theme-retro .card:hover { border-left-color:#88ff88; }
+body.theme-retro h1 { text-shadow:0 0 4px var(--green); }
+body.theme-retro .tab-btn.active { border:1px solid var(--green); text-shadow:0 0 4px var(--green); }
+
+/* Dracula */
+body.theme-dracula {
+  --bg:#282a36;--bg2:#1e1f29;--bg3:#44475a;--text:#f8f8f2;--text2:#6272a4;
+  --accent:#ff79c6;--green:#50fa7b;--red:#ff5555;--amber:#f1fa8c;
+  --card-border:rgba(255,121,198,0.15);--card-hover:rgba(255,121,198,0.08);
+  --font:'Cascadia Code','Fira Code',monospace;
+}
+body.theme-dracula .card { border-color:rgba(255,121,198,0.12); }
+body.theme-dracula .card:hover { border-color:rgba(255,121,198,0.3); box-shadow:0 0 12px rgba(255,121,198,0.1); }
+body.theme-dracula .card-icon { background:rgba(255,121,198,0.1); }
+body.theme-dracula .tab-btn.active { background:var(--accent); color:var(--bg); }
+
+/* Nord */
+body.theme-nord {
+  --bg:#2e3440;--bg2:#3b4252;--bg3:#434c5e;--text:#eceff4;--text2:#616e8d;--accent:#88c1d0;--green:#a3be8c;
+  --red:#bf616a;--amber:#d9a446;
+  --card-border:rgba(136,193,208,0.12);--card-hover:rgba(136,193,208,0.06);
+  --font:'JetBrains Mono','Fira Code',monospace;
+}
+body.theme-nord .card { border-color:rgba(136,193,208,0.1); }
+body.theme-nord .card:hover { border-color:rgba(136,193,208,0.25); box-shadow:0 2px 16px rgba(136,193,208,0.08); }
+body.theme-nord .card-icon { background:rgba(136,193,208,0.08); }
+body.theme-nord .tab-btn.active { background:var(--accent); color:var(--bg2); }
+
+/* Peach */
+body.theme-peach {
+  --bg:#fdf6f0;--bg2:#fff8f3;--bg3:#f5ebe0;--text:#4a3728;--text2:#a68a64;
+  --accent:#d4845c;--green:#6b9e4b;--red:#c24e3e;--amber:#c49032;--card-border:#e8dcc8;
+  --card-bg:rgba(255,255,255,0.85);
+  --font:'Georgia','Noto Serif',serif;
+}
+body.theme-peach .card { border-color:var(--card-border); box-shadow:0 2px 8px rgba(74,55,40,0.06); }
+body.theme-peach .card:hover { box-shadow:0 4px 16px rgba(74,55,40,0.12); }
+body.theme-peach .card-icon { background:rgba(212,132,92,0.1); }
+
+/* Synthwave */
+body.theme-synthwave {
+  --bg:#1a0a2e;--bg2:#2d1254;--bg3:#3d1a6e;--text:#e0d0ff;--text2:#a080d0;
+  --accent:#ff00ff;--green:#00ffcc;--red:#ff3366;--amber:#ffcc00;
+  --card-border:rgba(255,0,255,0.15);--card-hover:rgba(255,0,255,0.06);
+  --font:'Orbitron','Exo 2',sans-serif;
+}
+body.theme-synthwave .card {
+  border-color:rgba(255,0,255,0.12);
+  background:linear-gradient(135deg,rgba(26,10,46,0.9),rgba(45,18,84,0.9));
+  box-shadow:0 0 12px rgba(255,0,255,0.08),0 0 24px rgba(0,255,204,0.04);
+}
+body.theme-synthwave .card:hover {
+  border-color:rgba(255,0,255,0.3);
+  box-shadow:0 0 20px rgba(255,0,255,0.2),0 0 40px rgba(0,255,204,0.1),0 8px 32px rgba(0,0,0,0.5);
+}
+body.theme-synthwave .card-icon { background:rgba(255,0,255,0.08); }
+body.theme-synthwave .header h1 .logo { text-shadow:0 0 10px var(--accent),0 0 20px var(--accent); }
+body.theme-synthwave .tab-btn.active {
+  background:var(--accent);
+  text-shadow:0 0 8px var(--accent);
+  box-shadow:0 0 16px rgba(255,0,255,0.4);
+}
+
+/* Forest */
+body.theme-forest {
+  --bg:#1a2e1a;--bg2:#243424;--bg3:#2e4a2e;--text:#d0e8c0;--text2:#80a060;
+  --accent:#4caf50;--green:#66bb6a;--red:#ef5350;--amber:#ffca28;
+  --card-border:rgba(76,175,80,0.12);--card-hover:rgba(76,175,80,0.06);
+  --font:'Nunito','Segoe UI',sans-serif;
+}
+body.theme-forest .card { border-color:rgba(76,175,80,0.1); }
+body.theme-forest .card:hover { border-color:rgba(76,175,80,0.25); box-shadow:0 2px 16px rgba(76,175,80,0.1); }
+body.theme-forest .card-icon { background:rgba(76,175,80,0.1); }
+body.theme-forest .tab-btn.active { background:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1><span class="logo">◈</span> Dashboard</h1>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="header-right">
+    <button class="edit-toggle" id="editToggle">✏️ Edit Mode</button>
+    <select class="theme-select" id="themeSelect">
+      <option value="dark">🌑 Dark</option>
+      <option value="light">☀️ Light</option>
+      <option value="cyberpunk">🌆 Cyberpunk</option>
+      <option value="matrix">💚 Matrix</option>
+      <option value="glass">💎 Glass</option>
+      <option value="sunset">🌅 Sunset</option>
+      <option value="minimal">⚪ Minimal</option>
+      <option value="theme-retro">💚 Retro Terminal</option>
+      <option value="theme-dracula">🧛 Dracula</option>
+      <option value="theme-nord">❄️ Nord</option>
+      <option value="theme-peach">🍑 Peach</option>
+      <option value="theme-synthwave">🌃 Synthwave</option>
+      <option value="theme-forest">🌲 Forest</option>
+    </select>
+    <button class="refresh-btn" id="refreshBtn">⟳ Scan All</button>
+  </div>
+</div>
+
+<div class="discovery-panel">
+  <div class="card">
+    <h3>🔍 Auto-Discover Services</h3>
+    <div class="discovery-row">
+      <input type="text" id="discoverUrl" placeholder="Enter URL to add (e.g. http://192.168.1.50:3000)">
+      <input type="text" id="discoverName" placeholder="Name" style="max-width:180px">
+      <input type="text" id="discoverPage" placeholder="Page" style="max-width:140px">
+      <button class="btn-primary" id="addFromDiscover">+ Add</button>
+    </div>
+    <div class="discovery-row">
+      <span style="font-size:0.78rem;color:var(--text2)">Quick scan known IPs:</span>
+      <select id="quickScan">
+        <option value="deepcool">DeepCool LAN</option>
+        <option value="omv">OMV Network</option>
+        <option value="all">All Networks</option>
+      </select>
+      <button class="btn-primary" id="quickScanBtn">Scan</button>
+    </div>
+  </div>
+</div>
+
+<div class="section-header">
+  <h2 id="sectionTitle">Services</h2>
+  <div class="status-bar">
+    <span id="statusSummary"><span class="status-dot amber"></span> &nbsp;Scanning...</span>
+    <span id="lastScan">Last: --</span>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Edit Service</h3>
+    <label>Name</label>
+    <input type="text" id="modalName">
+    <label>URL</label>
+    <input type="text" id="modalUrl">
+    <label>Icon (emoji)</label>
+    <input type="text" id="modalIcon">
+    <label>Page / Group</label>
+    <input type="text" id="modalPage">
+    <div class="modal-actions">
+      <button class="btn-danger" id="modalDelete">🗑 Delete</button>
+      <button class="btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalSave">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = [
+  { name: "DeepCool Whisper", url: "http://100.123.174.17:5000", icon: "🎙️", page: "DeepCool" },
+  { name: "DeepCool Chat", url: "http://100.123.174.17:8700", icon: "💬", page: "DeepCool" },
+  { name: "DeepCool Embed", url: "http://100.123.174.17:8701", icon: "🧠", page: "DeepCool" },
+  { name: "DeepCool Open Notebook", url: "http://100.123.174.17:3000", icon: "📖", page: "DeepCool" },
+  { name: "DeepCool ComfyUI", url: "http://100.123.174.17:8188", icon: "🎨", page: "DeepCool" },
+  { name: "DeepCool Task Manager", url: "http://100.123.174.17:8080", icon: "✅", page: "DeepCool" },
+  { name: "OMV NAS", url: "http://192.168.1.34", icon: "📦", page: "OMV NAS" },
+  { name: "OMV Dashy", url: "http://192.168.1.34:4000", icon: "🖼️", page: "OMV NAS" },
+  { name: "OMV Home Assistant", url: "http://192.168.1.34:8123", icon: "🏠", page: "OMV NAS" },
+  { name: "OMV Gitea", url: "http://192.168.1.34:3000", icon: "📝", page: "OMV NAS" },
+  { name: "OMV Syncthing", url: "http://192.168.1.34:8384", icon: "🔄", page: "OMV NAS" },
+  { name: "OMV Unimus", url: "http://192.168.1.34:8090", icon: "🔧", page: "OMV NAS" },
+  { name: "OMV Dashboard", url: "http://192.168.1.34:18750", icon: "◈", page: "OMV NAS" },
+];
+
+const SCAN_TARGETS = {
+  deepcool: { name:"DeepCool", ip:"100.123.174.17", ports:[5000,8700,8701,3000,8080,8188,8082,3001,3002,8000,9090], icon:"🖥️" },
+  omv: { name:"OMV", ip:"192.168.1.34", ports:[80,443,4000,8123,3000,8384,8090,9443,9090,5000,8080,18750], icon:"📦" }
+};
+
+let services = CONFIG.map(s => ({ ...s, status: 'unknown', ms: undefined }));
+let activeTab = CONFIG[0]?.page || "All";
+let lastScanTime = null;
+let editMode = false;
+let editingIndex = -1;
+let dragSrcIndex = -1;
+
+// Load localStorage overrides (user additions, edits, reorders)
+const STORAGE_KEY = 'dashboard-services';
+const loadCustomServices = () => {
+  try {
+    const custom = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(custom) && custom.length > 0) {
+      // Merge: replace matching by URL, add new, keep custom order
+      const customUrls = new Set(custom.map(s => s.url));
+      const base = CONFIG.map(s => ({ ...s, status: s.status || 'unknown', ms: s.ms }));
+      const merged = custom.filter(c => customUrls.has(c.url)).map(c => ({ ...c, status: 'unknown', ms: undefined }));
+      // Add base services not in custom (new ones from CONFIG update)
+      base.forEach(b => { if (!customUrls.has(b.url)) merged.push(b); });
+      return merged;
+    }
+  } catch {}
+  return base;
+};
+const saveCustomServices = () => {
+  // Save non-CONFIG services + any edited versions
+  const baseUrls = new Set(CONFIG.map(s => s.url));
+  const toSave = services.filter(s => {
+    const base = CONFIG.find(b => b.url === s.url);
+    if (!base) return true; // brand new
+    return base.name !== s.name || base.icon !== s.icon || base.page !== s.page;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+};
+
+/* ═══════════════════════════════════════════
+   PORT SCAN — Image() based detection
+   ═══════════════════════════════════════════ */
+async function scanServiceUrl(url, timeout=3000) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const timer = setTimeout(() => { img.src = ''; resolve({ up: false, ms: 0 }); }, timeout);
+    const img = new Image();
+    img.onload = () => { clearTimeout(timer); resolve({ up: true, ms: Math.round(performance.now()-start)}); };
+    img.onerror = () => { clearTimeout(timer); resolve({ up: true, ms: Math.round(performance.now()-start)}); };
+    img.src = url;
+  });
+}
+
+async function scanAll() {
+  const filtered = activeTab === "All" ? services : services.filter(s => s.page === activeTab);
+  filtered.forEach((s) => { s.status = 'unknown'; s.ms = undefined; });
+  renderGrid();
+  const promises = filtered.map((s) =>
+    scanServiceUrl(s.url, 3000).then((result) => {
+      s.status = result.up ? (result.ms < 500 ? 'up' : 'slow') : 'down';
+      s.ms = result.ms || 0;
+    })
+  );
+  await Promise.all(promises);
+  lastScanTime = new Date().toLocaleTimeString();
+  renderGrid();
+  updateSummary();
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderTabs() {
+  const pages = ["All", ...new Set(services.map(s => s.page))];
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = pages.map(p =>
+    `<button class="tab-btn ${p===activeTab?'active':''}" onclick="switchTab('${p}')">${p}</button>`
+  ).join('');
+}
+
+function switchTab(page) {
+  activeTab = page;
+  renderTabs();
+  renderGrid();
+}
+
+function renderGrid() {
+  const filtered = activeTab === "All"
+    ? services
+    : services.filter(s => s.page === activeTab);
+
+  document.getElementById('sectionTitle').textContent =
+    `${activeTab} (${filtered.length})`;
+
+  document.getElementById('grid').innerHTML = filtered.map((s, idx) => {
+    const globalIdx = services.indexOf(s);
+    const isUp = s.status === 'up';
+    const isDown = s.status === 'down';
+    const isSlow = s.status === 'slow';
+    const isUnknown = s.status === 'unknown';
+    const cardClass = isUp ? 'online' : isSlow ? 'slow' : isDown ? 'offline' : 'unknown';
+    const latText = isUnknown ? 'Scanning...' :
+                    s.ms !== undefined ? `${s.ms}ms` : 'Checking...';
+
+    return `<div class="card ${cardClass}"
+           data-index="${globalIdx}"
+           onclick="if(!editMode) window.open('${s.url}','_blank')"
+           ondblclick="${editMode ? `openEditModal(${globalIdx})` : ''}">
+        <div class="card-actions">
+          <button title="Edit" onclick="event.stopPropagation(); openEditModal(${globalIdx})">✏️</button>
+          <button class="del-btn" title="Delete" onclick="event.stopPropagation(); deleteService(${globalIdx})">🗑️</button>
+        </div>
+        <div class="card-top">
+          <div class="card-icon">${s.icon || '🔗'}</div>
+          <div class="card-info">
+            <div class="card-name">${s.name}</div>
+            <div class="card-url">${s.url}</div>
+          </div>
+          <div class="card-indicator"></div>
+        </div>
+        <div class="card-bottom">
+          <span class="card-latency">${latText}</span>
+          <a class="card-link" href="${s.url}" target="_blank" onclick="event.stopPropagation()">Open ↗</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateSummary();
+}
+
+function updateSummary() {
+  const online = services.filter(s => s.status === 'up').length;
+  const total = services.length;
+  const summary = document.getElementById('statusSummary');
+  const lastScan = document.getElementById('lastScan');
+  let dotClass = 'amber';
+  if (total > 0 && online === total) dotClass = 'green';
+  else if (online > 0) dotClass = 'amber';
+  else if (online === 0 && total > 0) dotClass = 'red';
+  summary.innerHTML = `<span class="status-dot ${dotClass}"></span>&nbsp; ${online}/${total} Online`;
+  lastScan.textContent = lastScanTime ? `Last: ${lastScanTime}` : 'Last: --';
+}
+
+// ═══════════════════════════════════════════
+// EDIT MODE
+// ═══════════════════════════════════════════
+document.getElementById('editToggle').addEventListener('click', () => {
+  editMode = !editMode;
+  const btn = document.getElementById('editToggle');
+  btn.classList.toggle('active', editMode);
+  btn.textContent = editMode ? '✅ Done' : '✏️ Edit Mode';
+  document.body.classList.toggle('edit-mode', editMode);
+});
+
+// ═══════════════════════════════════════════
+// POINTER-DROP — floating card that follows pointer
+// ═══════════════════════════════════════════
+let pointerDragActive = false;
+let pointerDragStart = -1;
+let pointerDragTarget = -1;
+let dragPlaceholder = null;
+let dragClone = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let pointerX = 0;
+let pointerY = 0;
+let rafId = null;
+
+const gridEl = document.getElementById('grid');
+if (gridEl) gridEl.style.touchAction = 'none';
+
+function startDrag(card, e) {
+  pointerDragActive = true;
+  pointerDragStart = -1;
+  pointerDragTarget = -1;
+
+  const idx = parseInt(card.dataset.index, 10);
+  pointerDragStart = idx;
+  pointerDragTarget = idx;
+
+  const rect = card.getBoundingClientRect();
+  dragOffsetX = e.clientX - rect.left;
+  dragOffsetY = e.clientY - rect.top;
+
+  // Placeholder keeps grid layout intact
+  dragPlaceholder = document.createElement('div');
+  dragPlaceholder.style.height = rect.height + 'px';
+  card.style.display = 'none';
+  card.parentNode.insertBefore(dragPlaceholder, card);
+
+  // Floating clone — follows pointer
+  dragClone = card.cloneNode(true);
+  dragClone.style.display = 'block';
+  dragClone.style.position = 'fixed';
+  dragClone.style.left = (e.clientX - dragOffsetX) + 'px';
+  dragClone.style.top = (e.clientY - dragOffsetY) + 'px';
+  dragClone.style.width = rect.width + 'px';
+  dragClone.style.transform = 'rotate(2deg) scale(1.05)';
+  dragClone.style.zIndex = '9999';
+  dragClone.style.pointerEvents = 'none';
+  dragClone.style.boxShadow = '0 12px 32px rgba(0,0,0,0.4)';
+  dragClone.style.transition = 'none';
+  document.body.appendChild(dragClone);
+
+  e.preventDefault();
+
+  // Start RAF loop for smooth movement
+  pointerX = e.clientX;
+  pointerY = e.clientY;
+  function animate() {
+    if (!dragClone) return;
+    dragClone.style.left = (pointerX - dragOffsetX) + 'px';
+    dragClone.style.top = (pointerY - dragOffsetY) + 'px';
+    rafId = requestAnimationFrame(animate);
+  }
+  rafId = requestAnimationFrame(animate);
+
+  // Attach move/stop listeners
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('pointercancel', onPointerCancel);
+}
+
+function onPointerMove(e) {
+  pointerX = e.clientX;
+  pointerY = e.clientY;
+  e.preventDefault();
+
+  if (!pointerDragActive || !dragClone) return;
+
+  // Highlight nearest card
+  const cards = [...gridEl.querySelectorAll('.card')];
+  let nearest = pointerDragTarget;
+  let minDist = Infinity;
+
+  cards.forEach(c => c.classList.remove('drag-over'));
+
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+    if (dist < minDist) {
+      minDist = dist;
+      nearest = i;
+    }
+  });
+
+  if (nearest !== pointerDragStart && minDist < 80) {
+    cards[nearest]?.classList.add('drag-over');
+  }
+
+  pointerDragTarget = nearest;
+}
+
+function onPointerUp(e) {
+  if (!pointerDragActive) return;
+  pointerDragActive = false;
+
+  if (pointerDragTarget !== pointerDragStart) {
+    const item = services.splice(pointerDragStart, 1)[0];
+    services.splice(pointerDragTarget, 0, item);
+    saveCustomServices();
+  }
+
+  // Stop RAF
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+
+  // Remove clone
+  if (dragClone) {
+    dragClone.remove();
+    dragClone = null;
+  }
+
+  // Remove placeholder
+  if (dragPlaceholder) {
+    dragPlaceholder.remove();
+    dragPlaceholder = null;
+  }
+
+  // Cleanup listeners
+  document.removeEventListener('pointermove', onPointerMove);
+  document.removeEventListener('pointerup', onPointerUp);
+  document.removeEventListener('pointercancel', onPointerCancel);
+
+  // Re-render once with final order
+  renderGrid();
+  pointerDragStart = -1;
+  pointerDragTarget = -1;
+}
+
+function onPointerCancel(e) {
+  // If pointer is cancelled (e.g., touch event), cancel the drag
+  if (pointerDragActive) {
+    pointerDragActive = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (dragClone) {
+      dragClone.remove();
+      dragClone = null;
+    }
+    if (dragPlaceholder) {
+      dragPlaceholder.remove();
+      dragPlaceholder = null;
+    }
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerCancel);
+    renderGrid();
+    pointerDragStart = -1;
+    pointerDragTarget = -1;
+  }
+}
+
+// Attach pointerdown to grid
+gridEl.addEventListener('pointerdown', function (e) {
+  if (!editMode) return;
+  const card = e.target.closest('.card');
+  if (!card || e.target.closest('.card-actions button')) return;
+  startDrag(card, e);
+}, { passive: false });
+
+// ═══════════════════════════════════════════
+// MODAL EDIT / DELETE
+// ═══════════════════════════════════════════
+function openEditModal(idx) {
+  editingIndex = idx;
+  const s = services[idx];
+  document.getElementById('modalTitle').textContent = 'Edit Service';
+  document.getElementById('modalName').value = s.name;
+  document.getElementById('modalUrl').value = s.url;
+  document.getElementById('modalIcon').value = s.icon || '🔗';
+  document.getElementById('modalPage').value = s.page;
+  document.getElementById('modalDelete').style.display = 'block';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openAddModal() {
+  editingIndex = -1;
+  document.getElementById('modalTitle').textContent = 'Add Service';
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalUrl').value = '';
+  document.getElementById('modalIcon').value = '🔗';
+  document.getElementById('modalPage').value = '';
+  document.getElementById('modalDelete').style.display = 'none';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingIndex = -1;
+}
+
+function saveService() {
+  const name = document.getElementById('modalName').value.trim();
+  const url = document.getElementById('modalUrl').value.trim();
+  const icon = document.getElementById('modalIcon').value.trim() || '🔗';
+  const page = document.getElementById('modalPage').value.trim() || 'Other';
+  if (!name || !url) return;
+
+  if (editingIndex >= 0) {
+    // Edit existing
+    services[editingIndex].name = name;
+    services[editingIndex].url = url;
+    services[editingIndex].icon = icon;
+    services[editingIndex].page = page;
+  } else {
+    // Add new
+    services.push({ name, url, icon, page, status: 'unknown', ms: undefined });
+  }
+  saveCustomServices();
+  renderTabs();
+  renderGrid();
+  closeModal();
+}
+
+function deleteService(idx) {
+  if (!confirm(`Remove "${services[idx].name}" from dashboard? (This won't touch the file)`, 'Cancel', 'Remove')) return;
+  services.splice(idx, 1);
+  saveCustomServices();
+  renderTabs();
+  renderGrid();
+}
+
+document.getElementById('modalSave').addEventListener('click', saveService);
+document.getElementById('modalCancel').addEventListener('click', closeModal);
+document.getElementById('modalDelete').addEventListener('click', () => {
+  if (editingIndex >= 0 && confirm(`Delete "${services[editingIndex].name}"?`)) {
+    services.splice(editingIndex, 1);
+    saveCustomServices();
+    renderTabs();
+    renderGrid();
+    closeModal();
+  }
+});
+
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// ═══════════════════════════════════════════
+// AUTO-DISCOVERY
+// ═══════════════════════════════════════════
+async function scanPorts(target) {
+  const { ip, ports, name, icon } = target;
+  const newFound = [];
+  const promises = ports.map(async (port) => {
+    const url = `http://${ip}:${port}`;
+    try {
+      const result = await scanServiceUrl(url, 2000);
+      if (result.up) {
+        const exists = services.find(s => s.url === url);
+        if (!exists) {
+          services.push({ name:`${name} ${port}`, url, icon, page: name, status: 'unknown', ms: undefined });
+          newFound.push(url);
+        }
+      }
+    } catch {}
+  });
+  await Promise.all(promises);
+  saveCustomServices();
+  renderTabs();
+  renderGrid();
+  return newFound;
+}
+
+// ═══════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════
+document.getElementById('themeSelect').addEventListener('change', (e) => {
+  document.body.className = e.target.value;
+  localStorage.setItem('dashboard-theme', e.target.value);
+});
+
+document.getElementById('refreshBtn').addEventListener('click', scanAll);
+
+document.getElementById('addFromDiscover').addEventListener('click', () => {
+  const url = document.getElementById('discoverUrl').value.trim();
+  const name = document.getElementById('discoverName').value.trim() || url.split('://')[1]?.split(':')[0]?.replace('www.','');
+  const page = document.getElementById('discoverPage').value.trim() || "Other";
+  if (!url) return;
+  services.push({ name, url, icon: '🔗', page, status: 'unknown', ms: undefined });
+  document.getElementById('discoverUrl').value = '';
+  document.getElementById('discoverName').value = '';
+  document.getElementById('discoverPage').value = '';
+  saveCustomServices();
+  renderTabs();
+  renderGrid();
+});
+
+document.getElementById('quickScanBtn').addEventListener('click', () => {
+  const target = document.getElementById('quickScan').value;
+  if (target === 'all') {
+    scanPorts(SCAN_TARGETS.deepcool);
+    scanPorts(SCAN_TARGETS.omv);
+  } else {
+    scanPorts(SCAN_TARGETS[target]);
+  }
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+const savedTheme = localStorage.getItem('dashboard-theme');
+if (savedTheme) {
+  document.body.className = savedTheme;
+  document.getElementById('themeSelect').value = savedTheme;
+}
+
+renderTabs();
+renderGrid();
+scanAll();
+setInterval(scanAll, 30000);
+</script>
+</body>
+</html>
