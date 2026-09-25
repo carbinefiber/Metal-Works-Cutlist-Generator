@@ -308,12 +308,19 @@ def create_notebook(channel_name, notebook_base=None):
         notebooks = response.json()
         
         # Derive a clean slug from channel name
-        slug = channel_name.lower().strip().replace(" ", "-").replace(",", "").replace(".", "")
+        slug = channel_name.lower().strip().replace(" ", "-").replace(",", "").replace(".", "").replace("'", "")
         slug = slug[:30]  # max length
         
         # Check if channel already has a notebook
+        # Match by: channel name contains slug, or notebook name contains key parts of channel name
+        words = channel_name.lower().split()
+        key_words = [w for w in words if len(w) > 2 and w not in ('the', 'and', 'for')]
+        
         for nb in notebooks:
-            if slug in nb["name"].lower() or channel_name.lower() in nb["name"].lower():
+            nb_lower = nb["name"].lower()
+            # Check if any key word from channel name appears in notebook name
+            match = any(kw in nb_lower for kw in key_words) or channel_name.lower().split(",")[0] in nb_lower
+            if match:
                 print(f"  Using existing notebook: {nb['name']}")
                 return nb
         
@@ -324,7 +331,7 @@ def create_notebook(channel_name, notebook_base=None):
             json={"name": nb_name, "description": f"Therapy content from YouTube channel: {channel_name}"},
             timeout=10
         )
-        if response.status_code == 201:
+        if response.status_code in (201, 200):
             nb = response.json()
             print(f"  Created new notebook: {nb['name']} (id: {nb['id']})")
             return nb
