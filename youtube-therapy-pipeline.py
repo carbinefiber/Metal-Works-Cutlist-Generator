@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 YouTube Therapy Channel Pipeline
-=================================
+==================================
 Fetch channel videos → Transcribe → Summarize → Save to Open Notebook
 
 Usage:
@@ -11,7 +11,8 @@ Prerequisites:
     - YouTube Data API v3 key (free, 10K units/day)
     - LLM at 172.26.16.1:8700 (Qwen3.6)
     - Open Notebook at localhost:5055
-    - yt-dlp (pip install yt-dlp) — optional, only for audio download
+    - WhisperX at 127.0.0.1:7860 (whisper-webui-wrapper, proxies to Windows AMD GPU)
+    - yt-dlp (pip install yt-dlp) — for audio download when no YouTube captions exist
 """
 
 import argparse
@@ -27,6 +28,7 @@ from pathlib import Path
 YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 LLM_URL = "http://172.26.16.1:8700"
 ON_URL = "http://localhost:5055"
+WHISPERX_URL = "http://127.0.0.1:7860"
 OUTPUT_DIR = Path("/tmp/therapy-pipeline")
 OUTPUT_DIR.mkdir(exist_ok=True)
 API_KEY_FILE = os.path.expanduser("~/.youtube-api-key")
@@ -66,16 +68,13 @@ def resolve_handle(handle, api_key):
     """Convert @handle to channel ID via YouTube API.
     Uses videosList API to get the channel from a recent video.
     """
-    # Search for a recent video by this channel
     url = f"{YT_API_BASE}/search?part=snippet&q={handle}&type=video&order=date&maxResults=1&key={api_key}"
     data = api_request(url)
     if data and data.get("items"):
         snippet = data["items"][0].get("snippet", {})
-        # Check if channelId is in the snippet (newer API format)
         cid = snippet.get("channelId")
         if cid:
             return cid
-        # Fallback: use resource's channel ID if available
         resource = data["items"][0].get("id", {})
         return resource.get("channelId", "")
     print(f"  ERROR: Could not resolve handle '{handle}'")
@@ -136,7 +135,7 @@ def fetch_transcript_direct(video_id):
         from youtube_transcript_api import YouTubeTranscriptApi, YouTubeTranscriptApiException
         api = YouTubeTranscriptApi()
 
-        # Try multiple language combinations with retries
+        # Try multiple language combinations
         for lang_combo in [["en", "en-gb"], ["en"], ["en-au", "en-gb"], None]:
             try:
                 transcript = api.fetch(video_id, languages=lang_combo)
@@ -194,12 +193,12 @@ def download_audio(video_id, output_dir=OUTPUT_DIR):
         return None
 
 
-def transcribe_with_whisperx(audio_path, whisperx_url="http://127.0.0.1:7860"):
+def transcribe_with_whisperx(audio_path, whisperx_url=WHISPERX_URL):
     """Send audio to local WhisperX API for transcription."""
     try:
         import requests
     except ImportError:
-        print("  ERROR: requests not installed. Install with: pip install requests")
+        print("  ERROR: requests not installed")
         return None
 
     if not audio_path or not os.path.exists(audio_path):
@@ -216,8 +215,6 @@ def transcribe_with_whisperx(audio_path, whisperx_url="http://127.0.0.1:7860"):
         if response.status_code == 200:
             data = response.json()
             # Handle both API formats:
-            # Format 1 (whisper-webui-wrapper): {"text": "...", "segments": [...]}
-            # Format 2 (OMV WhisperX): {"transcript": [...], "duration": ...}
             if "text" in data and "segments" in data:
                 full_text = " ".join(seg["text"] for seg in data["segments"])
                 result = {
@@ -237,13 +234,133 @@ def transcribe_with_whisperx(audio_path, whisperx_url="http://127.0.0.1:7860"):
                     "language": data.get("language", "en"),
                 }
             else:
-                print(f"  WhisperX unexpected response format: {list(data.keys())}")
+                print(f"  WhisperX unexpected response: {list(data.keys())}")
                 return None
         else:
             print(f"  WhisperX error: {response.status_code} - {response.text[:200]}")
             return None
     except Exception as e:
         print(f"  Transcription failed: {e}")
+        return None
+
+
+def check_whisperx_running():
+    """Check if the WhisperX service at port 7860 is running."""
+    try:
+        import requests
+        r = requests.get(f"{WHISPERX_URL}/api/health", timeout=5)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def start_whisperx():
+    """Start the WhisperX service if it's not running."""
+    if check_whisperx_running():
+        print("  WhisperX already running")
+        return True
+
+    print("  WhisperX service not running, attempting to start...")
+    try:
+        import subprocess
+        # Find the python executable and app.py location
+        # The service runs whisper-webui-wrapper/app.py
+        app_py = os.path.expanduser("~/whisper-webui-wrapper/app.py")
+        if not os.path.exists(app_py):
+            print("  ERROR: whisper-webui-wrapper/app.py not found")
+            return False
+
+        # Try to find a python interpreter
+        python_path = os.path.expanduser("~/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/bin/python3.11")
+        if not os.path.exists(python_path):
+            # Try other python paths
+            for candidate in [
+                os.path.expanduser("~/.local/share/uv/python/cpython-3.12.*/linux-x86_64-gnu/bin/python3.12"),
+                "/usr/bin/python3",
+            ]:
+                import glob
+                matches = glob.glob(candidate)
+                if matches and os.path.exists(matches[0]):
+                    python_path = matches[0]
+                    break
+            else:
+                python_path = None
+
+        if not python_path or not os.path.exists(python_path):
+            print("  ERROR: No suitable Python interpreter found")
+            return False
+
+        # Start the service in the background
+        env = os.environ.copy()
+        env["WHISPER_PROXY_URL"] = "http://172.26.16.1:18700/whisper-gpu"
+
+        proc = subprocess.Popen(
+            [python_path, app_py],
+            cwd=os.path.dirname(app_py),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        # Wait for service to be ready
+        for attempt in range(20):
+            if check_whisperx_running():
+                print("  WhisperX started successfully")
+                return True
+            time.sleep(1)
+
+        print("  WARNING: WhisperX process started but didn't become ready in time")
+        return False
+    except Exception as e:
+        print(f"  ERROR starting WhisperX: {e}")
+        return False
+
+
+def auto_transcribe(video):
+    """Auto-transcribe a video: try direct captions first, fall back to WhisperX.
+
+    Returns:
+        dict with 'transcript' (text), 'source' ('direct' or 'whisperx'), or None
+    """
+    video_id = video["video_id"]
+
+    # Step 1: Try YouTube captions (fast, no download needed)
+    print(f"    Attempting YouTube caption fetch...")
+    result = fetch_transcript_direct(video_id)
+    if result:
+        print(f"    ✅ YouTube caption found")
+        return {"transcript": result["text"], "source": "direct"}
+
+    # Step 2: No caption — try WhisperX (requires audio download + GPU transcription)
+    print(f"    No caption — attempting WhisperX transcription...")
+
+    # Check and start WhisperX if needed
+    if not check_whisperx_running():
+        print(f"    WhisperX not running, starting...")
+        if not start_whisperx():
+            print(f"    ⚠ WhisperX could not start, skipping WhisperX fallback")
+            return None
+
+    # Download audio
+    audio_path = download_audio(video_id)
+    if not audio_path:
+        print(f"    Audio download failed, skipping")
+        return None
+
+    # Transcribe
+    whisper_result = transcribe_with_whisperx(audio_path)
+
+    # Clean up audio file
+    try:
+        os.remove(audio_path)
+    except:
+        pass
+
+    if whisper_result:
+        print(f"    ✅ WhisperX transcription complete")
+        return {"transcript": whisper_result["text"], "source": "whisperx"}
+    else:
+        print(f"    WhisperX transcription failed")
         return None
 
 
@@ -312,7 +429,7 @@ Keep the analysis professional, clinical, and well-structured. Use markdown form
 
 def create_notebook(channel_name, notebook_base=None):
     """Create or find an Open Notebook per channel.
-    
+
     Naming convention: 'Therapy (ChannelName)' or just channel slug.
     Falls back to base name if none found.
     """
@@ -322,16 +439,15 @@ def create_notebook(channel_name, notebook_base=None):
         if response.status_code != 200:
             return None
         notebooks = response.json()
-        
+
         # Derive a clean slug from channel name
         slug = channel_name.lower().strip().replace(" ", "-").replace(",", "").replace(".", "").replace("'", "")
         slug = slug[:30]  # max length
-        
+
         # Check if channel already has a notebook
-        # Match by: channel name contains slug, or notebook name contains key parts of channel name
         words = channel_name.lower().split()
         key_words = [w for w in words if len(w) > 2 and w not in ('the', 'and', 'for')]
-        
+
         for nb in notebooks:
             nb_lower = nb["name"].lower()
             # Check if any key word from channel name appears in notebook name
@@ -339,7 +455,7 @@ def create_notebook(channel_name, notebook_base=None):
             if match:
                 print(f"  Using existing notebook: {nb['name']}")
                 return nb
-        
+
         # Create new notebook
         nb_name = f"Therapy ({channel_name[:30]})"
         response = requests.post(
@@ -428,8 +544,6 @@ def main():
     parser.add_argument("channel", help="YouTube channel ID or @handle")
     parser.add_argument("api_key", nargs="?", default=None, help="YouTube API key (or ~/.youtube-api-key is used)")
     parser.add_argument("--videos", type=int, default=50, help="Max videos to process (default: 50)")
-    parser.add_argument("--transcribe", choices=["direct", "whisperx"], default="direct",
-                        help="Transcription method: direct (youtube-transcript-api) or whisperx (OMV GPU)")
     parser.add_argument("--no-summarize", action="store_true", help="Skip LLM summarization")
     parser.add_argument("--no-notebook", action="store_true", help="Skip saving to Open Notebook")
     parser.add_argument("--batch", type=int, default=5,
@@ -439,6 +553,8 @@ def main():
     parser.add_argument("--outline-only", action="store_true", help="Only fetch video list and save outline")
     parser.add_argument("--batched", action="store_true",
                         help="Process in batches of --batch size, saving to ON after each batch")
+    parser.add_argument("--whisperx-only", action="store_true",
+                        help="Skip YouTube caption fetch, only use WhisperX for audio transcription")
     args = parser.parse_args()
 
     print("=" * 60)
@@ -457,7 +573,6 @@ def main():
     # Step 2: Fetch video list (respect --videos limit)
     print(f"\n[2/6] Fetching video list (max {args.videos})...")
     channel_name, all_videos = fetch_channel_videos(channel_id, api_key, args.videos)
-    # Only process up to args.videos videos
     videos = all_videos[:args.videos]
     print(f"  Channel: {channel_name}")
     print(f"  Processing {len(videos)} videos")
@@ -484,50 +599,27 @@ def main():
         print(f"{'=' * 60}")
         return
 
-    # Step 3: Transcribe
-    print(f"\n[3/6] Transcribing via {args.transcribe}...")
-    if args.transcribe == "whisperx":
-        for i, video in enumerate(videos, 1):
-            print(f"  [{i}/{len(videos)}] {video['title'][:50]}...")
-            audio_path = download_audio(video["video_id"])
-            if audio_path:
-                result = transcribe_with_whisperx(audio_path)
-                if result:
-                    video["transcript"] = result["text"]
-                    transcript_path = OUTPUT_DIR / f"{video['video_id']}_transcript.txt"
-                    with open(transcript_path, "w") as f:
-                        f.write(result["text"])
-                    print(f"    Transcribed ({result['duration']}s): {video['title'][:40]}...")
-                    try:
-                        os.remove(audio_path)
-                    except:
-                        pass
-                else:
-                    video["transcript"] = None
-            else:
-                video["transcript"] = None
-            time.sleep(2)
-    else:
-        # Direct transcript fetch (no audio download needed)
-        for i, video in enumerate(videos, 1):
-            print(f"  [{i}/{len(videos)}] {video['title'][:50]}...")
-            # Retry with exponential backoff for rate limiting
-            result = None
-            for attempt in range(5):
-                result = fetch_transcript_direct(video["video_id"])
-                if result:
-                    break
-                time.sleep(3 * (attempt + 1))
-            if result:
-                video["transcript"] = result["text"]
-                transcript_path = OUTPUT_DIR / f"{video['video_id']}_transcript.txt"
-                with open(transcript_path, "w") as f:
-                    f.write(result["text"])
-                print(f"    Transcript fetched: {video['title'][:40]}...")
-            else:
-                video["transcript"] = None
-                print(f"    No transcript available")
-            time.sleep(1)
+    # Check WhisperX status before starting transcription
+    print(f"\n[2.8/6] WhisperX service: {'✅ Running' if check_whisperx_running() else '⚠ Not running'}")
+    if not args.whisperx_only and not check_whisperx_running():
+        print("  (WhisperX not needed unless captions are missing)")
+
+    # Step 3: Auto-transcribe (direct captions → WhisperX fallback)
+    print(f"\n[3/6] Auto-transcribing (caption → WhisperX fallback)...")
+    for i, video in enumerate(videos, 1):
+        print(f"  [{i}/{len(videos)}] {video['title'][:50]}...")
+        result = auto_transcribe(video)
+        if result and result.get("transcript"):
+            video["transcript"] = result["transcript"]
+            transcript_path = OUTPUT_DIR / f"{video['video_id']}_transcript.txt"
+            with open(transcript_path, "w") as f:
+                f.write(result["transcript"])
+            video["transcript_source"] = result["source"]
+            print(f"    Source: {result['source']}")
+        else:
+            video["transcript"] = None
+            print(f"    Skipped (no transcript available)")
+        time.sleep(1)  # Rate limit YouTube API
 
     # Step 4: Summarize
     if not args.no_summarize:
@@ -538,11 +630,10 @@ def main():
                 summary = summarize_with_llm(video["title"], video["transcript"])
                 video["summary"] = summary
                 if summary:
-                    # Save summary to file
                     summary_path = OUTPUT_DIR / f"{video['video_id']}_summary.txt"
                     with open(summary_path, "w") as f:
                         f.write(f"# {video['title']}\n\n{summary}")
-                    print(f"    Summarized: {video['title'][:40]}...")
+                    print(f"    Summarized")
                 else:
                     print(f"    Summarization failed")
             else:
@@ -557,7 +648,6 @@ def main():
     if not args.no_notebook:
         print(f"\n[5/6] Saving to Open Notebook...")
         if args.batched and args.batch > 0:
-            # Process in batches
             for batch_start in range(0, len(videos), args.batch):
                 batch = videos[batch_start:batch_start + args.batch]
                 batch_num = batch_start // args.batch + 1
@@ -568,24 +658,22 @@ def main():
                         print(f"  [{idx}/{len(videos)}] Saving: {video['title'][:50]}...")
                         success = save_to_open_notebook(video["title"], video["summary"], channel_notebook)
                         if success:
-                            print(f"    Saved to Open Notebook")
+                            print(f"    Saved")
                         else:
-                            print(f"    Failed to save")
+                            print(f"    Failed")
                     else:
                         print(f"  [{idx}/{len(videos)}] Skipping (no summary): {video['title'][:30]}...")
         else:
-            # Save all at once
             for i, video in enumerate(videos, 1):
                 if video.get("summary"):
                     print(f"  [{i}/{len(videos)}] Saving: {video['title'][:50]}...")
                     success = save_to_open_notebook(video["title"], video["summary"], channel_notebook)
                     if success:
-                        print(f"    Saved to Open Notebook")
+                        print(f"    Saved")
                     else:
-                        print(f"    Failed to save")
+                        print(f"    Failed")
                 else:
                     print(f"  [{i}/{len(videos)}] Skipping (no summary): {video['title'][:30]}...")
-            time.sleep(1)
     else:
         print(f"\n[5/6] Skipping Open Notebook (--no-notebook)")
 
@@ -594,8 +682,12 @@ def main():
     print("Pipeline complete!")
     print(f"  Videos processed: {len(videos)}")
     with_transcript = sum(1 for v in videos if v.get("transcript"))
+    with_direct = sum(1 for v in videos if v.get("transcript") and v.get("transcript_source") == "direct")
+    with_whisperx = sum(1 for v in videos if v.get("transcript") and v.get("transcript_source") == "whisperx")
     with_summary = sum(1 for v in videos if v.get("summary"))
-    print(f"  With transcripts: {with_transcript}")
+    print(f"  With YouTube captions: {with_direct}")
+    print(f"  With WhisperX transcription: {with_whisperx}")
+    print(f"  Total with transcripts: {with_transcript}")
     print(f"  With summaries: {with_summary}")
     print(f"  Outline saved: {outline_path}")
     if channel_notebook:
