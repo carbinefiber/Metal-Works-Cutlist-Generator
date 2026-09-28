@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Otakon Voice Notifier</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Task Reminders</string>
+    <string name="notification_channel_description">Brief notification when a task reminder plays</string>
+    <string name="notification_title">Otakon Voice Notifier</string>
+    <string name="notification_content">Monitoring tasks…</string>
+
+    <!-- UI -->
+    <string name="ui_no_tasks">No upcoming tasks</string>
+    <string name="ui_muted">Muted</string>
+    <string name="ui_active">Active</string>
+    <string name="ui_bluetooth_not_connected">Bluetooth not connected</string>
+    <string name="ui_bluetooth_connected">Bluetooth connected</string>
+    <string name="ui_polling_status">Polling: every %d min</string>
+    <string name="ui_last_check">Last check: %s</string>
+    <string name="ui_settings">Settings</string>
+
+    <!-- Service -->
+    <string name="foreground_service_name">Otakon Polling Service</string>
+    <string name="foreground_service_content">Monitoring tasks for reminders</string>
+</resources>
