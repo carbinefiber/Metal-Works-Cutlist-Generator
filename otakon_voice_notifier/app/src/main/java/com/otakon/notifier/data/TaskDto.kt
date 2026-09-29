@@ -4,8 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Data class matching the Task Manager API response.
- * Endpoint: GET http://192.168.1.12:8080/api/tasks
+ * Internal task format used by the UI.
+ * Mapped from RawTask after API fetch.
  */
 @Serializable
 data class Task(
@@ -16,4 +16,18 @@ data class Task(
     @SerialName("priority") val priority: Int,
     @SerialName("status") val status: String,
     @SerialName("category_id") val categoryId: Long? = null
+)
+
+/**
+ * Raw API response from the Task Manager.
+ * Endpoint: GET /api/toggle?done=false
+ * Fields: id (Long), text (String), done (Boolean), deadline (String), description (String)
+ */
+@Serializable
+data class RawTask(
+    val id: Long,
+    val text: String,
+    val done: Boolean,
+    val deadline: String? = null,
+    val description: String = ""
 )
