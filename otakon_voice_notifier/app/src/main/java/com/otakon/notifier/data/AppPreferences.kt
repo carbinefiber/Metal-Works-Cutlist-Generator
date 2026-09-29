@@ -25,6 +25,8 @@ class AppPreferences(private val context: Context) {
         private const val KEY_MUTED = "is_muted"
         private const val KEY_DND_ACTIVE = "is_dnd_active"
         private const val KEY_BT_CONNECTED = "is_bt_connected"
+        private const val KEY_VOICEBOX_URL = "voicebox_url"
+        private const val KEY_OUTPUT_SOURCE = "output_source"
         private const val NOTIFIED_PREFIX = "notified_"
         private const val NOTIFIED_DATE_PREFIX = "notified_date_"
     }
@@ -46,6 +48,40 @@ class AppPreferences(private val context: Context) {
             putBoolean(KEY_MUTED, muted)
         }
         Log.d(TAG, "Mute ${if (muted) "enabled" else "disabled"}")
+    }
+
+    /**
+     * Get VoiceBox API URL.
+     * @return the full URL, defaults to Tailscale IP.
+     */
+    fun getVoiceBoxUrl(): String {
+        return preferences.getString(KEY_VOICEBOX_URL, "http://100.123.174.17:17493")
+                ?: "http://100.123.174.17:17493"
+    }
+
+    /**
+     * Set VoiceBox API URL.
+     * @param url the full URL including http/https.
+     */
+    fun setVoiceBoxUrl(url: String) {
+        preferences.edit {
+            putString(KEY_VOICEBOX_URL, url)
+        }
+        Log.d(TAG, "VoiceBox URL set to: $url")
+    }
+
+    /**
+     * Audio output source constants.
+     */
+    fun getOutputSource(): String {
+        return preferences.getString(KEY_OUTPUT_SOURCE, "speaker") ?: "speaker"
+    }
+
+    fun setOutputSource(source: String) {
+        preferences.edit {
+            putString(KEY_OUTPUT_SOURCE, source)
+        }
+        Log.d(TAG, "Output source set to: $source")
     }
 
     /**

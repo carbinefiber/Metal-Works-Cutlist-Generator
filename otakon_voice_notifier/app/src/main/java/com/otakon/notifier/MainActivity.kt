@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -22,7 +23,12 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import kotlinx.coroutines.*
+import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -36,7 +42,6 @@ import com.otakon.notifier.data.TaskApiRepository
 import com.otakon.notifier.service.PollingService
 
 private const val TAG = "OtakonNotifer"
-private const val VOICEBOX_URL = "http://100.123.174.17:17493"
 
 class MainActivity : AppCompatActivity() {
 
@@ -49,6 +54,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var apiRepo: TaskApiRepository
     private lateinit var preferences: AppPreferences
+    private lateinit var audioManager: AudioManager
 
     // UI refs
     private lateinit var statusBadge: TextView
@@ -58,11 +64,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tasksContainer: LinearLayout
     private lateinit var tasksEmpty: TextView
     private lateinit var lastCheckText: TextView
+    private lateinit var btnSettings: Button
     private var tasks: List<Task> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
         // Init data layer
         apiRepo = TaskApiRepository(applicationContext)
@@ -86,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         tasksContainer = findViewById(R.id.tasksContainer)
         tasksEmpty = findViewById(R.id.tasksEmpty)
         lastCheckText = findViewById(R.id.lastCheckText)
+        btnSettings = findViewById(R.id.btnSettings)
 
         // Mute toggle
         isMuted = preferences.isMuted()
@@ -97,9 +107,9 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, if (isMuted) "Muted" else "Unmuted", Toast.LENGTH_SHORT).show()
         }
 
-        // VoiceBox test
+        // VoiceBox test — uses phonetic pronunciation
         findViewById<Button>(R.id.btnTestVoicebox)?.setOnClickListener {
-            playVoiceBox("This is a test of Otakon VoiceBox voice")
+            playVoiceBox("This is a test of the Otakon voice")
         }
 
         // Speak last notification (uses TTS fallback)
@@ -116,6 +126,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnClearHistory)?.setOnClickListener {
             preferences.clearNotificationHistory()
             Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
+        }
+
+        // Settings button
+        btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
 
         // Check Bluetooth
@@ -211,7 +226,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         speakBtn.setOnClickListener {
-            playVoiceBox("Reminder: ${task.title}. ${task.description ?: ""}")
+            // Phonetically spell "Otakon" as "awtu-kon"
+            val speechText = "Reminder: ${task.title}. ${task.description ?: ""}"
+                    .replace(Regex("otakon", RegexOption.IGNORE_CASE), "awtu-kon")
+            playVoiceBox(speechText)
         }
         row.addView(speakBtn)
 
@@ -225,41 +243,62 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        Log.d(TAG, "playVoiceBox: generating audio via VoiceBox API")
+        // Phonetically spell "Otakon" as "awtu-kon" in the speech text
+        val phoneticText = text.replace(Regex("otakon", RegexOption.IGNORE_CASE), "awtu-kon")
+
+        Log.d(TAG, "playVoiceBox: generating audio via VoiceBox API — \"$phoneticText\"")
         Toast.makeText(this, "Generating audio...", Toast.LENGTH_SHORT).show()
 
         Thread {
             try {
+                // Get URL from preferences (not hardcoded)
+                val vbUrl = preferences.getVoiceBoxUrl()
+                Log.d(TAG, "Using VoiceBox URL: $vbUrl")
+
+                // Create OkHttp client with timeouts
+                val okHttpClient = OkHttpClient.Builder()
+                    .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+
+                val profile = when (preferences.getOutputSource()) {
+                    "bluetooth" -> "Otakon-BT"
+                    "headset" -> "Otakon-Headset"
+                    "default" -> "Otakon-Default"
+                    else -> "Otakon"
+                }
+
+                val jsonBody = """{"text":"$phoneticText","profile":"$profile"}"""
+                Log.d(TAG, "Sending request to: $vbUrl/speak with JSON: $jsonBody")
+                val mediaType = "application/json; charset=utf-8".toMediaType()
+                val body = jsonBody.toRequestBody(mediaType)
+
                 // Step 1: POST /speak
-                val speakUrl = URL("$VOICEBOX_URL/speak")
-                val conn = speakUrl.openConnection() as HttpURLConnection
-                conn.requestMethod = "POST"
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Type", "application/json")
+                val request = Request.Builder()
+                    .url("$vbUrl/speak")
+                    .post(body)
+                    .header("User-Agent", "OtakonNotifier/1.0")
+                    .build()
 
-                val json = """{"text":"$text","profile":"Otakon"}""".trimIndent()
-                conn.outputStream?.write(json.toByteArray(Charsets.UTF_8))
-
-                val responseCode = conn.responseCode
-                if (responseCode != 200) {
-                    val errStream = conn.errorStream
-                    val err = if (errStream != null) errStream.bufferedReader().readText() else "unknown"
-                    conn.disconnect()
-                    Log.e(TAG, "Speak failed: HTTP $responseCode, error: $err")
+                val response = okHttpClient.newCall(request).execute()
+                if (!response.isSuccessful) {
+                    val err = response.body?.string() ?: "unknown"
+                    Log.e(TAG, "Speak failed: HTTP ${response.code}, error: $err")
+                    response.close()
                     handler.post {
-                        Toast.makeText(this, "VoiceBox error: HTTP $responseCode", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@MainActivity, "VoiceBox error: HTTP ${response.code}\nURL: $vbUrl/speak\nError: $err", Toast.LENGTH_LONG).show()
                     }
                     return@Thread
                 }
 
-                val response = conn.inputStream.bufferedReader().readText()
-                conn.disconnect()
-                Log.d(TAG, "Speak response: $response")
+                val responseText = response.body?.string()
+                Log.d(TAG, "Speak response: $responseText")
+                response.close()
 
                 // Parse the generation ID
-                val genId = parseGenerationId(response)
+                val genId = parseGenerationId(responseText!!)
                 if (genId.isNullOrEmpty()) {
-                    Log.e(TAG, "Failed to parse generation ID from: $response")
+                    Log.e(TAG, "Failed to parse generation ID from: $responseText")
                     handler.post {
                         Toast.makeText(this, "Failed to parse response", Toast.LENGTH_LONG).show()
                     }
@@ -273,17 +312,14 @@ class MainActivity : AppCompatActivity() {
                 for (i in 1..30) {
                     Thread.sleep(1000)
 
-                    val statusUrl = URL("$VOICEBOX_URL/generate/$genId/status")
-                    val statusConn = statusUrl.openConnection() as HttpURLConnection
-                    statusConn.requestMethod = "GET"
+                    val statusRequest = Request.Builder()
+                        .url("$vbUrl/generate/$genId/status")
+                        .get()
+                        .build()
 
-                    val statusResponseCode = statusConn.responseCode
-                    val statusText = if (statusResponseCode == 200) {
-                        statusConn.inputStream.bufferedReader().readText()
-                    } else {
-                        statusConn.errorStream?.bufferedReader()?.readText() ?: "unknown"
-                    }
-                    statusConn.disconnect()
+                    val statusResponse = okHttpClient.newCall(statusRequest).execute()
+                    val statusText = statusResponse.body?.string() ?: "unknown"
+                    statusResponse.close()
 
                     Log.d(TAG, "Status poll #$i: $statusText")
 
@@ -308,22 +344,25 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 // Step 3: GET /audio/{id}
-                val audioUrl = URL("$VOICEBOX_URL/audio/$genId")
-                val audioConn = audioUrl.openConnection() as HttpURLConnection
-                audioConn.requestMethod = "GET"
+                val audioRequest = Request.Builder()
+                    .url("$vbUrl/audio/$genId")
+                    .get()
+                    .build()
 
-                if (audioConn.responseCode != 200) {
-                    val err = audioConn.errorStream?.bufferedReader()?.readText() ?: "unknown"
-                    audioConn.disconnect()
-                    Log.e(TAG, "Audio download failed: HTTP ${audioConn.responseCode}, error: $err")
+                val audioResponse = okHttpClient.newCall(audioRequest).execute()
+                if (!audioResponse.isSuccessful) {
+                    val err = audioResponse.body?.string() ?: "unknown"
+                    Log.e(TAG, "Audio download failed: HTTP ${audioResponse.code}, error: $err")
+                    audioResponse.close()
                     handler.post {
                         Toast.makeText(this, "Audio download failed", Toast.LENGTH_LONG).show()
                     }
                     return@Thread
                 }
 
-                val wavBytes = audioConn.inputStream.readBytes()
-                audioConn.disconnect()
+                val audioBody = audioResponse.body!!
+                val wavBytes = audioBody.bytes()
+                audioResponse.close()
                 Log.d(TAG, "Downloaded ${wavBytes.size} bytes of audio")
 
                 if (wavBytes.isEmpty()) {
@@ -333,7 +372,7 @@ class MainActivity : AppCompatActivity() {
                     return@Thread
                 }
 
-                // Step 4: Write and play
+                // Step 4: Write and play with correct audio routing
                 val tempFile = File(filesDir, "voicebox_audio_${genId}.wav")
                 FileOutputStream(tempFile).use { it.write(wavBytes) }
                 Log.d(TAG, "Wrote audio to: ${tempFile.absolutePath} (${tempFile.length()} bytes)")
@@ -349,6 +388,10 @@ class MainActivity : AppCompatActivity() {
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build()
                     )
+
+                    // Route audio based on output source preference
+                    routeAudioBySource()
+
                     currentPlayer?.setOnCompletionListener {
                         Log.d(TAG, "Audio playback completed")
                         tempFile.delete()
@@ -384,6 +427,56 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    /**
+     * Route audio output based on user preference.
+     * Works on Android 8+ for speaker/Bluetooth/headset routing.
+     */
+    private fun routeAudioBySource() {
+        val source = preferences.getOutputSource()
+        Log.d(TAG, "Routing audio to: $source")
+
+        when (source) {
+            "bluetooth" -> {
+                // Request Bluetooth SCO
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    try {
+                        val available = audioManager::class.java.getMethod("isBluetoothScoAvailableFromCallSource").invoke(audioManager) as Boolean
+                        if (available) {
+                            audioManager.startBluetoothSco()
+                            audioManager.setBluetoothScoOn(true)
+                            Log.d(TAG, "Started Bluetooth SCO audio")
+                        } else {
+                            Log.w(TAG, "Bluetooth SCO not available, falling back to speaker")
+                            audioManager.setSpeakerphoneOn(true)
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to check Bluetooth SCO availability", e)
+                        audioManager.setSpeakerphoneOn(true)
+                    }
+                } else {
+                    audioManager.setSpeakerphoneOn(true)
+                }
+            }
+            "headset" -> {
+                // Route to wired headset or Bluetooth headset
+                audioManager.setSpeakerphoneOn(false)
+                audioManager.setMode(AudioManager.MODE_IN_CALL)
+                Log.d(TAG, "Routed to headset")
+            }
+            "default" -> {
+                audioManager.setSpeakerphoneOn(true)
+                audioManager.setMode(AudioManager.MODE_NORMAL)
+                Log.d(TAG, "Routed to default (speakerphone)")
+            }
+            else -> {
+                // Speaker (default)
+                audioManager.setSpeakerphoneOn(true)
+                audioManager.setMode(AudioManager.MODE_NORMAL)
+                Log.d(TAG, "Routed to speaker")
+            }
+        }
+    }
+
     private fun parseGenerationId(response: String): String? {
         val uuidRegex = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
         return uuidRegex.find(response)?.value
@@ -392,8 +485,10 @@ class MainActivity : AppCompatActivity() {
     // ─── TTS Fallback ──────────────────────────────────────────────
     private fun speakViaTts(text: String) {
         if (tts != null && ttsReady) {
-            tts!!.speak(text, TextToSpeech.QUEUE_FLUSH, null)
-            Log.d(TAG, "Speaking via TTS: $text")
+            // Phonetically spell Otakon
+            val phoneticText = text.replace(Regex("otakon", RegexOption.IGNORE_CASE), "awtu-kon")
+            tts!!.speak(phoneticText, TextToSpeech.QUEUE_FLUSH, null)
+            Log.d(TAG, "Speaking via TTS: $phoneticText")
             Toast.makeText(this, "Playing via default TTS", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "TTS not ready yet", Toast.LENGTH_SHORT).show()
@@ -404,7 +499,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateBluetoothUI() {
         try {
             val bt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val audioManager = getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 audioManager.isBluetoothScoAvailableOffCall || audioManager.isBluetoothA2dpOn
             } else {
                 val btAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter()

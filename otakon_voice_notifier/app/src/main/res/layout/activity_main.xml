@@ -4,12 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#1E1E2E">
+    android:background="#1E1E2E"
+    android:fitsSystemWindows="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
 
         <!-- Status Bar -->
         <LinearLayout
@@ -17,7 +19,10 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:background="#28283E"
-            android:padding="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -202,6 +207,17 @@
                     android:textAllCaps="false"
                     android:textColor="#F5C2E7"
                     android:backgroundTint="#313244"
+                    android:layout_marginTop="8dp" />
+
+                <Button
+                    android:id="@+id/btnSettings"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="⚙️ Settings"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#454B5E"
                     android:layout_marginTop="8dp" />
 
             </LinearLayout>

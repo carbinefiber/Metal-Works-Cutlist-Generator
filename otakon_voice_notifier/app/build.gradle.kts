@@ -65,15 +65,12 @@ dependencies {
     implementation("androidx.core:core-ktx:$coreVersion")
     implementation("androidx.activity:activity-compose:1.9.0")
 
-    // Compose BOM (using explicit versions to avoid dependency resolution issues)
+    // Compose (using explicit versions to avoid dependency resolution issues)
     implementation("androidx.compose.ui:ui:1.7.0")
     implementation("androidx.compose.ui:ui-graphics:1.7.0")
     implementation("androidx.compose.ui:ui-tooling-preview:1.7.0")
     implementation("androidx.compose.material3:material3:1.3.0")
     implementation("androidx.compose.material:material-icons-extended:1.7.0")
-
-    // Compose Icons
-    // Already added above
 
     // Lifecycle
     val lifecycleVersion = "2.8.4"
@@ -87,6 +84,11 @@ dependencies {
 
     // Serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+
+    // OkHttp + Gson for reliable HTTP requests
+    val okhttpVersion = "4.12.0"
+    implementation("com.squareup.okhttp3:okhttp:$okhttpVersion")
+    implementation("com.google.code.gson:gson:2.10.1")
 
     // Material (explicitly added to resolve Theme.MaterialComponents)
     implementation("com.google.android.material:material:1.13.0")
