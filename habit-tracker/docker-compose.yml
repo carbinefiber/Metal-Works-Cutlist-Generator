@@ -1,0 +1,9 @@
+services:
+  habit-tracker:
+    build: .
+    container_name: habit-tracker
+    restart: unless-stopped
+    ports:
+      - "8083:5000"
+    volumes:
+      - ./data:/data
