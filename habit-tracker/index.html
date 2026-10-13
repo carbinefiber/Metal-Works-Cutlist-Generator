@@ -72,38 +72,46 @@
     padding: 12px;
     min-height: 100vh;
     transition: background 0.3s, color 0.3s;
+  
+  /* ===== Theme Engine ===== */
+  :root {
+    --theme-accent: #00d2ff;
+    --theme-accent2: #00e5ff;
   }
+}
   h1 { text-align: center; font-size: 1.4rem; margin: 8px 0 12px; color: var(--accent); }
 
   /* Toolbar */
-  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .edit-bar {
+    display: block; margin-bottom: 10px; text-align: center;
+  }
   #edit-btn {
-    flex: 1; display: block; padding: 12px;
+    display: inline-block; padding: 10px 40px;
     background: var(--bg-btn); color: var(--accent);
     border: 2px solid var(--accent); border-radius: 8px;
     font-size: 1.1rem; text-align: center; cursor: pointer;
   }
   #edit-btn:hover { background: var(--bg-btn-hover); }
   #theme-btn {
-    display: flex; align-items: center; justify-content: center;
-    padding: 10px 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 16px; margin-left: 8px;
     background: var(--bg-btn); color: var(--accent);
     border: 2px solid var(--accent); border-radius: 8px;
-    font-size: 1.2rem; cursor: pointer; min-width: 48px;
+    font-size: 1.2rem; cursor: pointer; min-width: 48px; vertical-align: middle;
   }
   #theme-btn:hover { background: var(--bg-btn-hover); }
 
   /* Week nav */
   .week-nav {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);
   }
   .week-nav button {
     background: var(--bg-btn); border: 1px solid var(--accent); color: var(--accent);
     padding: 4px 12px; border-radius: 4px; cursor: pointer;
   }
   .week-nav .current-week { color: var(--accent); font-weight: bold; }
-  .stats { text-align: right; font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+  .stats { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
 
   /* Group section */
   .group-section {
@@ -193,9 +201,9 @@
 </head>
 <body>
 <h1>Habit Tracker</h1>
-<div class="toolbar">
+<div class="edit-bar">
   <button id="edit-btn">Edit Habits</button>
-  <button id="theme-btn" title="Toggle light/dark">&#9883;</button>
+  <button id="theme-btn">&#9789;</button>
 </div>
 <div class="week-nav">
   <button id="prev-week">&#9664; Prev</button>
@@ -209,6 +217,18 @@
 <div class="modal-overlay" id="menu-overlay">
   <div class="modal">
     <h2>Edit Habits</h2>
+    <!-- Theme Selector -->
+    <div class="theme-dropdown-container" style="margin: 12px 0;">
+      <label style="color: var(--text-primary); font-weight: bold; font-size: 0.95rem;">Theme</label>
+      <select id="theme-select" style="margin-top: 6px; padding: 8px; width: 100%; background: var(--bg-btn); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; font-size: 0.9rem;">
+        <option value="default">Default</option>
+        <option value="sunrise">Sunrise</option>
+        <option value="forest">Forest</option>
+        <option value="ocean">Ocean</option>
+        <option value="sunset">Sunset</option>
+        <option value="teal">Teal</option>
+      </select>
+    </div>
     <div class="group-select">
       <select id="new-habit-group">
         <option value="morning">Morning</option>
@@ -277,6 +297,41 @@ function formatShort(d) {
   if (!d) return '';
   var parts = d.split('-');
   return MONTH_NAMES[parseInt(parts[1])-1] + ' ' + parseInt(parts[2]);
+}
+
+
+
+
+/* ===== Theme Engine ===== */
+var THEMES = {
+  default: { name: 'Default', bg: '#1a1a2e', bgAlt: '#16213e', bgInput: '#1a1a2e', bgTableHead: '#0f3460', bgSection: '#1a1a2e', bgToday: '#1e3a5f', bgTodayChecked: 'rgba(30,58,95,0.45)', bgModal: '#16213e', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#0f3460', bgBtnHover: '#1a4a8a', bgAddBtn: '#00d2ff', textPrimary: '#e0e0e0', textSecondary: '#999', textMuted: '#666', textLink: '#00d2ff', textChecked: '#4caf50', textUnchecked: '#555', textHeader: '#00d2ff', textDelete: '#e74c3c', accent: '#00d2ff', border: '#333', headerMorningBg: '#f39c12', headerMorningFg: '#1a1a2e', headerMiddayBg: '#3498db', headerMiddayFg: '#fff', headerNightBg: '#9b59b6', headerNightFg: '#fff' },
+  sunrise: { name: 'Sunrise', bg: '#2d1b0e', bgAlt: '#3d2517', bgInput: '#2d1b0e', bgTableHead: '#5a3a1e', bgSection: '#2d1b0e', bgToday: '#4a2f10', bgTodayChecked: 'rgba(74,47,16,0.5)', bgModal: '#3d2517', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#5a3a1e', bgBtnHover: '#6d4a28', bgAddBtn: '#ff9800', textPrimary: '#ffecb3', textSecondary: '#ffcc80', textMuted: '#8d6e63', textLink: '#ff9800', textChecked: '#66bb6a', textUnchecked: '#a1887f', textHeader: '#ffeb3b', textDelete: '#ff5722', accent: '#ff9800', border: '#5d4037', headerMorningBg: '#e65100', headerMorningFg: '#fff', headerMiddayBg: '#ff8f00', headerMiddayFg: '#1a1a2e', headerNightBg: '#6a1b9a', headerNightFg: '#fff' },
+  forest: { name: 'Forest', bg: '#0a1f0a', bgAlt: '#142d14', bgInput: '#0a1f0a', bgTableHead: '#1b4d1b', bgSection: '#0a1f0a', bgToday: '#1a3d1a', bgTodayChecked: 'rgba(26,61,26,0.5)', bgModal: '#142d14', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#1b4d1b', bgBtnHover: '#236b23', bgAddBtn: '#4caf50', textPrimary: '#e8f5e9', textSecondary: '#a5d6a7', textMuted: '#4e6e4e', textLink: '#4caf50', textChecked: '#66bb6a', textUnchecked: '#81c784', textHeader: '#cddc34', textDelete: '#f44336', accent: '#4caf50', border: '#2e7d32', headerMorningBg: '#2e7d32', headerMorningFg: '#fff', headerMiddayBg: '#00897b', headerMiddayFg: '#fff', headerNightBg: '#4527a0', headerNightFg: '#fff' },
+  ocean: { name: 'Ocean', bg: '#0a1628', bgAlt: '#0f2236', bgInput: '#0a1628', bgTableHead: '#143751', bgSection: '#0a1628', bgToday: '#154a6e', bgTodayChecked: 'rgba(21,74,110,0.5)', bgModal: '#0f2236', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#143751', bgBtnHover: '#1a4a6e', bgAddBtn: '#0288d1', textPrimary: '#e3f2fd', textSecondary: '#90caf9', textMuted: '#546e7a', textLink: '#0288d1', textChecked: '#4caf50', textUnchecked: '#78909c', textHeader: '#00bcd4', textDelete: '#e53935', accent: '#0288d1', border: '#0d47a1', headerMorningBg: '#0277bd', headerMorningFg: '#fff', headerMiddayBg: '#0097a7', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' },
+  sunset: { name: 'Sunset', bg: '#1a0a1e', bgAlt: '#2d1430', bgInput: '#1a0a1e', bgTableHead: '#4a1a4d', bgSection: '#1a0a1e', bgToday: '#3a1545', bgTodayChecked: 'rgba(58,21,69,0.5)', bgModal: '#2d1430', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#4a1a4d', bgBtnHover: '#5e2060', bgAddBtn: '#e91e63', textPrimary: '#fce4ec', textSecondary: '#f8bbd0', textMuted: '#885e7a', textLink: '#e91e63', textChecked: '#66bb6a', textUnchecked: '#ad1457', textHeader: '#f48fb1', textDelete: '#ff5722', accent: '#e91e63', border: '#4a148c', headerMorningBg: '#d81b60', headerMorningFg: '#fff', headerMiddayBg: '#8e24aa', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' },
+  teal: { name: 'Teal', bg: '#0a1a1a', bgAlt: '#0f2d2d', bgInput: '#0a1a1a', bgTableHead: '#1a4a4a', bgSection: '#0a1a1a', bgToday: '#155050', bgTodayChecked: 'rgba(21,80,80,0.5)', bgModal: '#0f2d2d', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#1a4a4a', bgBtnHover: '#236b6b', bgAddBtn: '#009688', textPrimary: '#e0f2f1', textSecondary: '#80cbc4', textMuted: '#4e6e6e', textLink: '#009688', textChecked: '#4caf50', textUnchecked: '#607d8b', textHeader: '#00bcd4', textDelete: '#f44336', accent: '#009688', border: '#004d40', headerMorningBg: '#00695c', headerMorningFg: '#fff', headerMiddayBg: '#00796b', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' }
+};
+
+var CURRENT_THEME = localStorage.getItem('habit-theme') || 'default';
+
+function applyTheme(themeName) {
+  CURRENT_THEME = themeName;
+  localStorage.setItem('habit-theme', themeName);
+  var t = THEMES[themeName];
+  if (!t) return;
+  var root = document.documentElement.style;
+  var props = ['bg','bgAlt','bgInput','bgTableHead','bgSection','bgToday','bgTodayChecked',
+    'bgModal','bgModalOverlay','bgBtn','bgBtnHover','bgAddBtn',
+    'textPrimary','textSecondary','textMuted','textLink','textChecked','textUnchecked','textHeader','textDelete',
+    'accent','border',
+    'headerMorningBg','headerMorningFg','headerMiddayBg','headerMiddayFg','headerNightBg','headerNightFg'];
+  for (var i = 0; i < props.length; i++) {
+    var cssVar = '--' + props[i];
+    root.setProperty(cssVar, t[props[i]]);
+  }
+  document.body.classList.remove('light');
+  var sel = document.getElementById('theme-select');
+  if (sel) sel.value = themeName;
 }
 
 async function render() {
@@ -547,6 +602,7 @@ document.getElementById('theme-btn').addEventListener('click', function() {
     this.innerHTML = '&#9883;';
   }
 });
+  applyTheme(CURRENT_THEME);
 
 render();
 </script>

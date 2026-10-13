@@ -4,7 +4,7 @@
 import json
 import os
 from datetime import datetime, timedelta
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, Response
 from flask_cors import CORS
 
 app = Flask(__name__, static_folder='.')
@@ -47,7 +47,16 @@ def format_date_short(d):
 
 @app.route('/')
 def serve_html():
-    return send_from_directory('.', 'index.html')
+    with open('index.html', 'r') as f:
+        html = f.read()
+    timestamp = int(datetime.now().timestamp())
+    html = html.replace('<body>', '<body data-bust="' + str(timestamp) + '">', 1)
+    html = html.replace('<script>', '<script data-bust="' + str(timestamp) + '">', 1)
+    return Response(html, mimetype='text/html', headers={
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+    })
 
 @app.route('/api/habits', methods=['GET'])
 def get_habits():
