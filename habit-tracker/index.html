@@ -153,6 +153,7 @@
   .modal {
     background: var(--bg-modal); border: 2px solid var(--accent); border-radius: 12px;
     padding: 20px; width: 90%; max-width: 340px; text-align: center;
+    z-index: 201; pointer-events: auto;
   }
   .modal h2 { color: var(--accent); margin-bottom: 14px; }
   .add-row {
@@ -381,7 +382,7 @@ async function render() {
         var key = allDates[d] || '';
         var ch = checks[key] === true;
         if (ch) gChecked++;
-        html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-habit="' + globalIdx + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">&#9675;</td>';
+        html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-habit="' + globalIdx + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
       }
       html += '</tr>';
     }
@@ -520,10 +521,17 @@ function renderMenuList() {
       var globalIdx = parseInt(btn.getAttribute('data-gidx'));
       var name = allGroups[btn.getAttribute('data-group')][globalIdx].name;
       if (confirm('Delete "' + name + '"?')) {
-        fetch(API_BASE + 'api/habits/' + globalIdx, { method: 'DELETE' }).then(function() {
-          render();
-          renderMenuList();
-        });
+        fetch(API_BASE + 'api/habits/' + globalIdx, { method: 'DELETE' })
+          .then(function(res) {
+            if (res.ok) {
+              render();
+              renderMenuList();
+            }
+          })
+          .catch(function(err) {
+            console.error('Delete failed:', err);
+            alert('Delete failed: ' + err.message);
+          });
       }
     });
   });
@@ -556,6 +564,14 @@ document.getElementById('close-menu').addEventListener('click', function() {
 document.getElementById('menu-overlay').addEventListener('click', function(e) {
   if (e.target === this) hideMenu();
 });
+
+// Stop clicks on modal from bubbling to overlay
+var modal = document.querySelector('.modal');
+if (modal) {
+  modal.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+}
 
 function snapToEndOnToday() {
   var today = new Date();
