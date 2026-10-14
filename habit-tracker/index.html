@@ -501,9 +501,13 @@ function render() {
 
     weekLabel.textContent = data.week_label || 'Today';
 
-    var html = '';
+    // Clear container
+    while (container.firstChild) container.removeChild(container.firstChild);
+
     var totalCells = 0;
     var totalChecked = 0;
+    var todayStr = data.today_date || '';
+    var todayIdx = todayStr && allDates.indexOf(todayStr);
 
     for (var g = 0; g < GROUPS.length; g++) {
       var grp = GROUPS[g];
@@ -512,45 +516,92 @@ function render() {
       var gChecked = 0;
       var gTotal = habs.length * 5;
 
-      html += '<div class="group-section">';
-      html += '<div class="group-header ' + grp + '">';
-      html += '<span>' + label + '</span>';
-      var gPct = gTotal > 0 ? Math.round(gChecked / gTotal * 100) : 0;
-      html += '<span class="pct">' + gPct + '%</span>';
-      html += '</div>';
+      var section = document.createElement('div');
+      section.className = 'group-section';
 
-      html += '<table><thead><tr>';
-      html += '<th class="name-col">' + label + '</th>';
+      var header = document.createElement('div');
+      header.className = 'group-header ' + grp;
+      header.textContent = label;
+      var pctSpan = document.createElement('span');
+      pctSpan.className = 'pct';
+      pctSpan.textContent = '0%';
+      header.appendChild(pctSpan);
+      section.appendChild(header);
+
+      var table = document.createElement('table');
+      var thead = document.createElement('thead');
+      var headRow = document.createElement('tr');
+      var nameTh = document.createElement('th');
+      nameTh.className = 'name-col';
+      nameTh.textContent = label;
+      headRow.appendChild(nameTh);
+
       for (var d = 0; d < 5; d++) {
+        var th = document.createElement('th');
+        th.className = 'day-col';
         if (allDates[d]) {
           var dt = strToDate(allDates[d]);
-          html += '<th class="day-col">' + DAY_NAMES[dt.getDay()] + '</th>';
-        } else {
-          html += '<th class="day-col"></th>';
+          th.textContent = dt && DAY_NAMES[dt.getDay()] || '';
         }
+        headRow.appendChild(th);
       }
-      html += '</tr></thead><tbody>';
+      thead.appendChild(headRow);
+      table.appendChild(thead);
 
+      var tbody = document.createElement('tbody');
       for (var h = 0; h < habs.length; h++) {
         var habit = habs[h];
         var checks = habit.checks || {};
         var uid = habit.uid || String(h);
-        html += '<tr><td class="name-col" title="' + habit.name + '" data-uid="' + uid + '" data-group="' + grp + '">' + habit.name + '</td>';
+
+        var tr = document.createElement('tr');
+        var nameTd = document.createElement('td');
+        nameTd.className = 'name-col';
+        nameTd.setAttribute('data-uid', uid);
+        nameTd.setAttribute('data-group', grp);
+        nameTd.textContent = habit.name;
+        tr.appendChild(nameTd);
+
         for (var d = 0; d < 5; d++) {
           var key = allDates[d] || '';
           var ch = checks[key] === true;
           if (ch) gChecked++;
-          html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-uid="' + uid + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
-        }
-        html += '</tr>';
-      }
 
-      html += '</tbody></table></div>';
+          var td = document.createElement('td');
+          td.className = 'check-cell' + (ch ? ' checked' : '');
+          td.setAttribute('data-uid', uid);
+          td.setAttribute('data-date', key);
+          td.setAttribute('data-day', d);
+          td.setAttribute('data-group', grp);
+          td.textContent = ch ? String.fromCharCode(10003) : String.fromCharCode(9671);
+          td.addEventListener('click', (function(uid2, dateStr) { return function() { toggleCheck(uid2, dateStr); }; })(uid, key));
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      section.appendChild(table);
       totalCells += gTotal;
       totalChecked += gChecked;
-    }
 
-    container.innerHTML = html;
+      // Apply today highlight on this group section
+      if (todayIdx >= 0) {
+        var cells = section.querySelectorAll('.check-cell');
+        for (var ci = 0; ci < cells.length; ci++) {
+          var dayVal = parseInt(cells[ci].getAttribute('data-day'));
+          if (isNaN(dayVal)) continue;
+          if (dayVal === todayIdx) {
+            cells[ci].classList.toggle('today-col', true);
+          }
+        }
+        var nameTds = section.querySelectorAll('td.name-col');
+        if (nameTds.length > 0 && todayIdx === 0) {
+          nameTds[0].classList.toggle('today-col', true);
+        }
+      }
+
+      container.appendChild(section);
+    }
 
     var overallPct = totalCells > 0 ? Math.round(totalChecked / totalCells * 100) : 0;
     var totalHabits = 0;
@@ -558,40 +609,6 @@ function render() {
       totalHabits += allGroups[GROUPS[g]] ? allGroups[GROUPS[g]].length : 0;
     }
     statsEl.textContent = totalHabits + ' habit' + (totalHabits !== 1 ? 's' : '') + ', ' + overallPct + '% overall';
-
-    // Highlight today's column
-    var todayStr = data.today_date || '';
-    if (todayStr) {
-      var todayIdx = allDates.indexOf(todayStr);
-      if (todayIdx >= 0 && todayIdx < 5) {
-        var allTh = container.querySelectorAll('thead th.day-col');
-        var thCount = 0;
-        for (var i = 0; i < allTh.length; i++) {
-          if (allTh[i].classList.contains('day-col') && !allTh[i].classList.contains('name-col')) {
-            if (thCount === todayIdx) {
-              allTh[i].classList.toggle('today-col', true);
-            }
-            thCount++;
-          }
-        }
-        var tds = container.querySelectorAll('.check-cell');
-        for (var t = 0; t < tds.length; t++) {
-          if (parseInt(tds[t].getAttribute('data-day')) === todayIdx) {
-            tds[t].classList.toggle('today-col', true);
-          }
-        }
-      }
-    }
-
-    // Wire up check cells by uid
-    var checkCells = container.querySelectorAll('.check-cell');
-    for (var c = 0; c < checkCells.length; c++) {
-      (function(el, uid, dateStr) {
-        el.addEventListener('click', function() {
-          toggleCheck(uid, dateStr);
-        });
-      })(checkCells[c], checkCells[c].getAttribute('data-uid'), checkCells[c].getAttribute('data-date'));
-    }
   });
 }
 
