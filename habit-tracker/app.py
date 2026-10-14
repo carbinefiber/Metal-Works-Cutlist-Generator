@@ -24,7 +24,12 @@ def ensure_data():
 def load_data():
     ensure_data()
     with open(DATA_FILE, 'r') as f:
-        return json.load(f)
+        data = json.load(f)
+    # Auto-assign uids to habits missing them (migration from _idx-only)
+    for i, habit in enumerate(data['habits']):
+        if not habit.get('uid'):
+            data['habits'][i]['uid'] = str(uuid.uuid4())
+    return data
 
 def save_data(data):
     ensure_data()
