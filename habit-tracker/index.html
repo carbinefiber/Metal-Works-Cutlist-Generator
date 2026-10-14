@@ -1,224 +1,405 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Habit Tracker</title>
 <style>
   :root {
     --bg: #1a1a2e;
-    --bg-alt: #16213e;
-    --bg-input: #1a1a2e;
-    --bg-table-head: #0f3460;
-    --bg-section: #1a1a2e;
-    --bg-today: #1e3a5f;
-    --bg-today-checked: rgba(30,58,95,0.45);
-    --bg-modal: #16213e;
-    --bg-modal-overlay: rgba(0,0,0,0.7);
+    --bg-secondary: #16213e;
     --bg-btn: #0f3460;
-    --bg-btn-hover: #1a4a8a;
-    --bg-add-btn: #00d2ff;
-    --text-primary: #e0e0e0;
-    --text-secondary: #999;
-    --text-muted: #666;
-    --text-link: #00d2ff;
-    --text-checked: #4caf50;
-    --text-unchecked: #555;
-    --text-header: #00d2ff;
-    --text-delete: #e74c3c;
-    --accent: #00d2ff;
-    --border: #333;
-    --header-morning-bg: #f39c12;
-    --header-morning-fg: #1a1a2e;
-    --header-midday-bg: #3498db;
-    --header-midday-fg: #fff;
-    --header-night-bg: #9b59b6;
-    --header-night-fg: #fff;
+    --text-primary: #e4e4e4;
+    --text-secondary: #a0a0a0;
+    --accent: #00d9ff;
+    --accent2: #72efdd;
+    --danger: #ff6b6b;
+    --success: #4ecdc4;
+    --border: #2a2a4e;
+    --shadow: rgba(0,0,0,0.4);
   }
-
-  body.light {
-    --bg: #f5f6fa;
-    --bg-alt: #e8ecf1;
-    --bg-input: #fff;
-    --bg-table-head: #2c3e50;
-    --bg-section: #fff;
-    --bg-today: #d4e6f1;
-    --bg-today-checked: rgba(212,230,241,0.55);
-    --bg-modal: #fff;
-    --bg-modal-overlay: rgba(0,0,0,0.4);
-    --bg-btn: #2c3e50;
-    --bg-btn-hover: #34495e;
-    --bg-add-btn: #2c3e50;
-    --text-primary: #2c3e50;
-    --text-secondary: #666;
-    --text-muted: #999;
-    --text-link: #2c3e50;
-    --text-checked: #27ae60;
-    --text-unchecked: #bbb;
-    --text-header: #ecf0f1;
-    --text-delete: #c0392b;
-    --accent: #2c3e50;
-    --border: #d5d8dc;
-    --header-morning-bg: #f1c40f;
-    --header-midday-bg: #2980b9;
-    --header-night-bg: #8e44ad;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%; width: 100%;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: var(--bg);
     color: var(--text-primary);
-    padding: 12px;
-    min-height: 100vh;
-    transition: background 0.3s, color 0.3s;
-
-  /* ===== Theme Engine ===== */
-  :root {
-    --theme-accent: #00d2ff;
-    --theme-accent2: #00e5ff;
+    font-size: 14px;
+    overflow: hidden;
   }
-}
-  h1 { text-align: center; font-size: 1.4rem; margin: 8px 0 12px; color: var(--accent); }
-
-  /* Toolbar */
+  
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
   .edit-bar {
-    display: block; margin-bottom: 10px; text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
-  #edit-btn {
-    display: inline-block; padding: 10px 40px;
-    background: var(--bg-btn); color: var(--accent);
-    border: 2px solid var(--accent); border-radius: 8px;
-    font-size: 1.1rem; text-align: center; cursor: pointer;
+  
+  .edit-bar button {
+    background: var(--bg-btn);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
   }
-  #edit-btn:hover { background: var(--bg-btn-hover); }
-  #theme-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 10px 16px; margin-left: 8px;
-    background: var(--bg-btn); color: var(--accent);
-    border: 2px solid var(--accent); border-radius: 8px;
-    font-size: 1.2rem; cursor: pointer; min-width: 48px; vertical-align: middle;
-  }
-  #theme-btn:hover { background: var(--bg-btn-hover); }
-
-  /* Week nav */
+  
   .week-nav {
-    display: flex; justify-content: center; align-items: center;
-    gap: 12px; margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
+  
   .week-nav button {
-    background: var(--bg-btn); border: 1px solid var(--accent); color: var(--accent);
-    padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    background: var(--bg-btn);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
   }
-  .week-nav .current-week { color: var(--accent); font-weight: bold; }
-  .stats { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
-
-  /* Group section */
+  
+  .week-nav .current-week {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 14px;
+  }
+  
+  .stats {
+    text-align: center;
+    padding: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  
+  .scroll-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: auto;
+    padding: 0;
+  }
+  
+  .groups-container {
+    display: flex;
+    flex-direction: column;
+  }
+  
   .group-section {
-    margin-bottom: 18px;
-    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    margin-bottom: 16px;
   }
+  
   .group-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 10px; font-weight: bold; font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--bg-secondary);
+    border-bottom: 2px solid var(--border);
   }
-  .group-header.morning { background: var(--header-morning-bg); color: var(--header-morning-fg); }
-  .group-header.midday  { background: var(--header-midday-bg); color: var(--header-midday-fg); }
-  .group-header.night   { background: var(--header-night-bg); color: var(--header-night-fg); }
-  .group-header .pct { font-size: 0.85rem; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-  thead th {
-    background: var(--bg-table-head); padding: 4px 2px; text-align: center;
-    border-bottom: 1px solid var(--accent); font-weight: bold; color: var(--text-header);
-    font-size: 0.75rem;
+  
+  .group-header .pct {
+    color: var(--accent2);
+    font-weight: normal;
+    font-size: 12px;
   }
-  thead th.name-col { text-align: left; padding-left: 8px; min-width: 80px; }
-  thead th.day-col { min-width: 38px; }
-  tbody td { padding: 4px 2px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: center; }
-  tbody td.name-col { text-align: left; font-weight: 500; white-space: nowrap; padding-left: 8px; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
-  .check-cell { cursor: pointer; padding: 4px 6px; user-select: none; -webkit-user-select: none; }
-  .check-cell.checked { color: var(--text-checked); }
-  .check-cell:not(.checked) { color: var(--text-unchecked); }
-  .today-col { background: var(--bg-today); color: var(--accent); font-weight: 600; }
-  .today-col .check-cell.checked { background: var(--bg-today-checked); color: var(--text-checked); }
-
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  
+  th, td {
+    padding: 6px 4px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  
+  th {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: normal;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  
+  td.name-col {
+    text-align: left;
+    padding-left: 8px;
+    font-weight: bold;
+    font-size: 12px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    width: 100px;
+    min-width: 100px;
+  }
+  
+  td.check-cell {
+    cursor: pointer;
+    font-size: 16px;
+    padding: 8px 4px;
+    user-select: none;
+  }
+  
+  td.check-cell.checked {
+    color: var(--success);
+  }
+  
+  td.check-cell.today-col {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+  }
+  
+  td.day-col {
+    padding: 4px 2px;
+    font-size: 10px;
+  }
+  
+  .name-col.today-col {
+    background: var(--accent);
+  }
+  
   /* Modal */
   .modal-overlay {
-    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: var(--bg-modal-overlay); z-index: 200;
-    justify-content: center; align-items: center;
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    pointer-events: auto;
+    justify-content: center;
+    align-items: center;
   }
-  .modal-overlay.show { display: flex; }
+  
+  .modal-overlay.show {
+    display: flex;
+  }
+  
   .modal {
-    background: var(--bg-modal); border: 2px solid var(--accent); border-radius: 12px;
-    padding: 20px; width: 90%; max-width: 340px; text-align: center;
-    z-index: 201; pointer-events: auto;
+    background: var(--bg-secondary);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 90vw;
+    max-height: 80vh;
+    overflow-y: auto;
+    pointer-events: auto;
   }
-  .modal h2 { color: var(--accent); margin-bottom: 14px; }
+  
+  .modal h2 {
+    margin: 0 0 16px 0;
+    color: var(--accent);
+  }
+  
+  .modal button {
+    display: inline-block;
+    padding: 8px 16px;
+    margin: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--bg-btn);
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  
+  .menu-btn.primary {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+  }
+  
   .add-row {
-    display: flex; gap: 6px; margin-bottom: 14px;
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
   }
+  
   .add-row input {
-    flex: 1; padding: 8px; border: 1px solid var(--bg-btn); border-radius: 6px;
-    background: var(--bg-input); color: var(--text-primary); font-size: 0.95rem;
+    flex: 1;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 13px;
   }
-  .add-row input:focus { outline: none; border-color: var(--accent); }
+  
   .add-row button {
-    padding: 8px 14px; background: var(--bg-add-btn); color: var(--bg); border: none;
-    border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem;
+    padding: 8px 12px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
   }
-  .group-select {
-    display: flex; gap: 6px; margin-bottom: 8px;
-  }
-  .group-select select {
-    flex: 1; padding: 8px; border: 1px solid var(--bg-btn); border-radius: 6px;
-    background: var(--bg-input); color: var(--text-primary); font-size: 0.95rem;
-  }
-  .group-select select:focus { outline: none; border-color: var(--accent); }
+  
   .menu-list {
-    list-style: none; margin-bottom: 14px; max-height: 200px; overflow-y: auto;
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
+  
   .menu-list li {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 8px; margin: 3px 0; background: var(--bg-input); border-radius: 6px;
-    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 8px;
   }
-  .menu-list li span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .menu-list li button {
-    background: none; border: none; font-size: 1rem;
-    cursor: pointer; padding: 0 6px; margin-left: 6px;
+  
+  .menu-list li:last-child {
+    border-bottom: none;
   }
-  .menu-list li button.edit-btn { color: var(--accent); }
-  .menu-list li button.del-btn { color: var(--text-delete); }
-  .menu-list li button:hover { color: var(--text-primary); }
-  .menu-btn {
-    padding: 10px 20px; border: none; border-radius: 6px;
-    font-size: 1rem; cursor: pointer; margin: 4px;
+  
+  .menu-list .habit-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
   }
-  .menu-btn.primary { background: var(--accent); color: var(--bg); font-weight: bold; }
-  .menu-btn.secondary { background: #555; color: var(--text-primary); }
+  
+  .menu-list .del-btn {
+    padding: 4px 8px;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  
+  /* Delete confirm modal */
+  .delete-confirm-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 300;
+    pointer-events: auto;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .delete-confirm-modal.show {
+    display: flex;
+  }
+  
+  .delete-confirm-content {
+    background: var(--bg-secondary);
+    border: 2px solid var(--danger);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 90vw;
+    text-align: center;
+    pointer-events: auto;
+  }
+  
+  .delete-confirm-content p {
+    margin: 0 0 16px 0;
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+  
+  .delete-confirm-content .delete-btn-yes {
+    padding: 8px 20px;
+    margin: 4px;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  
+  .delete-confirm-content .delete-btn-no {
+    padding: 8px 20px;
+    margin: 4px;
+    background: var(--bg-btn);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  
+  select {
+    background: var(--bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  
+  /* Light theme overrides */
+  .light {
+    --bg: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --bg-btn: #e0e0e0;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --accent: #0066cc;
+    --accent2: #00aa88;
+    --border: #cccccc;
+    --shadow: rgba(0,0,0,0.1);
+  }
+  
+  .light .modal {
+    border-color: var(--accent);
+  }
 </style>
 </head>
 <body>
-<h1>Habit Tracker</h1>
-<div class="edit-bar">
-  <button id="edit-btn">Edit Habits</button>
-  <button id="theme-btn">&#9789;</button>
+<div class="app-container">
+  <div class="edit-bar">
+    <button id="edit-btn">Edit Habits</button>
+    <button id="theme-btn">&#9789;</button>
+  </div>
+  <div class="week-nav">
+    <button id="prev-week">&#9664; Prev</button>
+    <span class="current-week" id="week-label">Today</span>
+    <button id="next-week">Next &#9654;</button>
+  </div>
+  <div class="scroll-container">
+    <div id="groups-container"></div>
+  </div>
+  <div class="stats" id="stats"></div>
 </div>
-<div class="week-nav">
-  <button id="prev-week">&#9664; Prev</button>
-  <span class="current-week" id="week-label">Today</span>
-  <button id="next-week">Next &#9654;</button>
-</div>
-<div id="groups-container"></div>
-<div class="stats" id="stats"></div>
 
 <!-- Edit Habits Modal -->
 <div class="modal-overlay" id="menu-overlay">
   <div class="modal">
     <h2>Edit Habits</h2>
-    <!-- Theme Selector -->
     <div class="theme-dropdown-container" style="margin: 12px 0;">
       <label style="color: var(--text-primary); font-weight: bold; font-size: 0.95rem;">Theme</label>
       <select id="theme-select" style="margin-top: 6px; padding: 8px; width: 100%; background: var(--bg-btn); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; font-size: 0.9rem;">
@@ -248,12 +429,33 @@
   </div>
 </div>
 
-<script>
+<!-- Delete Confirm Modal -->
+<div class="delete-confirm-modal" id="delete-confirm-modal">
+  <div class="delete-confirm-content">
+    <p>Delete this habit?</p>
+    <button class="delete-btn-yes" id="delete-confirm-yes">Yes, Delete</button>
+    <button class="delete-btn-no" id="delete-confirm-no">Cancel</button>
+  </div>
+</div>
+
+<script data-bust="">
 var API_BASE = '/';
 var currentStartDate = new Date();
 var GROUPS = ['morning', 'midday', 'night'];
 var GROUP_LABELS = {'morning': 'Morning', 'midday': 'Mid Day', 'night': 'Night'};
-var HABIT_UID_CACHE = {}; // uid -> habit object (for fast lookup by uid)
+var HABIT_UID_CACHE = {};
+var allDates = [];
+var allGroups = {};
+var CURRENT_THEME = localStorage.getItem('theme') || 'default';
+var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function dateToStr(d) {
+  var year = d.getFullYear();
+  var month = d.getMonth() + 1;
+  var day = d.getDate();
+  return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
 
 function alignToEndOnToday() {
   var today = new Date();
@@ -265,183 +467,135 @@ function alignToEndOnToday() {
     currentStartDate.setDate(today.getDate() - 4);
   }
 }
-var DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-var allGroups = {};
-var allDates = [];
-
-function dateToStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
-
-function strToDate(s) {
-  var parts = s.split('-');
-  return new Date(parts[0], parseInt(parts[1])-1, parseInt(parts[2]));
-}
-
-async function loadData() {
+function loadData() {
   if (allDates.length === 0) {
     alignToEndOnToday();
   }
   var dateStr = dateToStr(currentStartDate);
-  var res = await fetch(API_BASE + 'api/habits?date=' + dateStr);
-  var json = await res.json();
-  allDates = json.week_dates || [];
-  var groups = json.groups || {};
-  for (var g = 0; g < GROUPS.length; g++) {
-    allGroups[GROUPS[g]] = groups[GROUPS[g]] ? groups[GROUPS[g]].habits : [];
-    // Build uid cache for this group
-    for (var h = 0; h < allGroups[GROUPS[g]].length; h++) {
-      var hi = allGroups[GROUPS[g]][h];
-      if (hi.uid) HABIT_UID_CACHE[hi.uid] = hi;
-    }
-  }
-  return json;
-}
-
-function formatShort(d) {
-  if (!d) return '';
-  var parts = d.split('-');
-  return MONTH_NAMES[parseInt(parts[1])-1] + ' ' + parseInt(parts[2]);
-}
-
-
-
-/* ===== Theme Engine ===== */
-var THEMES = {
-  default: { name: 'Default', bg: '#1a1a2e', bgAlt: '#16213e', bgInput: '#1a1a2e', bgTableHead: '#0f3460', bgSection: '#1a1a2e', bgToday: '#1e3a5f', bgTodayChecked: 'rgba(30,58,95,0.45)', bgModal: '#16213e', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#0f3460', bgBtnHover: '#1a4a8a', bgAddBtn: '#00d2ff', textPrimary: '#e0e0e0', textSecondary: '#999', textMuted: '#666', textLink: '#00d2ff', textChecked: '#4caf50', textUnchecked: '#555', textHeader: '#00d2ff', textDelete: '#e74c3c', accent: '#00d2ff', border: '#333', headerMorningBg: '#f39c12', headerMorningFg: '#1a1a2e', headerMiddayBg: '#3498db', headerMiddayFg: '#fff', headerNightBg: '#9b59b6', headerNightFg: '#fff' },
-  sunrise: { name: 'Sunrise', bg: '#2d1b0e', bgAlt: '#3d2517', bgInput: '#2d1b0e', bgTableHead: '#5a3a1e', bgSection: '#2d1b0e', bgToday: '#4a2f10', bgTodayChecked: 'rgba(74,47,16,0.5)', bgModal: '#3d2517', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#5a3a1e', bgBtnHover: '#6d4a28', bgAddBtn: '#ff9800', textPrimary: '#ffecb3', textSecondary: '#ffcc80', textMuted: '#8d6e63', textLink: '#ff9800', textChecked: '#66bb6a', textUnchecked: '#a1887f', textHeader: '#ffeb3b', textDelete: '#ff5722', accent: '#ff9800', border: '#5d4037', headerMorningBg: '#e65100', headerMorningFg: '#fff', headerMiddayBg: '#ff8f00', headerMiddayFg: '#1a1a2e', headerNightBg: '#6a1b9a', headerNightFg: '#fff' },
-  forest: { name: 'Forest', bg: '#0a1f0a', bgAlt: '#142d14', bgInput: '#0a1f0a', bgTableHead: '#1b4d1b', bgSection: '#0a1f0a', bgToday: '#1a3d1a', bgTodayChecked: 'rgba(26,61,26,0.5)', bgModal: '#142d14', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#1b4d1b', bgBtnHover: '#236b23', bgAddBtn: '#4caf50', textPrimary: '#e8f5e9', textSecondary: '#a5d6a7', textMuted: '#4e6e4e', textLink: '#4caf50', textChecked: '#66bb6a', textUnchecked: '#81c784', textHeader: '#cddc34', textDelete: '#f44336', accent: '#4caf50', border: '#2e7d32', headerMorningBg: '#2e7d32', headerMorningFg: '#fff', headerMiddayBg: '#00897b', headerMiddayFg: '#fff', headerNightBg: '#4527a0', headerNightFg: '#fff' },
-  ocean: { name: 'Ocean', bg: '#0a1628', bgAlt: '#0f2236', bgInput: '#0a1628', bgTableHead: '#143751', bgSection: '#0a1628', bgToday: '#154a6e', bgTodayChecked: 'rgba(21,74,110,0.5)', bgModal: '#0f2236', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#143751', bgBtnHover: '#1a4a6e', bgAddBtn: '#0288d1', textPrimary: '#e3f2fd', textSecondary: '#90caf9', textMuted: '#546e7a', textLink: '#0288d1', textChecked: '#4caf50', textUnchecked: '#78909c', textHeader: '#00bcd4', textDelete: '#e53935', accent: '#0288d1', border: '#0d47a1', headerMorningBg: '#0277bd', headerMorningFg: '#fff', headerMiddayBg: '#0097a7', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' },
-  sunset: { name: 'Sunset', bg: '#1a0a1e', bgAlt: '#2d1430', bgInput: '#1a0a1e', bgTableHead: '#4a1a4d', bgSection: '#1a0a1e', bgToday: '#3a1545', bgTodayChecked: 'rgba(58,21,69,0.5)', bgModal: '#2d1430', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#4a1a4d', bgBtnHover: '#5e2060', bgAddBtn: '#e91e63', textPrimary: '#fce4ec', textSecondary: '#f8bbd0', textMuted: '#885e7a', textLink: '#e91e63', textChecked: '#66bb6a', textUnchecked: '#ad1457', textHeader: '#f48fb1', textDelete: '#ff5722', accent: '#e91e63', border: '#4a148c', headerMorningBg: '#d81b60', headerMorningFg: '#fff', headerMiddayBg: '#8e24aa', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' },
-  teal: { name: 'Teal', bg: '#0a1a1a', bgAlt: '#0f2d2d', bgInput: '#0a1a1a', bgTableHead: '#1a4a4a', bgSection: '#0a1a1a', bgToday: '#155050', bgTodayChecked: 'rgba(21,80,80,0.5)', bgModal: '#0f2d2d', bgModalOverlay: 'rgba(0,0,0,0.7)', bgBtn: '#1a4a4a', bgBtnHover: '#236b6b', bgAddBtn: '#009688', textPrimary: '#e0f2f1', textSecondary: '#80cbc4', textMuted: '#4e6e6e', textLink: '#009688', textChecked: '#4caf50', textUnchecked: '#607d8b', textHeader: '#00bcd4', textDelete: '#f44336', accent: '#009688', border: '#004d40', headerMorningBg: '#00695c', headerMorningFg: '#fff', headerMiddayBg: '#00796b', headerMiddayFg: '#fff', headerNightBg: '#1a237e', headerNightFg: '#fff' }
-};
-
-var CURRENT_THEME = localStorage.getItem('habit-theme') || 'default';
-
-function applyTheme(themeName) {
-  CURRENT_THEME = themeName;
-  localStorage.setItem('habit-theme', themeName);
-  var t = THEMES[themeName];
-  if (!t) return;
-  var root = document.documentElement.style;
-  var props = ['bg','bgAlt','bgInput','bgTableHead','bgSection','bgToday','bgTodayChecked',
-    'bgModal','bgModalOverlay','bgBtn','bgBtnHover','bgAddBtn',
-    'textPrimary','textSecondary','textMuted','textLink','textChecked','textUnchecked','textHeader','textDelete',
-    'accent','border',
-    'headerMorningBg','headerMorningFg','headerMiddayBg','headerMiddayFg','headerNightBg','headerNightFg'];
-  for (var i = 0; i < props.length; i++) {
-    var cssVar = '--' + props[i];
-    root.setProperty(cssVar, t[props[i]]);
-  }
-  document.body.classList.toggle('light', false);
-  var sel = document.getElementById('theme-select');
-  if (sel) sel.value = themeName;
-}
-
-async function render() {
-  var data = await loadData();
-  var container = document.getElementById('groups-container');
-  var weekLabel = document.getElementById('week-label');
-  var statsEl = document.getElementById('stats');
-
-  weekLabel.textContent = data.week_label || 'Today';
-
-  var html = '';
-  var totalCells = 0;
-  var totalChecked = 0;
-
-  for (var g = 0; g < GROUPS.length; g++) {
-    var grp = GROUPS[g];
-    var label = GROUP_LABELS[grp];
-    var habs = allGroups[grp] || [];
-    var gChecked = 0;
-    var gTotal = habs.length * 5;
-
-    html += '<div class="group-section">';
-    html += '<div class="group-header ' + grp + '">';
-    html += '<span>' + label + '</span>';
-    var gPct = gTotal > 0 ? Math.round(gChecked / gTotal * 100) : 0;
-    html += '<span class="pct">' + gPct + '%</span>';
-    html += '</div>';
-
-    html += '<table><thead><tr>';
-    html += '<th class="name-col">' + label + '</th>';
-    for (var d = 0; d < 5; d++) {
-      if (allDates[d]) {
-        var dt = strToDate(allDates[d]);
-        html += '<th class="day-col">' + DAY_NAMES[dt.getDay()] + '</th>';
-      } else {
-        html += '<th class="day-col"></th>';
+  return fetch(API_BASE + 'api/habits?date=' + dateStr)
+    .then(function(r) { return r.json(); })
+    .then(function(json) {
+      allDates = json.week_dates || [];
+      var groups = json.groups || {};
+      for (var g = 0; g < GROUPS.length; g++) {
+        allGroups[GROUPS[g]] = groups[GROUPS[g]] ? groups[GROUPS[g]].habits : [];
+        for (var h = 0; h < allGroups[GROUPS[g]].length; h++) {
+          var hi = allGroups[GROUPS[g]][h];
+          if (hi.uid) HABIT_UID_CACHE[hi.uid] = hi;
+        }
       }
-    }
-    html += '</tr></thead><tbody>';
+      return json;
+    })
+    .catch(function(err) {
+      console.error('loadData failed:', err);
+      return {};
+    });
+}
 
-    for (var h = 0; h < habs.length; h++) {
-      var habit = habs[h];
-      var checks = habit.checks || {};
-      var uid = habit.uid || String(h);
-      html += '<tr><td class="name-col" title="' + habit.name + '" data-uid="' + uid + '" data-group="' + grp + '">' + habit.name + '</td>';
+function render() {
+  loadData().then(function(data) {
+    var container = document.getElementById('groups-container');
+    var weekLabel = document.getElementById('week-label');
+    var statsEl = document.getElementById('stats');
+
+    weekLabel.textContent = data.week_label || 'Today';
+
+    var html = '';
+    var totalCells = 0;
+    var totalChecked = 0;
+
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g];
+      var label = GROUP_LABELS[grp];
+      var habs = allGroups[grp] || [];
+      var gChecked = 0;
+      var gTotal = habs.length * 5;
+
+      html += '<div class="group-section">';
+      html += '<div class="group-header ' + grp + '">';
+      html += '<span>' + label + '</span>';
+      var gPct = gTotal > 0 ? Math.round(gChecked / gTotal * 100) : 0;
+      html += '<span class="pct">' + gPct + '%</span>';
+      html += '</div>';
+
+      html += '<table><thead><tr>';
+      html += '<th class="name-col">' + label + '</th>';
       for (var d = 0; d < 5; d++) {
-        var key = allDates[d] || '';
-        var ch = checks[key] === true;
-        if (ch) gChecked++;
-        html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-uid="' + uid + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
+        if (allDates[d]) {
+          var dt = strToDate(allDates[d]);
+          html += '<th class="day-col">' + DAY_NAMES[dt.getDay()] + '</th>';
+        } else {
+          html += '<th class="day-col"></th>';
+        }
       }
-      html += '</tr>';
+      html += '</tr></thead><tbody>';
+
+      for (var h = 0; h < habs.length; h++) {
+        var habit = habs[h];
+        var checks = habit.checks || {};
+        var uid = habit.uid || String(h);
+        html += '<tr><td class="name-col" title="' + habit.name + '" data-uid="' + uid + '" data-group="' + grp + '">' + habit.name + '</td>';
+        for (var d = 0; d < 5; d++) {
+          var key = allDates[d] || '';
+          var ch = checks[key] === true;
+          if (ch) gChecked++;
+          html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-uid="' + uid + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
+        }
+        html += '</tr>';
+      }
+
+      html += '</tbody></table></div>';
+      totalCells += gTotal;
+      totalChecked += gChecked;
     }
 
-    html += '</tbody></table></div>';
-    totalCells += gTotal;
-    totalChecked += gChecked;
-  }
+    container.innerHTML = html;
 
-  container.innerHTML = html;
+    var overallPct = totalCells > 0 ? Math.round(totalChecked / totalCells * 100) : 0;
+    var totalHabits = 0;
+    for (var g = 0; g < GROUPS.length; g++) {
+      totalHabits += allGroups[GROUPS[g]] ? allGroups[GROUPS[g]].length : 0;
+    }
+    statsEl.textContent = totalHabits + ' habit' + (totalHabits !== 1 ? 's' : '') + ', ' + overallPct + '% overall';
 
-  var overallPct = totalCells > 0 ? Math.round(totalChecked / totalCells * 100) : 0;
-  var totalHabits = 0;
-  for (var g = 0; g < GROUPS.length; g++) {
-    totalHabits += allGroups[GROUPS[g]] ? allGroups[GROUPS[g]].length : 0;
-  }
-  statsEl.textContent = totalHabits + ' habit' + (totalHabits !== 1 ? 's' : '') + ', ' + overallPct + '% overall';
-
-  // Highlight today's column
-  var todayStr = data.today_date || '';
-  if (todayStr) {
-    var todayIdx = allDates.indexOf(todayStr);
-    if (todayIdx >= 0 && todayIdx < 5) {
-      var allTh = container.querySelectorAll('thead th.day-col');
-      var thCount = 0;
-      for (var i = 0; i < allTh.length; i++) {
-        if (allTh[i].classList.contains('day-col') && !allTh[i].classList.contains('name-col')) {
-          if (thCount === todayIdx) {
-          allTh[i].classList.toggle('today-col', true);
+    // Highlight today's column
+    var todayStr = data.today_date || '';
+    if (todayStr) {
+      var todayIdx = allDates.indexOf(todayStr);
+      if (todayIdx >= 0 && todayIdx < 5) {
+        var allTh = container.querySelectorAll('thead th.day-col');
+        var thCount = 0;
+        for (var i = 0; i < allTh.length; i++) {
+          if (allTh[i].classList.contains('day-col') && !allTh[i].classList.contains('name-col')) {
+            if (thCount === todayIdx) {
+              allTh[i].classList.toggle('today-col', true);
+            }
+            thCount++;
           }
-          thCount++;
         }
-      }
-      var tds = container.querySelectorAll('.check-cell');
-      for (var t = 0; t < tds.length; t++) {
-        if (parseInt(tds[t].getAttribute('data-day')) === todayIdx) {
-          tds[t].classList.toggle('today-col', true);
+        var tds = container.querySelectorAll('.check-cell');
+        for (var t = 0; t < tds.length; t++) {
+          if (parseInt(tds[t].getAttribute('data-day')) === todayIdx) {
+            tds[t].classList.toggle('today-col', true);
+          }
         }
       }
     }
-  }
 
-  // Wire up check cells by uid
-  var checkCells = container.querySelectorAll('.check-cell');
-  for (var c = 0; c < checkCells.length; c++) {
-    (function(el, uid, dateStr) {
-      el.addEventListener('click', function() {
-        toggleCheck(uid, dateStr);
-      });
-    })(checkCells[c], checkCells[c].getAttribute('data-uid'), checkCells[c].getAttribute('data-date'));
-  }
+    // Wire up check cells by uid
+    var checkCells = container.querySelectorAll('.check-cell');
+    for (var c = 0; c < checkCells.length; c++) {
+      (function(el, uid, dateStr) {
+        el.addEventListener('click', function() {
+          toggleCheck(uid, dateStr);
+        });
+      })(checkCells[c], checkCells[c].getAttribute('data-uid'), checkCells[c].getAttribute('data-date'));
+    }
+  });
 }
 
-async function toggleCheck(uid, dateStr) {
+function toggleCheck(uid, dateStr) {
   var habit = HABIT_UID_CACHE[uid];
   if (!habit) return;
 
@@ -472,28 +626,40 @@ async function toggleCheck(uid, dateStr) {
     td.classList.toggle('checked', newVal);
   }
 
-  // Background API call
   fetch(API_BASE + 'api/habits/' + uid, {
     method: 'PUT',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({checks: newChecks})
-  }).catch(function() {
-    // Revert on failure
-    habit.checks = checks;
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ checks: newChecks, checked: newVal, date: dateStr })
+  }).then(function(res) {
+    return res.json();
+  }).then(function(data) {
+    if (!data.ok) {
+      // Revert on error
+      var oldChecks = Object.assign({}, checks, {});
+      oldChecks[dateStr] = checks[dateStr];
+      habit.checks = oldChecks;
+      if (td) {
+        td.innerHTML = checks[dateStr] ? '&#10003;' : '&#9671;';
+        td.classList.toggle('checked', checks[dateStr] === true);
+      }
+    }
+  }).catch(function(err) {
+    // Revert on error
+    var oldChecks = Object.assign({}, checks, {});
+    oldChecks[dateStr] = checks[dateStr];
+    habit.checks = oldChecks;
     if (td) {
       td.innerHTML = checks[dateStr] ? '&#10003;' : '&#9671;';
-      td.classList.toggle('checked', checks[dateStr]);
+      td.classList.toggle('checked', checks[dateStr] === true);
     }
   });
 }
 
-// Edit Habits menu
 function showMenu() {
-  renderMenuList();
   document.getElementById('menu-overlay').classList.toggle('show', true);
-  document.getElementById('new-habit-input').value = '';
-  document.getElementById('new-habit-input').focus();
+  renderMenuList();
 }
+
 function hideMenu() {
   document.getElementById('menu-overlay').classList.toggle('show', false);
 }
@@ -503,120 +669,109 @@ function renderMenuList() {
   var html = '';
   for (var g = 0; g < GROUPS.length; g++) {
     var grp = GROUPS[g];
-    var habs = allGroups[grp] || [];
-    if (habs.length > 0) {
-      html += '<li style="font-size:0.7rem;color:var(--text-muted);padding-bottom:4px;">' + GROUP_LABELS[grp] + ':</li>';
-      for (var h = 0; h < habs.length; h++) {
-        var hi = habs[h];
-        var uid = hi.uid || String(h);
-        html += '<li><span>' + hi.name + '</span>'
-          + '<button class="edit-btn" data-uid="' + uid + '" data-group="' + grp + '" title="Edit">&#9998;</button>'
-          + '<button class="del-btn" data-uid="' + uid + '" data-group="' + grp + '" title="Delete">&#10005;</button>'
-          + '</li>';
-      }
+    var habits = allGroups[grp] || [];
+    for (var h = 0; h < habits.length; h++) {
+      var hab = habits[h];
+      var uid = hab.uid || String(h);
+      html += '<li><span class="habit-name">' + hab.name + ' <small>(' + grp + ')</small></span>';
+      html += '<button class="del-btn" data-uid="' + uid + '">Delete</button>';
+      html += '</li>';
     }
-  }
-  if (html === '') {
-    html = '<li><span style="color:var(--text-muted)">No habits yet</span></li>';
   }
   list.innerHTML = html;
 
-  list.querySelectorAll('.edit-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var uid = btn.getAttribute('data-uid');
-      var habit = HABIT_UID_CACHE[uid];
-      var newName = prompt('New habit name:', habit ? habit.name : '');
-      if (newName && newName.trim()) {
-        fetch(API_BASE + 'api/habits/' + uid, {
-          method: 'PUT',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({name: newName.trim()})
-        }).then(function() {
-          render();
-          renderMenuList();
-        });
+  var delBtns = list.querySelectorAll('.del-btn');
+  for (var i = 0; i < delBtns.length; i++) {
+    (function(btn, uid) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        showDeleteConfirm(btn.getAttribute('data-uid'));
+      });
+    })(delBtns[i], delBtns[i].getAttribute('data-uid'));
+  }
+}
+
+function showDeleteConfirm(uid) {
+  document.getElementById('delete-confirm-modal').classList.toggle('show', true);
+  var yesBtn = document.getElementById('delete-confirm-yes');
+  var noBtn = document.getElementById('delete-confirm-no');
+
+  // Remove old event listeners by cloning
+  var newYes = yesBtn.cloneNode(true);
+  var newNo = noBtn.cloneNode(true);
+  yesBtn.parentNode.replaceChild(newYes, yesBtn);
+  noBtn.parentNode.replaceChild(newNo, noBtn);
+
+  newYes.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    deleteHabit(uid);
+    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+  });
+  newNo.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+  });
+}
+
+function deleteHabit(uid) {
+  fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        render();
+        renderMenuList();
       }
     });
-  });
-
-  list.querySelectorAll('.del-btn').forEach(function(btn) {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var uid = btn.getAttribute('data-uid');
-      var habit = HABIT_UID_CACHE[uid];
-      var name = habit ? habit.name : 'unknown';
-      showDeleteConfirm(uid, name);
-    });
-  });
 }
 
-// Custom confirm modal for Hermit WebView (native confirm() blocks UI)
-var deleteConfirmModal = null;
-function showDeleteConfirm(uid, name) {
-  if (deleteConfirmModal) {
-    deleteConfirmModal.remove();
-  }
-  var overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:flex;justify-content:center;align-items:center;';
-  var box = document.createElement('div');
-  box.style.cssText = 'background:#16213e;border:2px solid #00d2ff;border-radius:12px;padding:20px;text-align:center;max-width:300px;width:85%;';
-  box.innerHTML = '<p style="color:#e0e0e0;margin-bottom:16px;">Delete "' + name + '"?</p>'
-    + '<button class="del-confirm-yes" style="background:#e74c3c;color:#fff;padding:10px 24px;border:none;border-radius:6px;margin:4px;font-size:1rem;">Delete</button>'
-    + '<button class="del-confirm-cancel" style="background:#555;color:#fff;padding:10px 24px;border:none;border-radius:6px;margin:4px;font-size:1rem;">Cancel</button>';
-  overlay.appendChild(box);
-  document.body.appendChild(overlay);
-  deleteConfirmModal = overlay;
-
-  overlay.querySelector('.del-confirm-yes').addEventListener('click', function() {
-    overlay.remove();
-    deleteConfirmModal = null;
-    fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
-      .then(function(res) {
-        if (res.ok) {
-          delete HABIT_UID_CACHE[uid];
-          render();
-          renderMenuList();
-        }
-      })
-      .catch(function(err) {
-        console.error('Delete failed:', err);
-      });
-  });
-
-  overlay.querySelector('.del-confirm-cancel').addEventListener('click', function() {
-    overlay.remove();
-    deleteConfirmModal = null;
-  });
-}
-}
-
-document.getElementById('add-habit-btn').addEventListener('click', function() {
+function addHabit() {
   var name = document.getElementById('new-habit-input').value.trim();
   var group = document.getElementById('new-habit-group').value;
   if (!name) return;
+
   fetch(API_BASE + 'api/habits', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({name: name, group: group})
-  }).then(function() {
-    document.getElementById('new-habit-input').value = '';
-    document.getElementById('new-habit-input').focus();
-    render();
-    renderMenuList();
-  });
-});
-document.getElementById('new-habit-input').addEventListener('keyup', function(e) {
-  if (e.key === 'Enter') document.getElementById('add-habit-btn').click();
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, group: group })
+  }).then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        render();
+        renderMenuList();
+        document.getElementById('new-habit-input').value = '';
+      }
+    });
+}
+
+function applyTheme(themeName) {
+  document.body.classList.toggle('light', CURRENT_THEME !== 'default');
+  var sel = document.getElementById('theme-select');
+  if (sel) sel.value = themeName;
+}
+
+// Edit button
+document.getElementById('edit-btn').addEventListener('click', function() {
+  showMenu();
 });
 
-document.getElementById('edit-btn').addEventListener('click', showMenu);
+// Close menu
 document.getElementById('close-menu').addEventListener('click', function() {
   hideMenu();
-  render();
 });
+
+// Menu overlay click to close
 document.getElementById('menu-overlay').addEventListener('click', function(e) {
   if (e.target === this) hideMenu();
+});
+
+// Delete confirm overlay click to close
+document.getElementById('delete-confirm-modal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+  }
 });
 
 // Stop clicks on modal from bubbling to overlay
@@ -626,6 +781,38 @@ if (modal) {
     e.stopPropagation();
   });
 }
+
+// Week navigation
+document.getElementById('prev-week').addEventListener('click', function() {
+  currentStartDate.setDate(currentStartDate.getDate() - 1);
+  snapToEndOnToday();
+  render();
+});
+document.getElementById('next-week').addEventListener('click', function() {
+  currentStartDate.setDate(currentStartDate.getDate() + 1);
+  snapToEndOnToday();
+  render();
+});
+
+document.getElementById('add-habit-btn').addEventListener('click', function() {
+  addHabit();
+});
+
+// Theme button
+document.getElementById('theme-btn').addEventListener('click', function() {
+  var themes = ['default', 'sunrise', 'forest', 'ocean', 'sunset', 'teal'];
+  var idx = themes.indexOf(CURRENT_THEME);
+  CURRENT_THEME = themes[(idx + 1) % themes.length];
+  localStorage.setItem('theme', CURRENT_THEME);
+  applyTheme(CURRENT_THEME);
+});
+
+// Theme selector
+document.getElementById('theme-select').addEventListener('change', function() {
+  CURRENT_THEME = this.value;
+  localStorage.setItem('theme', CURRENT_THEME);
+  applyTheme(CURRENT_THEME);
+});
 
 function snapToEndOnToday() {
   var today = new Date();
@@ -638,44 +825,12 @@ function snapToEndOnToday() {
   }
 }
 
-document.getElementById('prev-week').addEventListener('click', function() {
-  currentStartDate.setDate(currentStartDate.getDate() - 1);
-  snapToEndOnToday();
-  render();
-});
-document.getElementById('next-week').addEventListener('click', function() {
-  currentStartDate.setDate(currentStartDate.getDate() + 1);
-  snapToEndOnToday();
-  render();
-});
-
-// Theme toggle
-var isDark = localStorage.getItem('habit-theme') !== 'light';
-if (isDark) {
-  document.body.classList.toggle('dark', true);
-  document.body.classList.toggle('light', false);
-  document.getElementById('theme-btn').innerHTML = '&#9789;'; // sun icon = dark mode on, click = light
-} else {
-  document.body.classList.toggle('light', true);
-  document.body.classList.toggle('dark', false);
-  document.getElementById('theme-btn').innerHTML = '&#9883;'; // moon icon
+function strToDate(s) {
+  var parts = s.split('-');
+  return new Date(parts[0], parseInt(parts[1])-1, parseInt(parts[2]));
 }
 
-document.getElementById('theme-btn').addEventListener('click', function() {
-  if (document.body.classList.contains('light')) {
-    document.body.classList.toggle('light', false);
-    document.body.classList.toggle('dark', true);
-    localStorage.setItem('habit-theme', 'dark');
-    this.innerHTML = '&#9789;';
-  } else {
-    document.body.classList.toggle('dark', false);
-    document.body.classList.toggle('light', true);
-    localStorage.setItem('habit-theme', 'light');
-    this.innerHTML = '&#9883;';
-  }
-});
-  applyTheme(CURRENT_THEME);
-
+applyTheme(CURRENT_THEME);
 render();
 </script>
 </body>
