@@ -438,6 +438,7 @@ async function render() {
 
 async function toggleCheck(globalIdx, dateStr) {
   var habitGroup = '';
+  var habit = null;
   for (var g = 0; g < GROUPS.length; g++) {
     var grp = GROUPS[g];
     for (var h = 0; h < allGroups[grp].length; h++) {
@@ -445,14 +446,13 @@ async function toggleCheck(globalIdx, dateStr) {
       var storedIdx = hi.idx != null ? hi.idx : h;
       if (storedIdx === globalIdx) {
         habitGroup = grp;
+        habit = hi;
         break;
       }
     }
-    if (habitGroup) break;
+    if (habit) break;
   }
-  if (!habitGroup) return;
-  var habit = allGroups[habitGroup][globalIdx];
-  if (!habit) return;
+  if (!habitGroup || !habit) return;
   var checks = habit.checks || {};
   var newVal = !(checks[dateStr] === true);
   var newChecks = Object.assign({}, checks, {});
