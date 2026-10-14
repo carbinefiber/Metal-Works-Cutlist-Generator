@@ -540,26 +540,55 @@ function renderMenuList() {
   });
 
   list.querySelectorAll('.del-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
       var uid = btn.getAttribute('data-uid');
       var habit = HABIT_UID_CACHE[uid];
       var name = habit ? habit.name : 'unknown';
-      if (confirm('Delete "' + name + '"?')) {
-        fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
-          .then(function(res) {
-            if (res.ok) {
-              delete HABIT_UID_CACHE[uid];
-              render();
-              renderMenuList();
-            }
-          })
-          .catch(function(err) {
-            console.error('Delete failed:', err);
-            alert('Delete failed: ' + err.message);
-          });
-      }
+      showDeleteConfirm(uid, name);
     });
   });
+}
+
+// Custom confirm modal for Hermit WebView (native confirm() blocks UI)
+var deleteConfirmModal = null;
+function showDeleteConfirm(uid, name) {
+  if (deleteConfirmModal) {
+    deleteConfirmModal.remove();
+  }
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:flex;justify-content:center;align-items:center;';
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#16213e;border:2px solid #00d2ff;border-radius:12px;padding:20px;text-align:center;max-width:300px;width:85%;';
+  box.innerHTML = '<p style="color:#e0e0e0;margin-bottom:16px;">Delete "' + name + '"?</p>'
+    + '<button class="del-confirm-yes" style="background:#e74c3c;color:#fff;padding:10px 24px;border:none;border-radius:6px;margin:4px;font-size:1rem;">Delete</button>'
+    + '<button class="del-confirm-cancel" style="background:#555;color:#fff;padding:10px 24px;border:none;border-radius:6px;margin:4px;font-size:1rem;">Cancel</button>';
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  deleteConfirmModal = overlay;
+
+  overlay.querySelector('.del-confirm-yes').addEventListener('click', function() {
+    overlay.remove();
+    deleteConfirmModal = null;
+    fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
+      .then(function(res) {
+        if (res.ok) {
+          delete HABIT_UID_CACHE[uid];
+          render();
+          renderMenuList();
+        }
+      })
+      .catch(function(err) {
+        console.error('Delete failed:', err);
+      });
+  });
+
+  overlay.querySelector('.del-confirm-cancel').addEventListener('click', function() {
+    overlay.remove();
+    deleteConfirmModal = null;
+  });
+}
 }
 
 document.getElementById('add-habit-btn').addEventListener('click', function() {
