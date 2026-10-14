@@ -734,13 +734,26 @@ function showDeleteConfirm(uid) {
 }
 
 function deleteHabit(uid) {
-  fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
-    .then(function(res) { return res.json(); })
+  console.log('deleteHabit called, uid:', uid);
+  var url = API_BASE + 'api/habits/' + uid;
+  console.log('DELETE URL:', url);
+  fetch(url, { method: 'DELETE' })
+    .then(function(res) {
+      console.log('DELETE response status:', res.status);
+      return res.json();
+    })
     .then(function(data) {
+      console.log('DELETE response data:', JSON.stringify(data));
       if (data.ok) {
+        console.log('Delete OK, re-rendering');
         render();
         renderMenuList();
+      } else {
+        console.log('Delete failed:', data);
       }
+    })
+    .catch(function(err) {
+      console.log('DELETE error:', err);
     });
 }
 
