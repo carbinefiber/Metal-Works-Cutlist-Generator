@@ -3,6 +3,7 @@
 
 import json
 import os
+import uuid
 from datetime import datetime, timedelta
 from flask import Flask, jsonify, request, send_from_directory, Response
 from flask_cors import CORS
@@ -27,6 +28,10 @@ def load_data():
 
 def save_data(data):
     ensure_data()
+    # Assign uids to habits that don't have one
+    for i, habit in enumerate(data['habits']):
+        if 'uid' not in habit or not habit.get('uid'):
+            data['habits'][i]['uid'] = str(uuid.uuid4())
     with open(DATA_FILE, 'w') as f:
         json.dump(data, f)
 
@@ -89,7 +94,8 @@ def get_habits():
             'name': habit['name'],
             'group': group,
             'checks': week_checks,
-            'idx': habit.get('_idx', 0)
+            'idx': habit.get('_idx', 0),
+            'uid': habit.get('uid', '')
         })
 
     # Build response with grouped data
@@ -128,35 +134,37 @@ def add_habit():
     group = body.get('group', 'morning')
     if group not in GROUPS:
         group = 'morning'
-    data['habits'].append({'name': name, 'group': group, 'checks': {}, '_idx': len(data['habits'])})
+    data['habits'].append({'uid': str(uuid.uuid4()), 'name': name, 'group': group, 'checks': {}, '_idx': len(data['habits'])})
     save_data(data)
     return jsonify({'ok': True, 'habits': data['habits']})
 
-@app.route('/api/habits/<int:idx>', methods=['PUT'])
-def update_habit(idx):
+@app.route('/api/habits/<string:uid>', methods=['PUT'])
+def update_habit(uid):
     data = load_data()
-    if idx >= len(data['habits']):
-        return jsonify({'error': 'not found'}), 404
-    body = request.json
-    if 'name' in body:
-        data['habits'][idx]['name'] = body['name']
-    if 'checks' in body:
-        if 'checks' not in data['habits'][idx]:
-            data['habits'][idx]['checks'] = {}
-        data['habits'][idx]['checks'].update(body['checks'])
-    if 'group' in body and body['group'] in GROUPS:
-        data['habits'][idx]['group'] = body['group']
-    data['habits'][idx]['_idx'] = idx
-    save_data(data)
-    return jsonify({'ok': True})
+    for i, h in enumerate(data['habits']):
+        if h.get('uid') == uid:
+            body = request.json
+            if 'name' in body:
+                data['habits'][i]['name'] = body['name']
+            if 'checks' in body:
+                if 'checks' not in data['habits'][i]:
+                    data['habits'][i]['checks'] = {}
+                data['habits'][i]['checks'].update(body['checks'])
+            if 'group' in body and body['group'] in GROUPS:
+                data['habits'][i]['group'] = body['group']
+            data['habits'][i]['_idx'] = i
+            save_data(data)
+            return jsonify({'ok': True})
+    return jsonify({'error': 'not found'}), 404
 
-@app.route('/api/habits/<int:idx>', methods=['DELETE'])
-def delete_habit(idx):
+@app.route('/api/habits/<string:uid>', methods=['DELETE'])
+def delete_habit(uid):
     data = load_data()
-    if idx >= len(data['habits']):
-        return jsonify({'error': 'not found'}), 404
-    data['habits'].pop(idx)
-    return jsonify({'ok': True})
+    for i, h in enumerate(data['habits']):
+        if h.get('uid') == uid:
+            data['habits'].pop(i)
+            return jsonify({'ok': True})
+    return jsonify({'error': 'not found'}), 404
 
 if __name__ == '__main__':
     ensure_data()

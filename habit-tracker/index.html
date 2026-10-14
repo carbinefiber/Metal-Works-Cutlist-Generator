@@ -72,7 +72,7 @@
     padding: 12px;
     min-height: 100vh;
     transition: background 0.3s, color 0.3s;
-  
+
   /* ===== Theme Engine ===== */
   :root {
     --theme-accent: #00d2ff;
@@ -253,6 +253,7 @@ var API_BASE = '/';
 var currentStartDate = new Date();
 var GROUPS = ['morning', 'midday', 'night'];
 var GROUP_LABELS = {'morning': 'Morning', 'midday': 'Mid Day', 'night': 'Night'};
+var HABIT_UID_CACHE = {}; // uid -> habit object (for fast lookup by uid)
 
 function alignToEndOnToday() {
   var today = new Date();
@@ -290,6 +291,11 @@ async function loadData() {
   var groups = json.groups || {};
   for (var g = 0; g < GROUPS.length; g++) {
     allGroups[GROUPS[g]] = groups[GROUPS[g]] ? groups[GROUPS[g]].habits : [];
+    // Build uid cache for this group
+    for (var h = 0; h < allGroups[GROUPS[g]].length; h++) {
+      var hi = allGroups[GROUPS[g]][h];
+      if (hi.uid) HABIT_UID_CACHE[hi.uid] = hi;
+    }
   }
   return json;
 }
@@ -299,7 +305,6 @@ function formatShort(d) {
   var parts = d.split('-');
   return MONTH_NAMES[parseInt(parts[1])-1] + ' ' + parseInt(parts[2]);
 }
-
 
 
 
@@ -376,13 +381,13 @@ async function render() {
     for (var h = 0; h < habs.length; h++) {
       var habit = habs[h];
       var checks = habit.checks || {};
-      var globalIdx = habit.idx != null ? habit.idx : h;
-      html += '<tr><td class="name-col" title="' + habit.name + '" data-gidx="' + globalIdx + '" data-group="' + grp + '">' + habit.name + '</td>';
+      var uid = habit.uid || String(h);
+      html += '<tr><td class="name-col" title="' + habit.name + '" data-uid="' + uid + '" data-group="' + grp + '">' + habit.name + '</td>';
       for (var d = 0; d < 5; d++) {
         var key = allDates[d] || '';
         var ch = checks[key] === true;
         if (ch) gChecked++;
-        html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-habit="' + globalIdx + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
+        html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-uid="' + uid + '" data-date="' + key + '" data-day="' + d + '" data-group="' + grp + '">' + (ch ? '&#10003;' : '&#9671;') + '</td>';
       }
       html += '</tr>';
     }
@@ -425,54 +430,55 @@ async function render() {
     }
   }
 
-  // Wire up check cells
+  // Wire up check cells by uid
   var checkCells = container.querySelectorAll('.check-cell');
   for (var c = 0; c < checkCells.length; c++) {
-    (function(el, globalIdx, dateStr) {
+    (function(el, uid, dateStr) {
       el.addEventListener('click', function() {
-        toggleCheck(globalIdx, dateStr);
+        toggleCheck(uid, dateStr);
       });
-    })(checkCells[c], parseInt(checkCells[c].getAttribute('data-habit')), checkCells[c].getAttribute('data-date'));
+    })(checkCells[c], checkCells[c].getAttribute('data-uid'), checkCells[c].getAttribute('data-date'));
   }
 }
 
-async function toggleCheck(globalIdx, dateStr) {
+async function toggleCheck(uid, dateStr) {
+  var habit = HABIT_UID_CACHE[uid];
+  if (!habit) return;
+
+  // Find which group this habit belongs to
   var habitGroup = '';
-  var habit = null;
   for (var g = 0; g < GROUPS.length; g++) {
     var grp = GROUPS[g];
     for (var h = 0; h < allGroups[grp].length; h++) {
-      var hi = allGroups[grp][h];
-      var storedIdx = hi.idx != null ? hi.idx : h;
-      if (storedIdx === globalIdx) {
+      if (allGroups[grp][h].uid === uid) {
         habitGroup = grp;
-        habit = hi;
         break;
       }
     }
-    if (habit) break;
+    if (habitGroup) break;
   }
-  if (!habitGroup || !habit) return;
+  if (!habitGroup) return;
+
   var checks = habit.checks || {};
   var newVal = !(checks[dateStr] === true);
   var newChecks = Object.assign({}, checks, {});
   newChecks[dateStr] = newVal;
 
-  // Optimistically update UI immediately
+  // Optimistic UI update
   habit.checks = newChecks;
-  var td = document.querySelector('.check-cell[data-habit="' + globalIdx + '"][data-date="' + dateStr + '"]');
+  var td = document.querySelector('.check-cell[data-uid="' + uid + '"][data-date="' + dateStr + '"]');
   if (td) {
     td.innerHTML = newVal ? '&#10003;' : '&#9671;';
     td.classList.toggle('checked', newVal);
   }
 
-  // Fire API request in background, re-render after response
-  fetch(API_BASE + 'api/habits/' + globalIdx, {
+  // Background API call
+  fetch(API_BASE + 'api/habits/' + uid, {
     method: 'PUT',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({checks: newChecks})
   }).catch(function() {
-    // If API fails, revert the change
+    // Revert on failure
     habit.checks = checks;
     if (td) {
       td.innerHTML = checks[dateStr] ? '&#10003;' : '&#9671;';
@@ -502,10 +508,10 @@ function renderMenuList() {
       html += '<li style="font-size:0.7rem;color:var(--text-muted);padding-bottom:4px;">' + GROUP_LABELS[grp] + ':</li>';
       for (var h = 0; h < habs.length; h++) {
         var hi = habs[h];
-        var storedIdx = hi.idx != null ? hi.idx : h;
+        var uid = hi.uid || String(h);
         html += '<li><span>' + hi.name + '</span>'
-          + '<button class="edit-btn" data-gidx="' + storedIdx + '" data-group="' + grp + '" title="Edit">&#9998;</button>'
-          + '<button class="del-btn" data-gidx="' + storedIdx + '" data-group="' + grp + '" title="Delete">&#10005;</button>'
+          + '<button class="edit-btn" data-uid="' + uid + '" data-group="' + grp + '" title="Edit">&#9998;</button>'
+          + '<button class="del-btn" data-uid="' + uid + '" data-group="' + grp + '" title="Delete">&#10005;</button>'
           + '</li>';
       }
     }
@@ -517,10 +523,11 @@ function renderMenuList() {
 
   list.querySelectorAll('.edit-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      var globalIdx = parseInt(btn.getAttribute('data-gidx'));
-      var newName = prompt('New habit name:', allGroups[btn.getAttribute('data-group')][globalIdx].name);
+      var uid = btn.getAttribute('data-uid');
+      var habit = HABIT_UID_CACHE[uid];
+      var newName = prompt('New habit name:', habit ? habit.name : '');
       if (newName && newName.trim()) {
-        fetch(API_BASE + 'api/habits/' + globalIdx, {
+        fetch(API_BASE + 'api/habits/' + uid, {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({name: newName.trim()})
@@ -534,12 +541,14 @@ function renderMenuList() {
 
   list.querySelectorAll('.del-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      var globalIdx = parseInt(btn.getAttribute('data-gidx'));
-      var name = allGroups[btn.getAttribute('data-group')][globalIdx].name;
+      var uid = btn.getAttribute('data-uid');
+      var habit = HABIT_UID_CACHE[uid];
+      var name = habit ? habit.name : 'unknown';
       if (confirm('Delete "' + name + '"?')) {
-        fetch(API_BASE + 'api/habits/' + globalIdx, { method: 'DELETE' })
+        fetch(API_BASE + 'api/habits/' + uid, { method: 'DELETE' })
           .then(function(res) {
             if (res.ok) {
+              delete HABIT_UID_CACHE[uid];
               render();
               renderMenuList();
             }
