@@ -710,7 +710,7 @@ function renderMenuList() {
 }
 
 function showDeleteConfirm(uid) {
-  document.getElementById('delete-confirm-modal').classList.toggle('show', true);
+  document.getElementById('delete-confirm-modal').style.display = 'flex';
   var yesBtn = document.getElementById('delete-confirm-yes');
   var noBtn = document.getElementById('delete-confirm-no');
 
@@ -724,12 +724,12 @@ function showDeleteConfirm(uid) {
     e.preventDefault();
     e.stopPropagation();
     deleteHabit(uid);
-    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+    document.getElementById('delete-confirm-modal').style.display = 'none';
   });
   newNo.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+    document.getElementById('delete-confirm-modal').style.display = 'none';
   });
 }
 
@@ -787,7 +787,7 @@ document.getElementById('menu-overlay').addEventListener('click', function(e) {
 // Delete confirm overlay click to close
 document.getElementById('delete-confirm-modal').addEventListener('click', function(e) {
   if (e.target === this) {
-    document.getElementById('delete-confirm-modal').classList.toggle('show', false);
+    document.getElementById('delete-confirm-modal').style.display = 'none';
   }
 });
 
