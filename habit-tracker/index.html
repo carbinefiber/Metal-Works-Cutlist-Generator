@@ -457,12 +457,28 @@ async function toggleCheck(globalIdx, dateStr) {
   var newVal = !(checks[dateStr] === true);
   var newChecks = Object.assign({}, checks, {});
   newChecks[dateStr] = newVal;
-  await fetch(API_BASE + 'api/habits/' + globalIdx, {
+
+  // Optimistically update UI immediately
+  habit.checks = newChecks;
+  var td = document.querySelector('.check-cell[data-habit="' + globalIdx + '"][data-date="' + dateStr + '"]');
+  if (td) {
+    td.innerHTML = newVal ? '&#10003;' : '&#9671;';
+    td.classList.toggle('checked', newVal);
+  }
+
+  // Fire API request in background, re-render after response
+  fetch(API_BASE + 'api/habits/' + globalIdx, {
     method: 'PUT',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({checks: newChecks})
+  }).catch(function() {
+    // If API fails, revert the change
+    habit.checks = checks;
+    if (td) {
+      td.innerHTML = checks[dateStr] ? '&#10003;' : '&#9671;';
+      td.classList.toggle('checked', checks[dateStr]);
+    }
   });
-  render();
 }
 
 // Edit Habits menu
