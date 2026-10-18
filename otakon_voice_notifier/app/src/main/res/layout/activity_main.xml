@@ -106,6 +106,18 @@
                     android:textStyle="bold"
                     android:layout_marginBottom="8dp" />
 
+                <!-- Sync Button -->
+                <Button
+                    android:id="@+id/btnSyncOmv"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🔄 Sync OMV Tasks"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#5B7FFF"
+                    android:layout_marginBottom="12dp" />
+
                 <LinearLayout
                     android:id="@+id/tasksContainer"
                     android:layout_width="match_parent"

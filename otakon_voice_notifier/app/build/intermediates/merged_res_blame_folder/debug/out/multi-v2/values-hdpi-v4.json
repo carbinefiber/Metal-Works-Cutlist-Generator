@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.otakon.notifier.app-mergeDebugResources-69:/values-hdpi-v4/values-hdpi-v4.xml",
+            "map": [
+                {
+                    "source": "/home/carbinefiber47/.gradle/caches/transforms-3/ec1da2c1567ef00b5588b33f740f6fd9/transformed/appcompat-1.7.0/res/values-hdpi-v4/values-hdpi-v4.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "6",
+                        "endColumns": "13",
+                        "endOffsets": "327"
+                    }
+                }
+            ]
+        }
+    ]
+}

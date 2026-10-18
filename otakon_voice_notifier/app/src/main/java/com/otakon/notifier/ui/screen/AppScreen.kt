@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.otakon.notifier.data.Task
 import com.otakon.notifier.ui.components.TaskListItem
 import com.otakon.notifier.viewmodel.MainViewModel
 
@@ -35,6 +36,7 @@ fun OtakonApp(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val btState by viewModel.btState.collectAsStateWithLifecycle()
+    val pendingTasks by viewModel.pendingTasks.collectAsStateWithLifecycle(emptyList())
     val context = LocalContext.current
 
     var selectedTab by remember { mutableStateOf(0) }
@@ -86,7 +88,7 @@ fun OtakonApp(
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
             when (selectedTab) {
-                0 -> TaskListTab(uiState)
+                0 -> TaskListTab(pendingTasks)
                 1 -> SettingsTab(uiState, btState, viewModel)
             }
         }
@@ -97,9 +99,9 @@ private data class TabItem(val label: String, val icon: androidx.compose.ui.grap
 
 @Composable
 private fun TaskListTab(
-    uiState: MainViewModel.UiState
+    tasks: List<Task>
 ) {
-    if (uiState.tasks.isEmpty()) {
+    if (tasks.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -116,7 +118,7 @@ private fun TaskListTab(
                 .fillMaxSize()
                 .padding(horizontal = 8.dp)
         ) {
-            items(uiState.tasks) { task ->
+            items(tasks) { task ->
                 TaskListItem(
                     task = task,
                     modifier = Modifier.fillMaxWidth()

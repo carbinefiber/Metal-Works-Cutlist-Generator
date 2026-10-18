@@ -1,7 +1,6 @@
 package com.otakon.notifier.service
 
 import android.content.Context
-import android.speech.tts.TextToSpeech
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -12,8 +11,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withTimeout
 import com.otakon.notifier.data.*
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * WorkManager worker that runs periodically (every 15+ minutes on Android 8+).
@@ -124,9 +121,9 @@ class PollingWorker(appContext: Context, params: WorkerParameters) :
     }
 
     /**
-     * Generate and play audio via VoiceBox.
+     * Generate and play audio via VoiceBox ONLY.
      * Calls the VoiceBox API → polls for completion → downloads audio → plays via MediaPlayer.
-     * Falls back to local TTS if network is unavailable or VoiceBox fails.
+     * No TTS fallback — if VoiceBox fails, audio is simply not played.
      */
     private suspend fun speakViaVoiceBox(context: Context, preferences: AppPreferences, text: String) {
         try {
@@ -140,8 +137,7 @@ class PollingWorker(appContext: Context, params: WorkerParameters) :
                 )
 
             if (!hasNetwork) {
-                Log.w(TAG, "No network, using local TTS for: $text")
-                speakViaLocalTts(context, text)
+                Log.w(TAG, "No network, skipping audio for: $text")
                 return
             }
 
@@ -170,62 +166,12 @@ class PollingWorker(appContext: Context, params: WorkerParameters) :
 
                 Log.d(TAG, "VoiceBox speak completed: success=$result")
             } catch (e: Exception) {
-                Log.w(TAG, "VoiceBox failed, falling back to TTS: ${e.message}")
-                speakViaLocalTts(context, text)
+                Log.w(TAG, "VoiceBox failed, skipping audio: ${e.message}")
+                // No TTS fallback — only VoiceBox should play
             }
         } catch (e: Exception) {
-            Log.e(TAG, "VoiceBox speak failed, falling back to TTS: ${e.message}")
-            try {
-                speakViaLocalTts(context, text)
-            } catch (e2: Exception) {
-                Log.e(TAG, "Local TTS also failed: ${e2.message}")
-            }
+            Log.e(TAG, "VoiceBox speak failed, skipping audio: ${e.message}")
+            // No TTS fallback — only VoiceBox should play
         }
-    }
-
-    /**
-     * Initialize TTS and speak text, waiting for speech to complete.
-     * Uses CountDownLatch to properly synchronize async TTS initialization.
-     */
-    private fun speakViaLocalTts(context: Context, text: String) {
-        val ttsReady = CountDownLatch(1)
-        var tts: TextToSpeech? = null
-        val speechFinished = CountDownLatch(1)
-
-        tts = TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                Log.d(TAG, "TTS initialized successfully (fallback)")
-            } else {
-                Log.e(TAG, "TTS initialization failed with status: $status")
-            }
-            ttsReady.countDown()
-        }
-
-        if (!ttsReady.await(10, TimeUnit.SECONDS)) {
-            Log.w(TAG, "TTS initialization timed out")
-            return
-        }
-
-        if (tts == null) {
-            Log.w(TAG, "TTS instance is null")
-            return
-        }
-
-        tts.setOnUtteranceCompletedListener { utteranceId ->
-            Log.d(TAG, "Speech completed for utterance: $utteranceId")
-            speechFinished.countDown()
-        }
-
-        tts.setSpeechRate(1.0f)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "utterance_1")
-
-        Log.d(TAG, "TTS speech started for: $text")
-
-        if (!speechFinished.await(30, TimeUnit.SECONDS)) {
-            Log.w(TAG, "Speech did not complete within timeout")
-        }
-
-        tts.shutdown()
-        Log.d(TAG, "TTS shut down")
     }
 }

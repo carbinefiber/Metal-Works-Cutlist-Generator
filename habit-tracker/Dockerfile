@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+ENV TZ=Pacific/Honolulu
 RUN pip install flask flask-cors
 WORKDIR /app
 COPY app.py .

@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lastCheckText: TextView
     private lateinit var btnSettings: Button
     private lateinit var btnTestVoice: Button
+    private lateinit var btnSyncOmv: Button
     private var tasks: List<Task> = emptyList()
 
     private var pollingService: PollingService? = null
@@ -206,6 +207,7 @@ class MainActivity : AppCompatActivity() {
         lastCheckText = findViewById(R.id.lastCheckText)
         btnSettings = findViewById(R.id.btnSettings)
         btnTestVoice = findViewById(R.id.btnTestVoicebox)
+        btnSyncOmv = findViewById(R.id.btnSyncOmv)
         Log.d(TAG, "UI refs bound")
     }
 
@@ -227,6 +229,26 @@ class MainActivity : AppCompatActivity() {
             viewModel?.playVoiceBox("Otakon voice test") { success, msg ->
                 handler.post {
                     Log.d(TAG, "Voice test result: success=$success msg=$msg")
+                    Toast.makeText(this, "Voice: $msg", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        btnSyncOmv.setOnClickListener {
+            Log.d(TAG, "Sync OMV button pressed")
+            btnSyncOmv.isEnabled = false
+            btnSyncOmv.text = "⏳ Syncing..."
+            handler.post {
+                btnSyncOmv.setBackgroundColor(0xFF5B7FFF.toInt())
+            }
+            viewModel?.syncOmvTasks { result ->
+                handler.post {
+                    btnSyncOmv.isEnabled = true
+                    btnSyncOmv.text = "🔄 Sync OMV Tasks"
+                    btnSyncOmv.setBackgroundColor(0xFF5B7FFF.toInt())
+                    lastCheckText.text = "Sync: $result"
+                    Log.d(TAG, "Sync result: $result")
+                    Toast.makeText(this, result, Toast.LENGTH_LONG).show()
                 }
             }
         }

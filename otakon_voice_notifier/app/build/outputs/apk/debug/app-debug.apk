@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    padding: 12px;
+    min-height: 100vh;
+  }
+  h1 { text-align: center; font-size: 1.4rem; margin: 8px 0 12px; color: #00d2ff; }
+  #add-btn {
+    display: block; width: 100%; padding: 12px;
+    background: #0f3460; color: #00d2ff;
+    border: 2px solid #00d2ff; border-radius: 8px;
+    font-size: 1.1rem; text-align: center; cursor: pointer; margin-bottom: 14px;
+  }
+  #add-btn:hover { background: #1a4a8a; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead th {
+    background: #0f3460; padding: 6px 2px; text-align: center;
+    border-bottom: 2px solid #00d2ff; font-weight: bold; color: #00d2ff;
+  }
+  thead th.day-col { min-width: 42px; }
+  tbody td { padding: 8px 2px; border-bottom: 1px solid #333; vertical-align: middle; text-align: center; }
+  tbody td.habit-name { text-align: left; font-weight: 500; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  .check-cell { cursor: pointer; padding: 4px; user-select: none; -webkit-user-select: none; }
+  .check-cell.checked { color: #4caf50; }
+  .check-cell:not(.checked) { color: #555; }
+  .today-col { background: #1e3a5f; color: #00d2ff; font-weight: 600; }
+  .today-col .check-cell { background: rgba(30, 58, 95, 0.45); }
+  .today-col .check-cell.checked { background: rgba(30, 58, 95, 0.45); color: #4caf50; }
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    justify-content: center; align-items: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #16213e; border: 2px solid #00d2ff; border-radius: 12px;
+    padding: 20px; width: 90%; max-width: 320px; text-align: center;
+  }
+  .modal h2 { color: #00d2ff; margin-bottom: 12px; }
+  .modal input {
+    width: 100%; padding: 10px; border: 1px solid #0f3460;
+    border-radius: 6px; background: #1a1a2e; color: #e0e0e0;
+    font-size: 1rem; margin-bottom: 12px;
+  }
+  .modal input:focus { outline: none; border-color: #00d2ff; }
+  .modal-btn {
+    padding: 10px 20px; border: none; border-radius: 6px;
+    font-size: 1rem; cursor: pointer; margin: 4px;
+  }
+  .modal-btn.primary { background: #00d2ff; color: #1a1a2e; font-weight: bold; }
+  .modal-btn.secondary { background: #333; color: #e0e0e0; }
+  .week-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; font-size: 0.85rem; color: #999;
+  }
+  .week-nav button {
+    background: #0f3460; border: 1px solid #00d2ff; color: #00d2ff;
+    padding: 4px 12px; border-radius: 4px; cursor: pointer;
+  }
+  .week-nav .current-week { color: #00d2ff; font-weight: bold; }
+  .stats { text-align: right; font-size: 0.75rem; color: #666; margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Habit Tracker</h1>
+<button id="add-btn">+ Add Habit</button>
+<div class="week-nav">
+  <button id="prev-week">&#9664; Prev</button>
+  <span class="current-week" id="week-label">This Week</span>
+  <button id="next-week">Next &#9654;</button>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th style="text-align:left; min-width:120px;">Habit</th>
+      <th class="day-col" id="th-0"></th>
+      <th class="day-col" id="th-1"></th>
+      <th class="day-col" id="th-2"></th>
+      <th class="day-col" id="th-3"></th>
+      <th class="day-col" id="th-4"></th>
+    </tr>
+  </thead>
+  <tbody id="habit-body"></tbody>
+</table>
+<div class="stats" id="stats"></div>
+
+<!-- Add Habit Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2>New Habit</h2>
+    <input type="text" id="habit-input" placeholder="Habit name..." maxlength="50">
+    <div>
+      <button class="modal-btn primary" id="save-habit">Save</button>
+      <button class="modal-btn secondary" id="cancel-habit">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Name Modal -->
+<div class="modal-overlay" id="edit-modal-overlay">
+  <div class="modal">
+    <h2>Edit Habit</h2>
+    <input type="text" id="edit-input" placeholder="New name..." maxlength="50">
+    <div>
+      <button class="modal-btn primary" id="save-edit">Save</button>
+      <button class="modal-btn secondary" id="cancel-edit">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var API_BASE = '/';
+var currentWeekOffset = 0;
+var DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri'];
+var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var allHabits = [];
+var allDates = [];
+
+async function loadData() {
+  var res = await fetch(API_BASE + 'api/habits?week_offset=' + currentWeekOffset);
+  var json = await res.json();
+  allHabits = json.habits || [];
+  allDates = json.week_dates || [];
+  return json;
+}
+
+function formatShort(d) {
+  if (!d) return '';
+  var parts = d.split('-');
+  return MONTH_NAMES[parseInt(parts[1])-1] + ' ' + parseInt(parts[2]);
+}
+
+async function render() {
+  var data = await loadData();
+  var tbody = document.getElementById('habit-body');
+  var weekLabel = document.getElementById('week-label');
+  var statsEl = document.getElementById('stats');
+
+  weekLabel.textContent = data.week_label || 'This Week';
+
+  for (var i = 0; i < 5; i++) {
+    var th = document.getElementById('th-' + i);
+    if (allDates[i]) {
+      th.textContent = DAY_NAMES[i] + '(' + formatShort(allDates[i]) + ')';
+    }
+  }
+
+  var habits = allHabits;
+  var html = '';
+  for (var h = 0; h < habits.length; h++) {
+    var habit = habits[h];
+    var checks = habit.checks || {};
+    html += '<tr><td class="habit-name" title="' + habit.name + '" data-idx="' + h + '">' + habit.name + '</td>';
+    for (var d = 0; d < 5; d++) {
+      var key = allDates[d] || '';
+      var ch = checks[key] === true;
+      html += '<td class="check-cell ' + (ch ? 'checked' : '') + '" data-habit="' + h + '" data-date="' + key + '" data-day="' + d + '">&#9675;</td>';
+    }
+    html += '</tr>';
+  }
+  var stats = data.stats || {};
+  statsEl.textContent = (stats.total_habits || 0) + ' habit' + (stats.total_habits !== 1 ? 's' : '') + ', ' + (stats.completion_pct || 0) + '% overall this week';
+  tbody.innerHTML = html;
+
+  // Highlight today's column
+  var todayStr = data.today_date || '';
+  if (todayStr) {
+    var todayIdx = allDates.indexOf(todayStr);
+    if (todayIdx >= 0 && todayIdx < 5) {
+      document.getElementById('th-' + todayIdx).classList.add('today-col');
+      var tds = tbody.querySelectorAll('td.check-cell[data-day="' + todayIdx + '"]');
+      for (var t = 0; t < tds.length; t++) {
+        tds[t].classList.add('today-col');
+      }
+    }
+  }
+
+  var checkCells = tbody.querySelectorAll('.check-cell');
+  for (var c = 0; c < checkCells.length; c++) {
+    (function(el, hIdx, dateStr) {
+      el.addEventListener('click', function() {
+        toggleCheck(hIdx, dateStr);
+      });
+    })(checkCells[c], parseInt(checkCells[c].getAttribute('data-habit')), checkCells[c].getAttribute('data-date'));
+  }
+
+  // Long press on habit name to edit
+  var habitNames = tbody.querySelectorAll('td.habit-name');
+  for (var n = 0; n < habitNames.length; n++) {
+    (function(el, idx) {
+      var timer;
+      el.addEventListener('touchstart', function() {
+        timer = setTimeout(function() { showEditModal(idx); }, 600);
+      });
+      el.addEventListener('touchend', function() {
+        clearTimeout(timer);
+      });
+    })(habitNames[n], parseInt(habitNames[n].getAttribute('data-idx')));
+  }
+}
+
+async function toggleCheck(habitIdx, dateStr) {
+  var habit = allHabits[habitIdx];
+  if (!habit) return;
+  var checks = habit.checks || {};
+  var newVal = !(checks[dateStr] === true);
+  var newChecks = Object.assign({}, checks, {});
+  newChecks[dateStr] = newVal;
+  await fetch(API_BASE + 'api/habits/' + habitIdx, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({checks: newChecks})
+  });
+  render();
+}
+
+function showAddModal() {
+  document.getElementById('modal-overlay').classList.add('show');
+  document.getElementById('habit-input').value = '';
+  document.getElementById('habit-input').focus();
+}
+function hideAddModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+function showEditModal(idx) {
+  var habit = allHabits[idx];
+  if (!habit) return;
+  document.getElementById('edit-modal-overlay').classList.add('show');
+  document.getElementById('edit-input').value = habit.name;
+  document.getElementById('edit-input').setAttribute('data-habit-idx', idx);
+  document.getElementById('edit-input').focus();
+}
+function hideEditModal() {
+  document.getElementById('edit-modal-overlay').classList.remove('show');
+}
+
+document.getElementById('add-btn').addEventListener('click', showAddModal);
+document.getElementById('cancel-habit').addEventListener('click', hideAddModal);
+document.getElementById('save-habit').addEventListener('click', async function() {
+  var name = document.getElementById('habit-input').value.trim();
+  if (!name) return;
+  await fetch(API_BASE + 'api/habits', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: name})
+  });
+  hideAddModal();
+  render();
+});
+document.getElementById('habit-input').addEventListener('keyup', function(e) {
+  if (e.key === 'Enter') document.getElementById('save-habit').click();
+});
+
+document.getElementById('cancel-edit').addEventListener('click', hideEditModal);
+document.getElementById('save-edit').addEventListener('click', async function() {
+  var idx = parseInt(document.getElementById('edit-input').getAttribute('data-habit-idx'));
+  var newName = document.getElementById('edit-input').value.trim();
+  if (!newName) return;
+  await fetch(API_BASE + 'api/habits/' + idx, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: newName})
+  });
+  hideEditModal();
+  render();
+});
+document.getElementById('edit-input').addEventListener('keyup', function(e) {
+  if (e.key === 'Enter') document.getElementById('save-edit').click();
+});
+
+document.getElementById('prev-week').addEventListener('click', function() {
+  currentWeekOffset--;
+  render();
+});
+document.getElementById('next-week').addEventListener('click', function() {
+  currentWeekOffset++;
+  render();
+});
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) hideAddModal();
+});
+document.getElementById('edit-modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) hideEditModal();
+});
+
+render();
+</script>
+</body>
+</html>

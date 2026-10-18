@@ -4,17 +4,14 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Binder
-import android.os.Build
-import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
-import androidx.core.app.NotificationCompat
+import androidx.work.*
 import com.otakon.notifier.R
-import com.otakon.notifier.data.AppPreferences
-import com.otakon.notifier.data.NotificationHelperUtils
-import com.otakon.notifier.data.TaskApiRepository
+import com.otakon.notifier.data.*
 import kotlinx.coroutines.*
+import java.util.concurrent.TimeUnit
 
 class PollingService : Service() {
 
@@ -31,34 +28,16 @@ class PollingService : Service() {
         fun getService(): PollingService = this@PollingService
     }
 
-    override fun onBind(intent: Intent?): IBinder = binder
+    private var isForegroundStarted = false
 
-    private var job: Job? = null
+    override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "PollingService onCreate")
-        job = MainScope().launch {
-            try {
-                startServiceInternally()
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to start service", e)
-                stopSelf()
-            }
-        }
-    }
-
-    private suspend fun startServiceInternally() {
-        withContext(Dispatchers.IO) {
-            try {
-                NotificationHelperUtils.createChannels(this@PollingService)
-                val notification = NotificationHelperUtils.createServiceNotification(this@PollingService)
-                startForeground(NOTIFICATION_ID, notification)
-                Log.d(TAG, "Foreground started")
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to start foreground", e)
-            }
-        }
+        // Create notification channels before calling startForeground
+        com.otakon.notifier.data.NotificationHelperUtils.createChannels(this)
+        setupWorkManager()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -70,16 +49,53 @@ class PollingService : Service() {
                 Log.d(TAG, "Stopping polling service")
                 stopForeground(true)
                 stopSelf()
+                isForegroundStarted = false
                 return START_NOT_STICKY
             }
         }
+
+        // Ensure foreground is active for any start (including startForegroundService)
+        if (!isForegroundStarted) {
+            setupForeground(NOTIFICATION_ID, createNotification())
+            isForegroundStarted = true
+        }
         return START_STICKY
+    }
+
+    private fun setupForeground(id: Int, notification: android.app.Notification) {
+        try {
+            super.startForeground(id, notification)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start foreground", e)
+        }
+    }
+
+    private fun createNotification(): android.app.Notification {
+        return NotificationHelperUtils.createServiceNotification(this)
+    }
+
+    private fun setupWorkManager() {
+        // WorkManager already initialized in OtakonApp.onCreate() — just enqueue the work
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val workRequest = PeriodicWorkRequest.Builder(PollingWorker::class.java, 15, TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .setInitialDelay(2, TimeUnit.MINUTES)
+            .build()
+
+        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            "otakon_polling",
+            ExistingPeriodicWorkPolicy.REPLACE,
+            workRequest
+        )
+        Log.d(TAG, "WorkManager periodic polling set up (every 15 min)")
     }
 
     override fun onDestroy() {
         super.onDestroy()
         Log.d(TAG, "PollingService onDestroy")
-        job?.cancel()
         try { stopForeground(true) } catch (e: Exception) {}
     }
 }

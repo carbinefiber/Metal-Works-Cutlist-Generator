@@ -36,7 +36,7 @@ LLM_MODEL = os.environ.get("LLM_MODEL", "unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_XXS
 
 # ─── Dependencies ────────────────────────────────────────────────────────────
 from telegram import Update, InputFile
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters
 
 FFMPEG_BIN = "/usr/bin/ffmpeg"
 
@@ -145,7 +145,6 @@ async def send_voice_message(bot, chat_id: int, audio_bytes: bytes):
         )
     except Exception as e:
         print(f"[Error] Failed to send voice: {e}")
-        # Fallback: send as a regular audio note
         try:
             await bot.send_audio(
                 chat_id,
@@ -156,7 +155,7 @@ async def send_voice_message(bot, chat_id: int, audio_bytes: bytes):
             await bot.send_message(chat_id, f"❌ Voice note failed: {e2}")
 
 
-async def handle_send_voice(update: Update, context: ContextTypes.DEFAULT_HANDLER):
+async def handle_send_voice(update: Update, context):
     """Handle /send_voice <text> command."""
     chat_id = update.effective_chat.id
     text = context.args
@@ -176,12 +175,12 @@ async def handle_send_voice(update: Update, context: ContextTypes.DEFAULT_HANDLE
         await update.message.reply_text(f"❌ Voice failed: {str(e)}")
 
 
-async def handle_voice(update: Update, context: ContextTypes.DEFAULT_HANDLER):
+async def handle_voice(update: Update, context):
     """Handle incoming voice messages — transcribe → LLM → voice response."""
     pass  # Naomi doesn't do transcription, just responds
 
 
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_HANDLER):
+async def handle_message(update: Update, context):
     """Handle text messages — LLM → Voice response using Naomi's voice."""
     chat_id = update.effective_chat.id
     text = update.message.text if update.message.text else update.message.caption
@@ -226,7 +225,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_HANDLER):
         await update.message.reply_text(f"❌ Error: {str(e)}")
 
 
-async def handle_command(update: Update, context: ContextTypes.DEFAULT_HANDLER):
+async def handle_command(update: Update, context):
     """Handle /commands."""
     cmd = context.command
     if cmd == "help":

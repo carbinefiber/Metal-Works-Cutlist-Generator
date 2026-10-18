@@ -1,0 +1,741 @@
+-- Merging decision tree log ---
+provider#androidx.startup.InitializationProvider
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:71:9-80:20
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:29:9-37:20
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:29:9-37:20
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:75:13-31
+	android:authorities
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:73:13-68
+	android:exported
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:74:13-37
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:72:13-67
+manifest
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:2:1-82:12
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:2:1-82:12
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:2:1-82:12
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:2:1-82:12
+MERGED from [androidx.compose.material:material:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dd999d0cad2038a83c07599535acd3b3/transformed/material-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/e5c8c61b46005de0f5caf14cc8e7f2a3/transformed/material3-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.material:material-ripple-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c296b43430ffc3f5bbe1f06c3a700a74/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/9e58dcef936bc7f30d536c2536c9dfee/transformed/foundation-layout-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/96cd7534f914364e64d7c02cdd8c9ca1/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/786c284919a1b47f455a9c52e0ed96ae/transformed/animation-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e62daaca27b521e4f98c7994ee4b1381/transformed/animation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/cbb788add0885f688aebdf99d8107745/transformed/ui-util-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/598b2faa9a27bbacd557ad21bd2d6069/transformed/ui-unit-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b824e318926338849fc74f37f21df267/transformed/ui-text-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0f5efe52dc4fe3ac1076da25f1f6732/transformed/ui-geometry-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/657d9083e2ea04abb0aa48ea1e2851e8/transformed/ui-tooling-data-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2ae1ceb452231fed769250579384a9ab/transformed/ui-tooling-preview-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/1a1bbd001bd8a7a347d92b59e63d4b82/transformed/ui-graphics-release/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.material:material:1.13.0] /home/carbinefiber47/.gradle/caches/transforms-3/dac16a023ef9a6ae12bad50d21cace52/transformed/material-1.13.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1f077bacd09e393c6fcfa38c7175378/transformed/constraintlayout-2.1.0/AndroidManifest.xml:2:1-11:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e2c7671d92009bcb0d574776af75d637/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/ec1da2c1567ef00b5588b33f740f6fd9/transformed/appcompat-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/bc4363ac6f7780ed8da7219a535f70b6/transformed/viewpager2-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.fragment:fragment:1.5.4] /home/carbinefiber47/.gradle/caches/transforms-3/ce138c380f49d83f321a11b7968c4472/transformed/fragment-1.5.4/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.activity:activity:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/d806e0e133753016091cd525cdff9441/transformed/activity-1.9.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.work:work-runtime-ktx:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/ad479cd4998e4faea72167c7f91bf827/transformed/work-runtime-ktx-2.9.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:17:1-145:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/8f6e1cf21f6c3ed86fad97c2a6ce247e/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/649b6ef8135e1c4591a514ef71c3d5cd/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/f2bd645aeeb0f1460200efd9ae210b2c/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/797bef5cb9f8fb97bc2ab25d1d45e736/transformed/lifecycle-livedata-core-ktx-2.8.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/a2f1a7c3fdf21271f8214beefc25e324/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/55bb862bc14d5cb28955e5cdb1e492d3/transformed/lifecycle-livedata-core-2.8.4/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/6788a87d848d04d754f33346b61451dc/transformed/lifecycle-service-2.8.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.loader:loader:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/4e538819a822d6d6b0a75c35819fbb36/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/272193b417f9be954f5e4034b003223b/transformed/lifecycle-livedata-2.8.4/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/2e25992e13b3fbd26e884f6c132e26e0/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/097fb364d3186d5d8aa96e59ad3eb8e3/transformed/lifecycle-viewmodel-2.8.4/AndroidManifest.xml:2:1-5:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/4e4bc4cc4a257c7bd7aa58de0fe551bb/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/b123a5702e30c7f0b02f22b91d6528e2/transformed/lifecycle-viewmodel-savedstate-2.8.4/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/7933d52ff2132b3989a09a5a2d4a8274/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/db10e9ad08f6d3baaab0277d0245ff16/transformed/lifecycle-viewmodel-ktx-2.8.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/717376185a6a51454bb311f164988ce7/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/53181a1aee9524f0026ade8ad9426df0/transformed/material-icons-extended-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/50faccd233309f819e415087a1d62a7e/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b9abf6b739e5cdf9513ffc736993abc3/transformed/ui-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:17:1-28:12
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:17:1-28:12
+MERGED from [androidx.activity:activity-compose:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/671c65601316438b2f070f1193bb1c12/transformed/activity-compose-1.9.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/009e4a8da77a7d0a8ebe3d842e8b41fe/transformed/activity-ktx-1.9.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1dbfb38722a93698985f3c0d42dc878/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/224b8e24165f32c9c0abcf1a7a4b919b/transformed/graphics-shapes-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-ktx:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/d694f40977d4f8528be046d8f6ac1564/transformed/core-ktx-1.13.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/11e22c1a22b35301d7c41cc0a7b4c7ee/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/80a0e4675a29e1c5f6acf01def09ba86/transformed/drawerlayout-1.1.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.transition:transition:1.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/db365352cbfaa7d93d068556483eb635/transformed/transition-1.5.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/78b4f1e08dd815053d8854d71d0f415a/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/5df3ecbceee8f52a477968c76f020c17/transformed/recyclerview-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/724a3a8d4fd6b5e2d4ee8e04155cd749/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/6bb719424899719f28ccab1041a0137b/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.autofill:autofill:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a55582e99669f2f21bf7adc5a4061a7c/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/d9f31e56f7a2f84fcb6e783d6ba4b2bd/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dcfe9e9f13c119f407eace16a88273f1/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/4d06dd42b688834940a54039663bae88/transformed/customview-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.room:room-ktx:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/f59cad6c9a4b25d0494adae83854b95a/transformed/room-ktx-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2f531f83da4b9c068f131a9b2a1b5509/transformed/runtime-saveable-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/426323198b06e8f2703fc7f1c23d376b/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/carbinefiber47/.gradle/caches/transforms-3/a9dbd7a31d7a0db827fa3541ecc810d8/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/dfd600e8e8fa9cdb5af4ac732af77f37/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/e31ce4d11e8109772f866d85e22e4f66/transformed/sqlite-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/bbfa8c3b7975b166bae23a59e57d2afd/transformed/sqlite-framework-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/59a98dd10d2d9802ad594cecc68f135a/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.cardview:cardview:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/2d5789a183a69f21c204a84bcd3ed2c3/transformed/cardview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0a4cfcaaa299f7cdd326f49dc7f6592/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/carbinefiber47/.gradle/caches/transforms-3/71f690426f6254313358e15b6716bc7b/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/07d19457f6fe371c2e5714edbb724b9b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:3:5-51
+	android:versionCode
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:6:5-67
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:6:22-64
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:7:5-79
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:24:5-79
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:24:5-79
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:7:22-76
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:10:5-77
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:26:5-77
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:26:5-77
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:10:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_DATA_SYNC
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:11:5-87
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:11:22-84
+uses-permission#android.permission.WAKE_LOCK
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:14:5-68
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:23:5-68
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:23:5-68
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:14:22-65
+uses-permission#android.permission.BLUETOOTH
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:17:5-68
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:17:22-65
+uses-permission#android.permission.BLUETOOTH_CONNECT
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:18:5-76
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:18:22-73
+uses-permission#android.permission.BLUETOOTH_SCAN
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:19:5-73
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:19:22-70
+uses-permission#android.permission.BLUETOOTH_ADVERTISE
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:20:5-78
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:20:22-75
+uses-permission#android.permission.ACCESS_COARSE_LOCATION
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:21:5-81
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:21:22-78
+uses-permission#android.permission.ACCESS_FINE_LOCATION
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:22:22-76
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:25:5-77
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:25:22-74
+uses-permission#android.permission.VIBRATE
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:28:5-66
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:28:22-63
+uses-permission#android.permission.SCHEDULE_EXACT_ALARM
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:31:5-79
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:31:22-76
+uses-permission#android.permission.MODIFY_AUDIO_SETTINGS
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:34:5-80
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:34:22-77
+application
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:36:5-81:19
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:36:5-81:19
+MERGED from [com.google.android.material:material:1.13.0] /home/carbinefiber47/.gradle/caches/transforms-3/dac16a023ef9a6ae12bad50d21cace52/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [com.google.android.material:material:1.13.0] /home/carbinefiber47/.gradle/caches/transforms-3/dac16a023ef9a6ae12bad50d21cace52/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1f077bacd09e393c6fcfa38c7175378/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1f077bacd09e393c6fcfa38c7175378/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:28:5-143:19
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:28:5-143:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/dfd600e8e8fa9cdb5af4ac732af77f37/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/dfd600e8e8fa9cdb5af4ac732af77f37/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:42:9-35
+	android:label
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:40:9-41
+	android:roundIcon
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:41:9-48
+	android:icon
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:39:9-43
+	android:allowBackup
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:38:9-35
+	android:theme
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:43:9-52
+	android:usesCleartextTraffic
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:44:9-44
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:37:9-34
+activity#com.otakon.notifier.MainActivity
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:46:9-54:20
+	android:label
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:49:13-45
+	android:exported
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:48:13-36
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:47:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:50:13-53:29
+action#android.intent.action.MAIN
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:51:17-69
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:51:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:52:17-77
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:52:27-74
+activity#com.otakon.notifier.SettingsActivity
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:57:9-61:59
+	android:label
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:60:13-37
+	android:exported
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:59:13-37
+	android:theme
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:61:13-56
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:58:13-45
+service#com.otakon.notifier.service.PollingService
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:64:9-68:56
+	android:enabled
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:66:13-35
+	android:exported
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:67:13-37
+	android:foregroundServiceType
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:68:13-53
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:65:13-51
+meta-data#androidx.work.WorkManagerInitializer
+ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:76:13-79:39
+REJECTED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:34:13-36:52
+	tools:node
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:79:17-36
+	android:value
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:78:17-49
+	android:name
+		ADDED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml:77:17-68
+uses-sdk
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+MERGED from [androidx.compose.material:material:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dd999d0cad2038a83c07599535acd3b3/transformed/material-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.compose.material:material:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dd999d0cad2038a83c07599535acd3b3/transformed/material-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/e5c8c61b46005de0f5caf14cc8e7f2a3/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/e5c8c61b46005de0f5caf14cc8e7f2a3/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c296b43430ffc3f5bbe1f06c3a700a74/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c296b43430ffc3f5bbe1f06c3a700a74/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/9e58dcef936bc7f30d536c2536c9dfee/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/9e58dcef936bc7f30d536c2536c9dfee/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/96cd7534f914364e64d7c02cdd8c9ca1/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/96cd7534f914364e64d7c02cdd8c9ca1/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/786c284919a1b47f455a9c52e0ed96ae/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/786c284919a1b47f455a9c52e0ed96ae/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e62daaca27b521e4f98c7994ee4b1381/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e62daaca27b521e4f98c7994ee4b1381/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/cbb788add0885f688aebdf99d8107745/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/cbb788add0885f688aebdf99d8107745/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/598b2faa9a27bbacd557ad21bd2d6069/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/598b2faa9a27bbacd557ad21bd2d6069/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b824e318926338849fc74f37f21df267/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b824e318926338849fc74f37f21df267/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0f5efe52dc4fe3ac1076da25f1f6732/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0f5efe52dc4fe3ac1076da25f1f6732/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/657d9083e2ea04abb0aa48ea1e2851e8/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/657d9083e2ea04abb0aa48ea1e2851e8/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2ae1ceb452231fed769250579384a9ab/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2ae1ceb452231fed769250579384a9ab/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/1a1bbd001bd8a7a347d92b59e63d4b82/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/1a1bbd001bd8a7a347d92b59e63d4b82/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.material:material:1.13.0] /home/carbinefiber47/.gradle/caches/transforms-3/dac16a023ef9a6ae12bad50d21cace52/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.material:material:1.13.0] /home/carbinefiber47/.gradle/caches/transforms-3/dac16a023ef9a6ae12bad50d21cace52/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1f077bacd09e393c6fcfa38c7175378/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1f077bacd09e393c6fcfa38c7175378/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e2c7671d92009bcb0d574776af75d637/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/e2c7671d92009bcb0d574776af75d637/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/ec1da2c1567ef00b5588b33f740f6fd9/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/ec1da2c1567ef00b5588b33f740f6fd9/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/bc4363ac6f7780ed8da7219a535f70b6/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/bc4363ac6f7780ed8da7219a535f70b6/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/carbinefiber47/.gradle/caches/transforms-3/ce138c380f49d83f321a11b7968c4472/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/carbinefiber47/.gradle/caches/transforms-3/ce138c380f49d83f321a11b7968c4472/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.activity:activity:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/d806e0e133753016091cd525cdff9441/transformed/activity-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/d806e0e133753016091cd525cdff9441/transformed/activity-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/ad479cd4998e4faea72167c7f91bf827/transformed/work-runtime-ktx-2.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/ad479cd4998e4faea72167c7f91bf827/transformed/work-runtime-ktx-2.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/8f6e1cf21f6c3ed86fad97c2a6ce247e/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/8f6e1cf21f6c3ed86fad97c2a6ce247e/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/649b6ef8135e1c4591a514ef71c3d5cd/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/649b6ef8135e1c4591a514ef71c3d5cd/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/f2bd645aeeb0f1460200efd9ae210b2c/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/f2bd645aeeb0f1460200efd9ae210b2c/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/797bef5cb9f8fb97bc2ab25d1d45e736/transformed/lifecycle-livedata-core-ktx-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/797bef5cb9f8fb97bc2ab25d1d45e736/transformed/lifecycle-livedata-core-ktx-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/a2f1a7c3fdf21271f8214beefc25e324/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/a2f1a7c3fdf21271f8214beefc25e324/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/55bb862bc14d5cb28955e5cdb1e492d3/transformed/lifecycle-livedata-core-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/55bb862bc14d5cb28955e5cdb1e492d3/transformed/lifecycle-livedata-core-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/6788a87d848d04d754f33346b61451dc/transformed/lifecycle-service-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/6788a87d848d04d754f33346b61451dc/transformed/lifecycle-service-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/4e538819a822d6d6b0a75c35819fbb36/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/4e538819a822d6d6b0a75c35819fbb36/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/272193b417f9be954f5e4034b003223b/transformed/lifecycle-livedata-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/272193b417f9be954f5e4034b003223b/transformed/lifecycle-livedata-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/2e25992e13b3fbd26e884f6c132e26e0/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/2e25992e13b3fbd26e884f6c132e26e0/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/097fb364d3186d5d8aa96e59ad3eb8e3/transformed/lifecycle-viewmodel-2.8.4/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/097fb364d3186d5d8aa96e59ad3eb8e3/transformed/lifecycle-viewmodel-2.8.4/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/4e4bc4cc4a257c7bd7aa58de0fe551bb/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/4e4bc4cc4a257c7bd7aa58de0fe551bb/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/b123a5702e30c7f0b02f22b91d6528e2/transformed/lifecycle-viewmodel-savedstate-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/b123a5702e30c7f0b02f22b91d6528e2/transformed/lifecycle-viewmodel-savedstate-2.8.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/7933d52ff2132b3989a09a5a2d4a8274/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/7933d52ff2132b3989a09a5a2d4a8274/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/db10e9ad08f6d3baaab0277d0245ff16/transformed/lifecycle-viewmodel-ktx-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/db10e9ad08f6d3baaab0277d0245ff16/transformed/lifecycle-viewmodel-ktx-2.8.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/717376185a6a51454bb311f164988ce7/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/717376185a6a51454bb311f164988ce7/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/53181a1aee9524f0026ade8ad9426df0/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/53181a1aee9524f0026ade8ad9426df0/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/50faccd233309f819e415087a1d62a7e/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/50faccd233309f819e415087a1d62a7e/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b9abf6b739e5cdf9513ffc736993abc3/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/b9abf6b739e5cdf9513ffc736993abc3/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-compose:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/671c65601316438b2f070f1193bb1c12/transformed/activity-compose-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/671c65601316438b2f070f1193bb1c12/transformed/activity-compose-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/009e4a8da77a7d0a8ebe3d842e8b41fe/transformed/activity-ktx-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/009e4a8da77a7d0a8ebe3d842e8b41fe/transformed/activity-ktx-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1dbfb38722a93698985f3c0d42dc878/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a1dbfb38722a93698985f3c0d42dc878/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/224b8e24165f32c9c0abcf1a7a4b919b/transformed/graphics-shapes-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/224b8e24165f32c9c0abcf1a7a4b919b/transformed/graphics-shapes-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/d694f40977d4f8528be046d8f6ac1564/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/d694f40977d4f8528be046d8f6ac1564/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/11e22c1a22b35301d7c41cc0a7b4c7ee/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/11e22c1a22b35301d7c41cc0a7b4c7ee/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/80a0e4675a29e1c5f6acf01def09ba86/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/80a0e4675a29e1c5f6acf01def09ba86/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.transition:transition:1.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/db365352cbfaa7d93d068556483eb635/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/db365352cbfaa7d93d068556483eb635/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/78b4f1e08dd815053d8854d71d0f415a/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/78b4f1e08dd815053d8854d71d0f415a/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/5df3ecbceee8f52a477968c76f020c17/transformed/recyclerview-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/carbinefiber47/.gradle/caches/transforms-3/5df3ecbceee8f52a477968c76f020c17/transformed/recyclerview-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/724a3a8d4fd6b5e2d4ee8e04155cd749/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/724a3a8d4fd6b5e2d4ee8e04155cd749/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/6bb719424899719f28ccab1041a0137b/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/6bb719424899719f28ccab1041a0137b/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a55582e99669f2f21bf7adc5a4061a7c/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/a55582e99669f2f21bf7adc5a4061a7c/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/d9f31e56f7a2f84fcb6e783d6ba4b2bd/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/carbinefiber47/.gradle/caches/transforms-3/d9f31e56f7a2f84fcb6e783d6ba4b2bd/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dcfe9e9f13c119f407eace16a88273f1/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/dcfe9e9f13c119f407eace16a88273f1/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/4d06dd42b688834940a54039663bae88/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] /home/carbinefiber47/.gradle/caches/transforms-3/4d06dd42b688834940a54039663bae88/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-ktx:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/f59cad6c9a4b25d0494adae83854b95a/transformed/room-ktx-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.room:room-ktx:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/f59cad6c9a4b25d0494adae83854b95a/transformed/room-ktx-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2f531f83da4b9c068f131a9b2a1b5509/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/2f531f83da4b9c068f131a9b2a1b5509/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/426323198b06e8f2703fc7f1c23d376b/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/426323198b06e8f2703fc7f1c23d376b/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/carbinefiber47/.gradle/caches/transforms-3/a9dbd7a31d7a0db827fa3541ecc810d8/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/carbinefiber47/.gradle/caches/transforms-3/a9dbd7a31d7a0db827fa3541ecc810d8/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/dfd600e8e8fa9cdb5af4ac732af77f37/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/dfd600e8e8fa9cdb5af4ac732af77f37/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/e31ce4d11e8109772f866d85e22e4f66/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/e31ce4d11e8109772f866d85e22e4f66/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/bbfa8c3b7975b166bae23a59e57d2afd/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/carbinefiber47/.gradle/caches/transforms-3/bbfa8c3b7975b166bae23a59e57d2afd/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/59a98dd10d2d9802ad594cecc68f135a/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/59a98dd10d2d9802ad594cecc68f135a/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/2d5789a183a69f21c204a84bcd3ed2c3/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/2d5789a183a69f21c204a84bcd3ed2c3/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/carbinefiber47/.gradle/caches/transforms-3/34fb043a7570b7b1f4b27254eeb692c6/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0a4cfcaaa299f7cdd326f49dc7f6592/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/c0a4cfcaaa299f7cdd326f49dc7f6592/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/carbinefiber47/.gradle/caches/transforms-3/71f690426f6254313358e15b6716bc7b/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/carbinefiber47/.gradle/caches/transforms-3/71f690426f6254313358e15b6716bc7b/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/07d19457f6fe371c2e5714edbb724b9b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/carbinefiber47/.gradle/caches/transforms-3/07d19457f6fe371c2e5714edbb724b9b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/carbinefiber47/otakon_voice_notifier/app/src/main/AndroidManifest.xml
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:25:5-81
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:25:22-78
+service#androidx.work.impl.background.systemalarm.SystemAlarmService
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:39:9-45:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:42:13-72
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:43:13-37
+	tools:ignore
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:44:13-60
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:45:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:41:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:40:13-88
+service#androidx.work.impl.background.systemjob.SystemJobService
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:46:9-52:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:49:13-70
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:50:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:51:13-69
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:52:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:48:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:47:13-84
+service#androidx.work.impl.foreground.SystemForegroundService
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:53:9-59:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:56:13-77
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:57:13-37
+	tools:ignore
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:58:13-60
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:59:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:55:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:54:13-81
+receiver#androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:61:9-66:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:64:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:65:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:66:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:63:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:62:13-88
+receiver#androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:67:9-77:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:70:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:71:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:72:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:69:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:68:13-106
+intent-filter#action:name:android.intent.action.ACTION_POWER_CONNECTED+action:name:android.intent.action.ACTION_POWER_DISCONNECTED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:73:13-76:29
+action#android.intent.action.ACTION_POWER_CONNECTED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:74:17-87
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:74:25-84
+action#android.intent.action.ACTION_POWER_DISCONNECTED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:75:17-90
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:75:25-87
+receiver#androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:78:9-88:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:81:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:82:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:83:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:80:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:79:13-104
+intent-filter#action:name:android.intent.action.BATTERY_LOW+action:name:android.intent.action.BATTERY_OKAY
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:84:13-87:29
+action#android.intent.action.BATTERY_OKAY
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:85:17-77
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:85:25-74
+action#android.intent.action.BATTERY_LOW
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:86:17-76
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:86:25-73
+receiver#androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:89:9-99:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:92:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:93:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:94:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:91:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:90:13-104
+intent-filter#action:name:android.intent.action.DEVICE_STORAGE_LOW+action:name:android.intent.action.DEVICE_STORAGE_OK
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:95:13-98:29
+action#android.intent.action.DEVICE_STORAGE_LOW
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:96:17-83
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:96:25-80
+action#android.intent.action.DEVICE_STORAGE_OK
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:97:17-82
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:97:25-79
+receiver#androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:100:9-109:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:103:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:104:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:105:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:102:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:101:13-103
+intent-filter#action:name:android.net.conn.CONNECTIVITY_CHANGE
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:106:13-108:29
+action#android.net.conn.CONNECTIVITY_CHANGE
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:107:17-79
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:107:25-76
+receiver#androidx.work.impl.background.systemalarm.RescheduleReceiver
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:110:9-121:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:113:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:114:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:115:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:112:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:111:13-88
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:116:13-120:29
+action#android.intent.action.BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:117:17-79
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:117:25-76
+action#android.intent.action.TIME_SET
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:118:17-73
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:118:25-70
+action#android.intent.action.TIMEZONE_CHANGED
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:119:17-81
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:119:25-78
+receiver#androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:122:9-131:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:125:13-72
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:126:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:127:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:124:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:123:13-99
+intent-filter#action:name:androidx.work.impl.background.systemalarm.UpdateProxies
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:128:13-130:29
+action#androidx.work.impl.background.systemalarm.UpdateProxies
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:129:17-98
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:129:25-95
+receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:132:9-142:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:135:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:136:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:137:13-57
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:138:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:134:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:133:13-78
+intent-filter#action:name:androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:139:13-141:29
+action#androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:140:17-88
+	android:name
+		ADDED from [androidx.work:work-runtime:2.9.0] /home/carbinefiber47/.gradle/caches/transforms-3/06a7b55b27e444a8556f90e001c0ff15/transformed/work-runtime-2.9.0/AndroidManifest.xml:140:25-85
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/carbinefiber47/.gradle/caches/transforms-3/7cb3c577219b81c1fc309e5a948b708f/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.4] /home/carbinefiber47/.gradle/caches/transforms-3/c37236d6e7ded968d84022577bced278/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:30:17-78
+activity#androidx.activity.ComponentActivity
+ADDED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:23:9-25:39
+	android:exported
+		ADDED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:25:13-36
+	android:name
+		ADDED from [androidx.compose.ui:ui-test-manifest:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/d9551be8458d068015f9e1bfe28cc7a2/transformed/ui-test-manifest-1.7.0/AndroidManifest.xml:24:13-63
+activity#androidx.compose.ui.tooling.PreviewActivity
+ADDED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+	android:exported
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+	android:name
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/18b02e47e8af56916641989e83ce22b1/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+permission#com.otakon.notifier.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+uses-permission#com.otakon.notifier.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /home/carbinefiber47/.gradle/caches/transforms-3/78d21e4d71a846fc3aea2b5b5aaa4e30/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+service#androidx.room.MultiInstanceInvalidationService
+ADDED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+	android:exported
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:28:13-60
+	android:directBootAware
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+	android:name
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/carbinefiber47/.gradle/caches/transforms-3/627b6edcc7fb0d1114c76f291054696a/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/carbinefiber47/.gradle/caches/transforms-3/54b89dd6b31308dad405cf35d5a9415f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92

@@ -82,13 +82,36 @@ object NotificationHelperUtils {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(context, CHANNEL_ID_SERVICE)
+        // Android 13+ requires foreground service notification to use Notification.Builder
+        // but we also need to set FLAG_FOREGROUND_SERVICE for startForeground to work
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val builder = android.app.Notification.Builder(context, CHANNEL_ID_SERVICE)
+                .setContentTitle("Otakon Voice Notifier")
+                .setContentText("Polling for tasks")
+                .setSmallIcon(R.drawable.ic_notification)
+                .setOngoing(true)
+                .setContentIntent(pendingIntent)
+                .setCategory(android.app.Notification.CATEGORY_SERVICE)
+                .setWhen(0)
+                .setShowWhen(false)
+                .setPriority(android.app.Notification.PRIORITY_LOW)
+                .build()
+            builder.flags = android.app.Notification.FLAG_FOREGROUND_SERVICE
+            return builder
+        }
+
+        // Fallback for all versions — use NotificationCompat
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_SERVICE)
             .setContentTitle("Otakon Voice Notifier")
             .setContentText("Polling for tasks")
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+        notification.flags = android.app.Notification.FLAG_FOREGROUND_SERVICE
+        return notification
     }
 
     fun createReminderNotification(context: Context, title: String): android.app.Notification {
