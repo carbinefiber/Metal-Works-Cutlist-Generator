@@ -1,0 +1,15 @@
+services:
+  verex-todo:
+    build: .
+    container_name: verex-todo-app
+    ports:
+      - "8091:8000"
+    volumes:
+      - ./todo_lists:/app/todo_lists
+      - ./data:/app/data
+    environment:
+      - OTAKON_BOT_TOKEN=${OTAKON_BOT_TOKEN:-}
+      - OTAKON_URL=${OTAKON_URL:-http://127.0.0.1:8081}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    restart: unless-stopped

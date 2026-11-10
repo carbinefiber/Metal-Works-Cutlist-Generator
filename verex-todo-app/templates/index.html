@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Verex Todo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='10' width='70' height='80' rx='8' fill='%2358a6ff'/%3E%3Crect x='25' y='20' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='35' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='50' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='65' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='35' y='15' width='10' height='70' rx='3' fill='%233fb950'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-default">
+<!-- Debug -->
+<div id="debug" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#f00;color:#fff;font-size:12px;padding:8px;font-family:monospace;">INIT</div>
+
+<!-- Page Tabs -->
+<div class="page-tabs" id="pageTabs"></div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+    <!-- Categories + Tasks rendered here -->
+</div>
+
+<!-- Finished Page (hidden by default) -->
+<div class="main-content" id="finishedContent" style="display:none;"></div>
+
+<!-- Settings Page (hidden by default) -->
+<div class="main-content" id="settingsContent" style="display:none;"></div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-bar" id="bottomBar">
+    <button data-view="home"><span class="icon">📋</span>Tasks</button>
+    <button data-view="finished"><span class="icon">📦</span>Finished</button>
+    <button data-view="settings"><span class="icon">⚙️</span>Settings</button>
+</div>
+
+<!-- Task Edit Modal -->
+<div class="modal-overlay" id="taskModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeTaskModal()">✕</button>
+        <h2 id="taskModalTitle">Edit Task</h2>
+        <div class="form-group">
+            <label>Task Name</label>
+            <input type="text" class="form-input" id="taskNameInput" placeholder="Task name">
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-input" id="taskDescInput" placeholder="Description (optional)"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" class="form-input" id="taskDueInput">
+        </div>
+        <div class="form-group">
+            <label>Category</label>
+            <select class="form-input" id="taskCatInput"></select>
+        </div>
+        <div class="form-group">
+            <label>Photos</label>
+            <div class="photo-upload-area" id="photoUploadArea">
+                📷 Tap to add photos
+            </div>
+            <input type="file" id="photoFileInput" multiple accept="image/*" style="display:none;">
+            <div class="photo-grid-edit" id="photoGridEdit"></div>
+        </div>
+        <div class="form-group">
+            <label>Subtasks</label>
+            <div class="subtask-list-modal" id="subtaskListModal"></div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="text" class="form-input" id="newSubtaskInput" placeholder="Add subtask..." style="flex:1;">
+                <button class="btn btn-primary" onclick="addSubtaskToEdit()">Add</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveTaskEdit()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- New Task Modal -->
+<div class="modal-overlay" id="newTaskModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeNewTaskModal()">✕</button>
+        <h2>Add Task</h2>
+        <div class="form-group">
+            <label>Task Name</label>
+            <input type="text" class="form-input" id="newTaskName" placeholder="Task name">
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-input" id="newTaskDesc" placeholder="Description (optional)"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" class="form-input" id="newTaskDue">
+        </div>
+        <div class="form-group">
+            <label>Category</label>
+            <select class="form-input" id="newTaskCat"></select>
+        </div>
+        <div class="form-group">
+            <label>Photos</label>
+            <div class="photo-upload-area" id="newPhotoUploadArea">📷 Tap to add photos</div>
+            <input type="file" id="newPhotoFileInput" multiple accept="image/*" style="display:none;">
+            <div class="photo-grid-edit" id="newPhotoGrid"></div>
+        </div>
+        <div class="form-group">
+            <label>Subtasks</label>
+            <div class="subtask-list-modal" id="newSubtaskList"></div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="text" class="form-input" id="newSubtaskInput" placeholder="Add subtask..." style="flex:1;">
+                <button class="btn btn-primary" onclick="addNewSubtask()">Add</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeNewTaskModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="createNewTask()">Add Task</button>
+        </div>
+    </div>
+</div>
+
+<!-- Category Edit Modal -->
+<div class="modal-overlay" id="catModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeCatModal()">✕</button>
+        <h2>Edit Category</h2>
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-input" id="catNameInput" placeholder="Category name">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeCatModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="renameCategory()">Rename</button>
+        </div>
+        <div class="modal-actions" style="margin-top:8px;">
+            <button class="btn btn-danger" onclick="deleteCategory()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- New Category Modal -->
+<div class="modal-overlay" id="newCatModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeNewCatModal()">✕</button>
+        <h2>New Category</h2>
+        <div class="form-group">
+            <label>Category Name</label>
+            <input type="text" class="form-input" id="newCatName" placeholder="Category name">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeNewCatModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="createNewCategory()">Create</button>
+        </div>
+    </div>
+</div>
+
+<!-- New Page Modal -->
+<div class="modal-overlay" id="newPageModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeNewPageModal()">✕</button>
+        <h2>New Page</h2>
+        <div class="form-group">
+            <label>Page Name</label>
+            <input type="text" class="form-input" id="newPageName" placeholder="Page name">
+        </div>
+        <div class="form-group">
+            <label>Theme</label>
+            <select class="form-input" id="newPageTheme">
+                <option value="default">Default</option>
+                <option value="ocean">Ocean</option>
+                <option value="sunset">Sunset</option>
+                <option value="forest">Forest</option>
+                <option value="rose">Rose</option>
+                <option value="amber">Amber</option>
+                <option value="frost">Frost</option>
+                <option value="purple">Purple</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeNewPageModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="createNewPage()">Create Page</button>
+        </div>
+    </div>
+</div>
+
+<!-- Theme Page Modal -->
+<div class="modal-overlay" id="themePageModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeThemePageModal()">✕</button>
+        <h2>Page Theme</h2>
+        <div class="theme-color-grid" id="themeColorGrid"></div>
+        <div class="modal-actions" style="margin-top:16px;">
+            <button class="btn btn-primary" onclick="applyPageTheme()">Apply</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img src="" alt="" id="lightboxImg">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+var currentPageId = 1;
+var currentPageName = "Default";
+var currentPageTheme = "default";
+var currentView = "home"; // home, finished, settings
+var categories = [];
+var finishedItems = [];
+var settings = {};
+var pages = [];
+
+// Edit state
+var editTask = null;
+var editSubtasks = [];
+var editPhotos = [];
+var editCategoryFilename = "";
+var editPageId = 1;
+
+var newTaskSubtasks = [];
+var newTaskPhotos = [];
+var pendingCatRename = "";
+
+var draggedCategory = null;
+var draggedTask = null;
+
+var photoIdCounter = 1000;
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// HTTP helpers — XMLHttpRequest (fetch() silently fails in Hermit WebView)
+// ═══════════════════════════════════════════════
+function xhr(method, url, body) {
+    return new Promise(function(resolve, reject) {
+        var x = new XMLHttpRequest();
+        x.open(method, url, true);
+        if (method === 'POST' || method === 'PUT') {
+            x.setRequestHeader('Content-Type', 'application/json');
+        }
+        x.onload = function() {
+            if (x.status >= 200 && x.status < 300) {
+                try { resolve(JSON.parse(x.responseText)); }
+                catch(e) { resolve({}); }
+            } else {
+                reject(new Error('HTTP ' + x.status));
+            }
+        };
+        x.onerror = function() { reject(new Error('Network error')); };
+        x.send(body ? JSON.stringify(body) : null);
+    });
+}
+
+function api(method, url, body) {
+    return xhr(method, url, body);
+}
+
+function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("visible");
+    setTimeout(function() { t.classList.remove("visible"); }, 2000);
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return "";
+    try {
+        var d = new Date(dateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return dateStr;
+        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        return months[d.getMonth()] + " " + d.getDate();
+    } catch(e) {
+        return dateStr;
+    }
+}
+
+function isOverdue(deadline) {
+    if (!deadline) return false;
+    try {
+        var d = new Date(deadline + "T23:59:59");
+        return isNaN(d.getTime()) ? false : d < new Date();
+    } catch(e) {
+        return false;
+    }
+}
+
+function createEl(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) {
+        for (var key in attrs) {
+            if (key === "onclick") el.addEventListener("click", attrs.onclick);
+            else if (key === "onchange") el.addEventListener("change", attrs.onchange);
+            else el.setAttribute(key, attrs[key]);
+        }
+    }
+    return el;
+}
+
+// ═══════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════
+var themeOptions = ["default","ocean","sunset","forest","rose","amber","frost","purple"];
+var themeColors = {
+    default:"var(--accent)", ocean:"var(--accent)", sunset:"var(--accent)",
+    forest:"var(--accent)", rose:"var(--accent)", amber:"var(--accent)",
+    frost:"var(--accent)", purple:"var(--accent)"
+};
+var selectedThemePageId = 1;
+
+function setTheme(themeName) {
+    document.body.className = "theme-" + themeName;
+}
+
+function loadTheme(pageTheme) {
+    document.body.className = "theme-" + pageTheme;
+}
+
+// ═══════════════════════════════════════════════
+// PAGE TABS
+// ═══════════════════════════════════════════════
+function renderPageTabs() {
+    var container = document.getElementById("pageTabs");
+    container.innerHTML = "";
+
+    pages.forEach(function(p, idx) {
+        var btn = createEl("button", {
+            "class": "page-tab" + (p.id === currentPageId ? " active" : ""),
+            "onclick": (function(pid, pname) {
+                return function() { switchPage(pid, pname); };
+            })(p.id, p.name)
+        });
+
+        var span = document.createTextNode(p.name);
+        btn.appendChild(span);
+
+        if (pages.length > 1) {
+            var del = createEl("span", {
+                "class": "tab-delete",
+                "title": "Delete page",
+                "onclick": (function(e) {
+                    e.stopPropagation();
+                    deletePage(p.id);
+                })
+            });
+            del.textContent = "✕";
+            btn.appendChild(del);
+        }
+
+        container.appendChild(btn);
+    });
+
+    // New page button
+    var addBtn = createEl("button", {
+        "class": "page-tab-new",
+        "title": "Add page",
+        "onclick": showNewPageModal
+    });
+    addBtn.textContent = "+";
+    container.appendChild(addBtn);
+}
+
+function switchPage(pageId, pageName) {
+    currentPageId = pageId;
+    currentPageName = pageName;
+    loadPageData();
+    renderPageTabs();
+}
+
+function deletePage(pageId) {
+    if (!confirm("Delete this page and all its categories/tasks?")) return;
+    api("DELETE", "/api/pages/" + pageId).then(function() {
+        loadPageData();
+        renderPageTabs();
+        showToast("Page deleted");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════════════
+function renderCategories() {
+    var container = document.getElementById("mainContent");
+    container.innerHTML = "";
+
+    if (categories.length === 0) {
+        var empty = createEl("div", {
+            "style": "text-align:center;padding:40px;color:var(--text2);"
+        });
+        empty.textContent = "No categories yet. Add one below!";
+        container.appendChild(empty);
+    }
+
+    categories.forEach(function(cat, catIdx) {
+        var tasks = cat.tasks || [];
+        var doneCount = 0;
+        tasks.forEach(function(t) { if (t.done) doneCount++; });
+
+        var catEl = createEl("div", {
+            "class": "category" + (settings.cat_reorder === "true" ? " drag-category" : ""),
+            "data-filename": cat.filename
+        });
+
+        var header = createEl("div", {
+            "class": "category-header",
+            "onclick": (function(fname) {
+                return function() { showCatModal(fname); };
+            })(cat.filename)
+        });
+
+        var h3 = createEl("h3");
+        h3.textContent = cat.name;
+        header.appendChild(h3);
+
+        var count = createEl("span", { "class": "category-count" });
+        count.textContent = doneCount + "/" + tasks.length;
+        header.appendChild(count);
+
+        var actionsDiv = createEl("div", { "class": "cat-actions" });
+
+        // Reorder toggle
+        var reorderBtn = createEl("button", {
+            "class": "cat-action-btn",
+            "title": "Toggle category reorder",
+            "onclick": (function(e) {
+                e.stopPropagation();
+                toggleCatReorder();
+            })
+        });
+        reorderBtn.textContent = settings.cat_reorder === "true" ? "🔀" : "🔓";
+        actionsDiv.appendChild(reorderBtn);
+
+        // New task
+        var newTaskBtn = createEl("button", {
+            "class": "cat-action-btn",
+            "title": "Add task",
+            "onclick": (function(fname) {
+                return function(e) {
+                    e.stopPropagation();
+                    showNewTaskModal(fname);
+                };
+            })(cat.filename)
+        });
+        newTaskBtn.textContent = "➕";
+        actionsDiv.appendChild(newTaskBtn);
+
+        header.appendChild(actionsDiv);
+        catEl.appendChild(header);
+
+        // Task list
+        tasks.forEach(function(task, taskIdx) {
+            // Skip tasks that are already in the finished list
+            if (task.finished_at) return;
+
+            var taskEl = createEl("div", {
+                "class": "task-card" + (settings.task_reorder === "true" ? " reordering" : ""),
+                "data-task-id": task.id,
+                "data-cat-filename": task.category_filename || cat.filename
+            });
+
+            // Drag for categories
+            if (settings.cat_reorder === "true") {
+                taskEl.setAttribute("draggable", "true");
+                taskEl.addEventListener("dragstart", function(e) {
+                    draggedTask = { id: task.id, catFilename: cat.filename };
+                    taskEl.classList.add("dragging");
+                    e.dataTransfer.effectAllowed = "move";
+                });
+                taskEl.addEventListener("dragend", function() {
+                    draggedTask = null;
+                    taskEl.classList.remove("dragging");
+                });
+            }
+
+            // Checkbox
+            var check = createEl("button", {
+                "class": "task-check" + (task.done ? " checked" : ""),
+                "title": "Toggle",
+                "onclick": (function(tid) {
+                    return function(e) {
+                        e.stopPropagation();
+                        toggleTask(tid);
+                    };
+                })(task.id)
+            });
+            check.textContent = task.done ? "✓" : "";
+            taskEl.appendChild(check);
+
+            // Task info
+            var info = createEl("div", { "class": "task-info" });
+
+            // Task name row with chevron toggle
+            var nameRow = createEl("div", { "class": "task-name-row" });
+
+            var nameSpan = createEl("div", {
+                "class": "task-name",
+                "onclick": (function(tid) {
+                    return function() { openTaskEdit(tid); };
+                })(task.id)
+            });
+            nameSpan.textContent = task.text;
+            nameRow.appendChild(nameSpan);
+
+            // Chevron button
+            var chev = createEl("span", {
+                "class": "chevron",
+                "title": "Toggle collapse"
+            });
+            chev.textContent = "\u25BC"; // ▼
+            nameRow.appendChild(chev);
+
+            info.appendChild(nameRow);
+
+            // Collapsible container for details, subtasks, photos
+            var collapsible = createEl("div", { "class": "task-collapsible", "data-visible": "true" });
+
+            // Description
+            if (task.description) {
+                var details = createEl("div", { "class": "task-details" });
+                var descP = createEl("p");
+                descP.textContent = task.description;
+                details.appendChild(descP);
+
+                // Due date
+                if (task.deadline) {
+                    var meta = createEl("div", { "class": "task-meta" });
+                    var dueSpan = createEl("span", {
+                        "class": "due" + (isOverdue(task.deadline) ? " overdue" : "")
+                    });
+                    dueSpan.textContent = formatDate(task.deadline);
+                    meta.appendChild(dueSpan);
+
+                    // Reminder button
+                    var remBtn = createEl("button", {
+                        "class": "task-strip-btn",
+                        "title": "Set reminder",
+                        "onclick": (function(tid, due) {
+                            return function(e) {
+                                e.stopPropagation();
+                                setReminder(tid, due);
+                            };
+                        })(task.id, task.deadline)
+                    });
+                    remBtn.textContent = "⏰";
+                    meta.appendChild(remBtn);
+
+                    collapsible.appendChild(meta);
+                }
+
+                collapsible.appendChild(details);
+            }
+
+            // Subtasks
+            if (task.subtasks && task.subtasks.length > 0) {
+                var subDiv = createEl("div", { "class": "subtasks-list" });
+                var doneSub = 0;
+                task.subtasks.forEach(function(st) { if (st.done) doneSub++; });
+                var subCount = createEl("div", { "class": "task-meta", "style": "margin-top:0;" });
+                var subCountSpan = createEl("span");
+                subCountSpan.textContent = doneSub + "/" + task.subtasks.length + " subtasks";
+                subCount.appendChild(subCountSpan);
+                subDiv.appendChild(subCount);
+
+                task.subtasks.forEach(function(st, si) {
+                    var subEl = createEl("div", { "class": "subtask-item" });
+
+                    var subCheck = createEl("button", {
+                        "class": "subtask-check" + (st.done ? " checked" : ""),
+                        "onclick": (function(tid, sid) {
+                            return function(e) {
+                                e.stopPropagation();
+                                toggleSubtask(tid, si);
+                            };
+                        })(task.id, si)
+                    });
+                    subCheck.textContent = st.done ? "✓" : "";
+                    subEl.appendChild(subCheck);
+
+                    var subText = createEl("span", {
+                        "class": "subtask-text" + (st.done ? " done" : "")
+                    });
+                    subText.textContent = st.text;
+                    subEl.appendChild(subText);
+
+                    subDiv.appendChild(subEl);
+                });
+                collapsible.appendChild(subDiv);
+            }
+
+            // Photos
+            if (task.photos && task.photos.length > 0) {
+                var photoDiv = createEl("div", { "class": "photo-grid" });
+                task.photos.forEach(function(p) {
+                    var img = createEl("img", {
+                        "src": p.data,
+                        "alt": "Task photo",
+                        "onclick": (function(data) {
+                            return function() { openLightbox(data); };
+                        })(p.data)
+                    });
+                    photoDiv.appendChild(img);
+                });
+                collapsible.appendChild(photoDiv);
+            }
+
+            info.appendChild(collapsible);
+
+            // Chevron toggle
+            var taskDataId = task.id;
+            var taskCollapsed = false;
+            chev.addEventListener("click", (function(tel, coll, ch) {
+                return function(e) {
+                    e.stopPropagation();
+                    taskCollapsed = !taskCollapsed;
+                    if (taskCollapsed) {
+                        coll.setAttribute("data-visible", "false");
+                        ch.textContent = "\u25B6"; // ▶
+                    } else {
+                        coll.setAttribute("data-visible", "true");
+                        ch.textContent = "\u25BC"; // ▼
+                    }
+                };
+            })(taskEl, collapsible, chev));
+
+
+            taskEl.appendChild(info);
+
+            // Task strip
+            var strip = createEl("div", { "class": "task-strip" });
+
+            var editBtn = createEl("button", {
+                "class": "task-strip-btn",
+                "title": "Edit",
+                "onclick": (function(tid) {
+                    return function(e) {
+                        e.stopPropagation();
+                        openTaskEdit(tid);
+                    };
+                })(task.id)
+            });
+            editBtn.textContent = "✏️";
+            strip.appendChild(editBtn);
+
+            var pinBtn = createEl("button", {
+                "class": "task-strip-btn",
+                "title": task.source_category ? "Unpin" : "Pin",
+                "onclick": (function(tid) {
+                    return function(e) {
+                        e.stopPropagation();
+                        if (task.source_category) {
+                            api("POST", "/api/unpin", { task_id: tid }).then(function() {
+                                loadPageData();
+                                showToast("Unpinned");
+                            });
+                        } else {
+                            api("POST", "/api/pin", { task_id: tid }).then(function() {
+                                loadPageData();
+                                showToast("Pinned");
+                            });
+                        }
+                    };
+                })(task.id)
+            });
+            pinBtn.textContent = task.source_category ? "📌" : "📍";
+            strip.appendChild(pinBtn);
+
+            var moveBtn = createEl("button", {
+                "class": "task-strip-btn",
+                "title": "Move to clipboard",
+                "onclick": (function(tid) {
+                    return function(e) {
+                        e.stopPropagation();
+                        api("POST", "/api/move-to-clipboard", { task_id: tid }).then(function() {
+                            loadPageData();
+                            showToast("Moved to clipboard");
+                        });
+                    };
+                })(task.id)
+            });
+            moveBtn.textContent = "📋";
+            strip.appendChild(moveBtn);
+
+            // Move to Finished button (for just_check mode or manual override)
+            var finishBtn = createEl("button", {
+                "class": "task-strip-btn",
+                "title": "Move to Finished",
+                "onclick": (function(tid) {
+                    return function(e) {
+                        e.stopPropagation();
+                        api("POST", "/api/toggle", { task_id: tid }).then(function() {
+                            loadPageData();
+                            showToast("Moved to Finished");
+                        });
+                    };
+                })(task.id)
+            });
+            finishBtn.textContent = "📦";
+            strip.appendChild(finishBtn);
+
+            taskEl.appendChild(strip);
+
+            catEl.appendChild(taskEl);
+        });
+
+        // Drag drop for categories
+        if (settings.cat_reorder === "true") {
+            catEl.addEventListener("dragover", function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+            });
+            catEl.addEventListener("drop", function(e) {
+                e.preventDefault();
+                if (draggedCategory && draggedCategory !== cat.filename) {
+                    reorderCategories();
+                }
+            });
+        }
+
+        container.appendChild(catEl);
+    });
+}
+
+function toggleCatReorder() {
+    settings.cat_reorder = settings.cat_reorder === "true" ? "false" : "true";
+    api("POST", "/api/settings", { cat_reorder: settings.cat_reorder });
+    loadPageData();
+    showToast(settings.cat_reorder === "true" ? "Category reorder ON" : "Category reorder OFF");
+}
+
+function toggleTaskReorder() {
+    settings.task_reorder = settings.task_reorder === "true" ? "false" : "true";
+    api("POST", "/api/settings", { task_reorder: settings.task_reorder });
+    loadPageData();
+    showToast(settings.task_reorder === "true" ? "Task reorder ON" : "Task reorder OFF");
+}
+
+// ═══════════════════════════════════════════════
+// TASK EDIT MODAL
+// ═══════════════════════════════════════════════
+function openTaskEdit(taskId) {
+    // Find task in current data
+    var task = null;
+    categories.forEach(function(cat) {
+        (cat.tasks || []).forEach(function(t) {
+            if (t.id === taskId) task = t;
+        });
+    });
+    if (!task) return;
+
+    editTask = task;
+    editCategoryFilename = task.category_filename || "";
+    editPageId = task.page_id || currentPageId;
+    editSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
+    editPhotos = JSON.parse(JSON.stringify(task.photos || []));
+
+    document.getElementById("taskModalTitle").textContent = "Edit Task";
+    document.getElementById("taskNameInput").value = task.text;
+    document.getElementById("taskDescInput").value = task.description || "";
+
+    // Due date
+    var dueInput = document.getElementById("taskDueInput");
+    dueInput.value = task.deadline ? task.deadline.split(" ")[0] : "";
+
+    // Category select
+    populateCategorySelect("taskCatInput", currentPageId);
+
+    renderEditSubtasks();
+    renderEditPhotos();
+
+    document.getElementById("taskModal").classList.add("visible");
+}
+
+function closeTaskModal() {
+    document.getElementById("taskModal").classList.remove("visible");
+    editTask = null;
+}
+
+function saveTaskEdit() {
+    if (!editTask) return;
+
+    var name = document.getElementById("taskNameInput").value;
+    var desc = document.getElementById("taskDescInput").value;
+    var due = document.getElementById("taskDueInput").value;
+    var catName = document.getElementById("taskCatInput").value;
+
+    if (!name.trim()) {
+        alert("Task name cannot be empty");
+        return;
+    }
+
+    var subtasks = editSubtasks.map(function(st) {
+        return { id: st.id, text: st.text, done: st.done };
+    });
+
+    var photos = editPhotos.map(function(p) {
+        return { id: p.id, data: p.data, mime_type: p.mime_type, width: p.width, height: p.height };
+    });
+
+    api("PUT", "/api/update-task", {
+        task_id: editTask.id,
+        text: name,
+        description: desc,
+        deadline: due,
+        category_filename: catName,
+        page_id: currentPageId,
+        subtasks: subtasks,
+        photos: photos
+    }).then(function() {
+        closeTaskModal();
+        loadPageData();
+        showToast("Task saved");
+    });
+}
+
+function addSubtaskToEdit() {
+    var input = document.getElementById("newSubtaskInput");
+    var text = input.value.trim();
+    if (!text) return;
+    editSubtasks.push({ id: 0, text: text, done: false });
+    input.value = "";
+    renderEditSubtasks();
+}
+
+function renderEditSubtasks() {
+    var container = document.getElementById("subtaskListModal");
+    container.innerHTML = "";
+    editSubtasks.forEach(function(st, idx) {
+        var row = createEl("div", { "class": "subtask-edit-row" });
+
+        var check = createEl("input", {
+            "type": "checkbox",
+            "class": "subtask-done-check",
+            "checked": st.done,
+            "onchange": (function(i, e) {
+                st.done = e.target.checked;
+            })(idx)
+        });
+        row.appendChild(check);
+
+        var input = createEl("input", {
+            "type": "text",
+            "class": "form-input",
+            "value": st.text,
+            "placeholder": "Subtask"
+        });
+        input.addEventListener("change", (function(i) {
+            return function(e) {
+                editSubtasks[i].text = e.target.value;
+            };
+        })(idx));
+        row.appendChild(input);
+
+        var removeBtn = createEl("button", {
+            "class": "btn btn-secondary",
+            "title": "Remove",
+            "onclick": (function(i) {
+                return function() {
+                    editSubtasks.splice(i, 1);
+                    renderEditSubtasks();
+                };
+            })(idx)
+        });
+        removeBtn.textContent = "✕";
+        row.appendChild(removeBtn);
+
+        container.appendChild(row);
+    });
+}
+
+function renderEditPhotos() {
+    var container = document.getElementById("photoGridEdit");
+    container.innerHTML = "";
+    editPhotos.forEach(function(p, idx) {
+        var wrapper = createEl("div", { "class": "photo-wrapper" });
+        var img = createEl("img", { "src": p.data });
+        img.addEventListener("click", (function(data) {
+            return function() { openLightbox(data); };
+        })(p.data));
+        wrapper.appendChild(img);
+
+        var remove = createEl("button", {
+            "class": "photo-remove",
+            "title": "Remove photo",
+            "onclick": (function(i) {
+                return function(e) {
+                    e.stopPropagation();
+                    editPhotos.splice(i, 1);
+                    renderEditPhotos();
+                };
+            })(idx)
+        });
+        remove.textContent = "✕";
+        wrapper.appendChild(remove);
+
+        container.appendChild(wrapper);
+    });
+}
+
+// Photo upload
+document.getElementById("photoUploadArea").addEventListener("click", function() {
+    document.getElementById("photoFileInput").click();
+});
+
+document.getElementById("photoFileInput").addEventListener("change", function(e) {
+    handlePhotoFiles(e.target.files, "edit");
+    e.target.value = "";
+});
+
+// ═══════════════════════════════════════════════
+// NEW TASK MODAL
+// ═══════════════════════════════════════════════
+var currentCategoryForNewTask = "";
+
+function showNewTaskModal(catName) {
+    currentCategoryForNewTask = catName;
+    newTaskSubtasks = [];
+    newTaskPhotos = [];
+
+    document.getElementById("newTaskName").value = "";
+    document.getElementById("newTaskDesc").value = "";
+    document.getElementById("newTaskDue").value = "";
+
+    populateCategorySelect("newTaskCat", currentPageId, catName);
+    document.getElementById("newPhotoGrid").innerHTML = "";
+    document.getElementById("newSubtaskList").innerHTML = "";
+    document.getElementById("newTaskModal").classList.add("visible");
+}
+
+function closeNewTaskModal() {
+    document.getElementById("newTaskModal").classList.remove("visible");
+    currentCategoryForNewTask = "";
+}
+
+function createNewTask() {
+    var name = document.getElementById("newTaskName").value;
+    var desc = document.getElementById("newTaskDesc").value;
+    var due = document.getElementById("newTaskDue").value;
+    var catName = document.getElementById("newTaskCat").value;
+
+    if (!name.trim()) {
+        alert("Task name cannot be empty");
+        return;
+    }
+
+    var subtasks = newTaskSubtasks.map(function(st) {
+        return { text: st.text, done: st.done };
+    });
+
+    var photos = newTaskPhotos.map(function(p) {
+        return { data: p.data, mime_type: p.mime_type, width: p.width, height: p.height };
+    });
+
+    api("POST", "/api/add-task", {
+        text: name,
+        description: desc,
+        deadline: due,
+        category_filename: catName,
+        page_id: currentPageId,
+        subtasks: subtasks,
+        photos: photos
+    }).then(function() {
+        closeNewTaskModal();
+        loadPageData();
+        showToast("Task added");
+    });
+}
+
+function addNewSubtask() {
+    var input = document.getElementById("newSubtaskInput");
+    var text = input.value.trim();
+    if (!text) return;
+    newTaskSubtasks.push({ text: text, done: false });
+    input.value = "";
+    var container = document.getElementById("newSubtaskList");
+    var row = createEl("div", { "class": "subtask-edit-row" });
+    var check = createEl("input", { "type": "checkbox", "checked": false, "class": "subtask-done-check" });
+    row.appendChild(check);
+    var label = createEl("span", { "style": "flex:1;font-size:14px;color:var(--text);" });
+    label.textContent = text;
+    row.appendChild(label);
+    var remove = createEl("button", {
+        "class": "btn btn-secondary",
+        "onclick": (function() {
+            return function() {
+                var idx = Array.prototype.indexOf.call(container.children, row);
+                newTaskSubtasks.splice(idx, 1);
+                container.removeChild(row);
+            };
+        })(),
+        "title": "Remove"
+    });
+    remove.textContent = "✕";
+    row.appendChild(remove);
+    container.appendChild(row);
+}
+
+// New task photo upload
+document.getElementById("newPhotoUploadArea").addEventListener("click", function() {
+    document.getElementById("newPhotoFileInput").click();
+});
+
+document.getElementById("newPhotoFileInput").addEventListener("change", function(e) {
+    handlePhotoFiles(e.target.files, "new");
+    e.target.value = "";
+});
+
+// ═══════════════════════════════════════════════
+// PHOTO HANDLING
+// ═══════════════════════════════════════════════
+function handlePhotoFiles(files, modal) {
+    var arr = modal === "edit" ? editPhotos : newTaskPhotos;
+    var container = modal === "edit" ?
+        document.getElementById("photoGridEdit") : document.getElementById("newPhotoGrid");
+
+    for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var reader = new FileReader();
+        reader.onload = (function(file, idx) {
+            return function(e) {
+                var dataUrl = e.target.result;
+                var img = new Image();
+                img.onload = (function(dataUrl, file) {
+                    return function() {
+                        arr.push({
+                            id: 0,
+                            data: dataUrl,
+                            mime_type: file.type || "image/jpeg",
+                            width: img.width,
+                            height: img.height
+                        });
+                        if (modal === "new") {
+                            renderNewPhotoGrid(arr);
+                        } else {
+                            renderEditPhotos();
+                        }
+                    };
+                })(dataUrl, file);
+                img.src = dataUrl;
+            };
+        })(file, i);
+        reader.readAsDataURL(file);
+    }
+}
+
+function renderNewPhotoGrid(photos) {
+    var container = document.getElementById("newPhotoGrid");
+    container.innerHTML = "";
+    photos.forEach(function(p, idx) {
+        var wrapper = createEl("div", { "class": "photo-wrapper" });
+        var img = createEl("img", { "src": p.data });
+        wrapper.appendChild(img);
+        var remove = createEl("button", {
+            "class": "photo-remove",
+            "onclick": (function(i) {
+                return function(e) {
+                    e.stopPropagation();
+                    photos.splice(i, 1);
+                    renderNewPhotoGrid(photos);
+                };
+            })(idx)
+        });
+        remove.textContent = "✕";
+        wrapper.appendChild(remove);
+        container.appendChild(wrapper);
+    });
+}
+
+function openLightbox(src) {
+    var lb = document.getElementById("lightbox");
+    var img = document.getElementById("lightboxImg");
+    img.src = src;
+    lb.classList.add("visible");
+}
+
+function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("visible");
+}
+
+document.getElementById("lightbox").addEventListener("click", function(e) {
+    if (e.target === this) closeLightbox();
+});
+
+// ═══════════════════════════════════════════════
+// CATEGORY MODALS
+// ═══════════════════════════════════════════════
+function showCatModal(filename) {
+    pendingCatRename = filename;
+    var cat = categories.find(function(c) { return c.filename === filename; });
+    if (cat) {
+        document.getElementById("catNameInput").value = cat.name;
+    }
+    document.getElementById("catModal").classList.add("visible");
+}
+
+function closeCatModal() {
+    document.getElementById("catModal").classList.remove("visible");
+    pendingCatRename = "";
+}
+
+function renameCategory() {
+    var newName = document.getElementById("catNameInput").value.trim();
+    if (!newName) return;
+    api("POST", "/api/category-rename", { filename: pendingCatRename, name: newName }).then(function() {
+        closeCatModal();
+        loadPageData();
+        showToast("Category renamed");
+    });
+}
+
+function deleteCategory() {
+    if (!confirm("Delete this category and all its tasks?")) return;
+    api("POST", "/api/category-delete", { filename: pendingCatRename }).then(function() {
+        closeCatModal();
+        loadPageData();
+        showToast("Category deleted");
+    });
+}
+
+function showNewCatModal() {
+    document.getElementById("newCatName").value = "";
+    document.getElementById("newCatModal").classList.add("visible");
+}
+
+function closeNewCatModal() {
+    document.getElementById("newCatModal").classList.remove("visible");
+}
+
+function createNewCategory() {
+    var name = document.getElementById("newCatName").value.trim();
+    if (!name) return;
+    api("POST", "/api/category-create", { name: name, page_id: currentPageId }).then(function() {
+        closeNewCatModal();
+        loadPageData();
+        showToast("Category created");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// NEW PAGE MODAL
+// ═══════════════════════════════════════════════
+function showNewPageModal() {
+    document.getElementById("newPageName").value = "";
+    document.getElementById("newPageTheme").value = "default";
+    document.getElementById("newPageModal").classList.add("visible");
+}
+
+function closeNewPageModal() {
+    document.getElementById("newPageModal").classList.remove("visible");
+}
+
+function createNewPage() {
+    var name = document.getElementById("newPageName").value.trim();
+    var theme = document.getElementById("newPageTheme").value;
+    if (!name) return;
+    api("POST", "/api/pages", { name: name, theme: theme }).then(function(page) {
+        closeNewPageModal();
+        loadPages();
+        switchPage(page.id, page.name);
+        showToast("Page created");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// THEME PAGE MODAL
+// ═══════════════════════════════════════════════
+function showThemePageModal() {
+    var grid = document.getElementById("themeColorGrid");
+    grid.innerHTML = "";
+    themeOptions.forEach(function(theme) {
+        var swatch = createEl("div", {
+            "class": "theme-color-swatch" + (currentPageTheme === theme ? " selected" : ""),
+            "title": theme,
+            "style": "background:var(--accent);",
+            "onclick": (function(t) {
+                return function(e) {
+                    grid.querySelectorAll(".theme-color-swatch").forEach(function(s) {
+                        s.classList.remove("selected");
+                    });
+                    e.target.classList.add("selected");
+                    selectedThemePageId = t;
+                };
+            })(theme)
+        });
+        grid.appendChild(swatch);
+    });
+    document.getElementById("themePageModal").classList.add("visible");
+}
+
+function closeThemePageModal() {
+    document.getElementById("themePageModal").classList.remove("visible");
+}
+
+function applyPageTheme() {
+    var selectedSwatch = document.querySelector("#themeColorGrid .theme-color-swatch.selected");
+    var theme = selectedSwatch ? selectedSwatch.title : currentPageTheme;
+    api("PUT", "/api/page/" + currentPageId + "/theme", { theme: theme }).then(function() {
+        closeThemePageModal();
+        currentPageTheme = theme;
+        loadTheme(theme);
+        showToast("Theme applied");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// POPULATE CATEGORY SELECTS
+// ═══════════════════════════════════════════════
+function populateCategorySelect(selectId, pageId, defaultName) {
+    var sel = document.getElementById(selectId);
+    sel.innerHTML = "";
+    categories.forEach(function(cat) {
+        var opt = createEl("option", { "value": cat.name });
+        opt.textContent = cat.name;
+        if (cat.name === defaultName) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+// ═══════════════════════════════════════════════
+// TOGGLE TASK
+// ═══════════════════════════════════════════════
+function toggleTask(taskId) {
+    api("POST", "/api/toggle", { task_id: taskId }).then(function(task) {
+        // Immediately remove the task from the active view for instant feedback
+        var taskEl = document.querySelector('[data-task-id="' + taskId + '"]');
+        if (taskEl) {
+            taskEl.style.transition = "opacity 0.2s, transform 0.2s";
+            taskEl.style.opacity = "0";
+            taskEl.style.transform = "translateX(-20px)";
+            setTimeout(function() {
+                taskEl.remove();
+            }, 200);
+        }
+        // Then reload to sync the finished page
+        loadPageData();
+    });
+}
+
+// ═══════════════════════════════════════════════
+// TOGGLE SUBTASK
+// ═══════════════════════════════════════════════
+function toggleSubtask(taskId, subtaskIdx) {
+    var task = null;
+    categories.forEach(function(cat) {
+        (cat.tasks || []).forEach(function(t) {
+            if (t.id === taskId) task = t;
+        });
+    });
+    if (!task || !task.subtasks || !task.subtasks[subtaskIdx]) return;
+
+    task.subtasks[subtaskIdx].done = !task.subtasks[subtaskIdx].done;
+
+    var subtasks = task.subtasks.map(function(st) {
+        return { id: st.id, text: st.text, done: st.done };
+    });
+
+    api("PUT", "/api/update-task", {
+        task_id: taskId,
+        text: task.text,
+        description: task.description,
+        deadline: task.deadline,
+        category_filename: task.category_filename,
+        page_id: currentPageId,
+        subtasks: subtasks,
+        photos: task.photos
+    }).then(function() {
+        loadPageData();
+    });
+}
+
+// ═══════════════════════════════════════════════
+// FINISHED PAGE
+// ═══════════════════════════════════════════════
+function renderFinished() {
+    var container = document.getElementById("finishedContent");
+    container.innerHTML = "";
+
+    var finishedList = finishedItems.filter(function(f) {
+        return f.original_page_id === currentPageId;
+    });
+
+    if (finishedList.length === 0) {
+        var empty = createEl("div", {
+            "style": "text-align:center;padding:40px;color:var(--text2);"
+        });
+        empty.textContent = "No finished tasks yet.";
+        container.appendChild(empty);
+        return;
+    }
+
+    finishedList.forEach(function(f) {
+        var item = createEl("div", { "class": "finished-item" });
+
+        var text = createEl("span", { "class": "finished-text" });
+        text.textContent = f.task_text;
+        item.appendChild(text);
+
+        var date = createEl("span", { "class": "finished-date" });
+        date.textContent = f.finished_at;
+        item.appendChild(date);
+
+        var restoreBtn = createEl("button", {
+            "class": "restore-btn",
+            "onclick": (function(taskId) {
+                return function() {
+                    restoreTask(taskId);
+                };
+            })(f.task_id)
+        });
+        restoreBtn.textContent = "Restore";
+        item.appendChild(restoreBtn);
+
+        container.appendChild(item);
+    });
+
+    // Clear finished button
+    if (finishedList.length > 0) {
+        var clearBtn = createEl("button", {
+            "class": "btn btn-danger",
+            "style": "margin-top:16px;",
+            "onclick": (function() {
+                return function() {
+                    if (!confirm("Clear all finished tasks?")) return;
+                    api("POST", "/api/clear-finished").then(function() {
+                        loadPageData();
+                        showToast("Cleared");
+                    });
+                };
+            })()
+        });
+        clearBtn.textContent = "Clear All Finished";
+        container.appendChild(clearBtn);
+    }
+}
+
+function restoreTask(taskId) {
+    api("POST", "/api/restore", { task_id: taskId }).then(function() {
+        loadPageData();
+        showToast("Task restored");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function renderSettings() {
+    var container = document.getElementById("settingsContent");
+    container.innerHTML = "";
+
+    var sections = [
+        {
+            title: "General",
+            rows: [
+                { label: "Checkbox behavior", key: "checkbox_behavior", type: "select",
+                  options: [
+                    { value: "move", text: "Move to Finished on check" },
+                    { value: "just_check", text: "Just check (no move)" }
+                  ] },
+                { label: "Task reorder mode", key: "task_reorder", type: "toggle" },
+                { label: "Category reorder mode", key: "cat_reorder", type: "toggle" }
+            ]
+        },
+        {
+            title: "Notifications",
+            rows: [
+                { label: "Enable Otakon Notifier", key: "otakon_enabled", type: "toggle" },
+                { label: "Otakon Bot Token", key: "otakon_bot_token", type: "text" },
+                { label: "Otakon URL", key: "otakon_url", type: "text" },
+                { label: "Telegram Bot Token", key: "telegram_bot_token", type: "text" },
+                { label: "Telegram Chat ID", key: "telegram_chat_id", type: "text" }
+            ]
+        },
+        {
+            title: "Reminders",
+            rows: [
+                { label: "Check for overdue reminders", type: "button", label: "🔔 Check Now" }
+            ]
+        }
+    ];
+
+    sections.forEach(function(section) {
+        var secDiv = createEl("div", { "class": "settings-section" });
+        var h3 = createEl("h3");
+        h3.textContent = section.title;
+        secDiv.appendChild(h3);
+
+        section.rows.forEach(function(row) {
+            var rowDiv = createEl("div", { "class": "setting-row" });
+
+            var label = createEl("span", { "class": "setting-label" });
+            label.textContent = row.label;
+            rowDiv.appendChild(label);
+
+            if (row.type === "toggle") {
+                var sw = createEl("label", { "class": "toggle-switch" });
+                var inp = createEl("input", { "type": "checkbox" });
+                inp.checked = settings[row.key] === "true";
+                var slider = createEl("span", { "class": "toggle-slider" });
+                sw.appendChild(inp);
+                sw.appendChild(slider);
+
+                inp.addEventListener("change", (function(key) {
+                    return function() {
+                        settings[key] = inp.checked ? "true" : "false";
+                        api("POST", "/api/settings", { [key]: settings[key] });
+                        if (key === "checkbox_behavior") loadPageData();
+                        showToast("Setting saved");
+                    };
+                })(row.key));
+
+                rowDiv.appendChild(sw);
+            } else if (row.type === "select") {
+                var sel = createEl("select", { "class": "setting-input" });
+                row.options.forEach(function(opt) {
+                    var option = createEl("option", { "value": opt.value });
+                    option.textContent = opt.text;
+                    if (settings[row.key] === opt.value) option.selected = true;
+                    sel.appendChild(option);
+                });
+
+                sel.addEventListener("change", (function(key) {
+                    return function() {
+                        settings[key] = sel.value;
+                        api("POST", "/api/settings", { [key]: settings[key] });
+                        loadPageData();
+                    };
+                })(row.key));
+
+                rowDiv.appendChild(sel);
+            } else if (row.type === "text") {
+                var inp = createEl("input", { "type": "text", "class": "setting-input" });
+                inp.value = settings[row.key] || "";
+                inp.addEventListener("change", (function(key) {
+                    return function() {
+                        settings[key] = inp.value;
+                        api("POST", "/api/settings", { [key]: settings[key] });
+                        showToast("Setting saved");
+                    };
+                })(row.key));
+
+                rowDiv.appendChild(inp);
+            } else if (row.type === "button") {
+                var btn = createEl("button", {
+                    "class": "btn btn-primary",
+                    "onclick": checkReminders
+                });
+                btn.textContent = row.label;
+                rowDiv.appendChild(btn);
+            }
+
+            secDiv.appendChild(rowDiv);
+        });
+
+        container.appendChild(secDiv);
+    });
+
+    // Page theme
+    var themeSec = createEl("div", { "class": "settings-section" });
+    var themeH3 = createEl("h3");
+    themeH3.textContent = "Current Page Theme";
+    themeSec.appendChild(themeH3);
+
+    var themeRow = createEl("div", { "class": "setting-row" });
+    var themeLabel = createEl("span", { "class": "setting-label" });
+    themeLabel.textContent = "Theme: " + currentPageTheme;
+    themeRow.appendChild(themeLabel);
+
+    var themeBtn = createEl("button", {
+        "class": "btn btn-secondary",
+        "onclick": showThemePageModal
+    });
+    themeBtn.textContent = "Change";
+    themeRow.appendChild(themeBtn);
+
+    themeSec.appendChild(themeRow);
+    container.appendChild(themeSec);
+
+    // Danger zone
+    var dangerSec = createEl("div", { "class": "settings-section" });
+    var dangerH3 = createEl("h3");
+    dangerH3.textContent = "Danger Zone";
+    dangerSec.appendChild(themeH3);
+
+    var clearBtn = createEl("button", {
+        "class": "btn btn-danger",
+        "style": "margin:8px 0;",
+        "onclick": (function() {
+            return function() {
+                if (!confirm("Delete ALL tasks and categories? This cannot be undone!")) return;
+                categories.forEach(function(cat) {
+                    api("POST", "/api/category-delete", { filename: cat.filename });
+                });
+                loadPageData();
+                showToast("All cleared");
+            };
+        })()
+    });
+    clearBtn.textContent = "Delete All Tasks & Categories";
+    dangerSec.appendChild(clearBtn);
+
+    container.appendChild(dangerSec);
+}
+
+function checkReminders() {
+    showToast("Checking reminders...");
+    // Simple check: find overdue tasks and send notification
+    var overdueTasks = [];
+    categories.forEach(function(cat) {
+        (cat.tasks || []).forEach(function(t) {
+            if (t.deadline && isOverdue(t.deadline)) {
+                overdueTasks.push(t.text + " (due: " + formatDate(t.deadline) + ")");
+            }
+        });
+    });
+
+    if (overdueTasks.length === 0) {
+        showToast("No overdue tasks");
+        return;
+    }
+
+    var message = "⏰ " + overdueTasks.length + " overdue task(s):\\n" + overdueTasks.join("\\n");
+    showToast("Sending reminder via backend...");
+
+    // Delegate to backend — server-side Telegram API (avoids CORS, no client token exposure)
+    api("POST", "/api/schedule-reminder", {
+        task_id: "batch_reminder",
+        task_text: message,
+        due_date: new Date().toISOString().split("T")[0],
+        reminders_sent: "batch"
+    }).then(function() {
+        showToast("Reminder queued!");
+    }).catch(function() {
+        showToast("Failed to send reminder");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// SET REMINDER
+// ═══════════════════════════════════════════════
+function setReminder(taskId, dueDate) {
+    showToast("Reminder set for: " + formatDate(dueDate));
+    // Store reminder locally for now
+    var reminder = { task_id: taskId.toString(), due_date: dueDate, reminders_sent: "" };
+    api("POST", "/api/schedule-reminder", reminder).then(function() {
+        showToast("Reminder scheduled");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// DATA LOADING
+// ═══════════════════════════════════════════════
+function loadPages() {
+    return api("GET", "/api/pages").then(function(data) {
+        pages = data;
+        renderPageTabs();
+    });
+}
+
+function loadPageData() {
+    return api("GET", "/api/categories?page_id=" + currentPageId).then(function(data) {
+        categories = data;
+        currentPageTheme = currentPageTheme || "default";
+        loadTheme(currentPageTheme);
+        renderPageTabs();
+        renderCategories();
+        loadFinished();
+    });
+}
+
+function loadFinished() {
+    return api("GET", "/api/finished?page_id=" + currentPageId).then(function(data) {
+        finishedItems = data;
+        renderFinished();
+    });
+}
+
+function loadSettings() {
+    return api("GET", "/api/settings").then(function(data) {
+        settings = data;
+        document.getElementById("newPageTheme").value = settings.default_page_theme || "default";
+    });
+}
+
+function switchView(view) {
+    currentView = view;
+    document.getElementById("pageTabs").style.display = view === "finished" || view === "settings" ? "none" : "flex";
+    document.getElementById("mainContent").style.display = view === "home" ? "block" : "none";
+    document.getElementById("finishedContent").style.display = view === "finished" ? "block" : "none";
+    document.getElementById("settingsContent").style.display = view === "settings" ? "block" : "none";
+
+    document.querySelectorAll("#bottomBar button").forEach(function(btn) {
+        btn.classList.remove("active");
+        if (btn.getAttribute("data-view") === view) btn.classList.add("active");
+    });
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+    var debug = document.getElementById("debug");
+    if (debug) {
+        debug.style.background = "#f00";
+        debug.style.display = "block";
+    }
+    
+    Promise.all([
+        loadPages().catch(function(e) {
+            console.log("DEBUG: loadPages failed:", e);
+            return null;
+        }),
+        loadSettings().catch(function(e) {
+            console.log("DEBUG: loadSettings failed:", e);
+            return null;
+        }),
+        loadPageData().catch(function(e) {
+            console.log("DEBUG: loadPageData failed:", e);
+            return null;
+        })
+    ]).then(function() {
+        console.log("DEBUG: Promise.all resolved, calling switchView");
+        switchView("home");
+        var homeBtn = document.querySelector('[data-view="home"]');
+        if (homeBtn) homeBtn.classList.add("active");
+
+        // Bottom bar handlers
+        document.querySelectorAll("#bottomBar button").forEach(function(btn) {
+            btn.addEventListener("click", (function(view) {
+                return function() {
+                    switchView(view);
+                    if (view === "settings") renderSettings();
+                };
+            })(btn.getAttribute("data-view")));
+        });
+
+        // Hide debug banner — rendering complete
+        var dbg = document.getElementById("debug");
+        if (dbg) dbg.style.display = "none";
+    }).catch(function(e) {
+        console.error("DEBUG: init error:", e);
+        var debug = document.getElementById("debug");
+        if (debug) {
+            debug.textContent = "DEBUG: CRASH - " + e;
+            debug.style.background = "#f00";
+        }
+        var mc = document.getElementById("mainContent");
+        if (mc) {
+            mc.innerHTML = '<div style="text-align:center;padding:40px;color:var(--danger);">Error loading page. Check connection.</div>';
+        }
+    });
+}
+
+// Close modals on overlay click
+document.querySelectorAll(".modal-overlay").forEach(function(overlay) {
+    overlay.addEventListener("click", (function(el) {
+        return function(e) {
+            if (e.target === el) el.classList.remove("visible");
+        };
+    })(overlay));
+});
+
+// Close theme modal overlay
+document.getElementById("themePageModal").addEventListener("click", (function(e) {
+    return function(e) {
+        if (e.target === this) closeThemePageModal();
+    };
+})(document.getElementById("themePageModal")));
+
+// Start app
+console.log("BEFORE init()");
+init();
+</script>
+</body>
+</html>
