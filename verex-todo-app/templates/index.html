@@ -14,6 +14,12 @@
 <!-- Page Tabs -->
 <div class="page-tabs" id="pageTabs"></div>
 
+<!-- Add Category Bar -->
+<div class="add-cat-bar" id="addCatBar" style="display:none;">
+    <span class="add-cat-label">Categories:</span>
+    <button class="btn-add-cat" id="btnAddCategory" onclick="showNewCatModal()">+ Category</button>
+</div>
+
 <!-- Main Content -->
 <div class="main-content" id="mainContent">
     <!-- Categories + Tasks rendered here -->
@@ -132,7 +138,7 @@
             <button class="btn btn-primary" onclick="renameCategory()">Rename</button>
         </div>
         <div class="modal-actions" style="margin-top:8px;">
-            <button class="btn btn-danger" onclick="deleteCategory()">Delete</button>
+            <button class="btn btn-danger" id="catDeleteBtn" onclick="deleteCategory()">Delete</button>
         </div>
     </div>
 </div>
@@ -403,7 +409,7 @@ function renderCategories() {
         tasks.forEach(function(t) { if (t.done) doneCount++; });
 
         var catEl = createEl("div", {
-            "class": "category" + (settings.cat_reorder === "true" ? " drag-category" : ""),
+            "class": "category" + (settings.cat_reorder === "true" ? " drag-category" : "") + (cat.is_clipboard ? " clipboard" : ""),
             "data-filename": cat.filename
         });
 
@@ -423,6 +429,39 @@ function renderCategories() {
         header.appendChild(count);
 
         var actionsDiv = createEl("div", { "class": "cat-actions" });
+
+        // Lock icon for clipboard (non-clickable)
+        if (cat.locked) {
+            var lockIcon = createEl("span", { "class": "cat-lock-icon" });
+            lockIcon.textContent = "🔒";
+            lockIcon.title = "Locked — cannot delete";
+            actionsDiv.appendChild(lockIcon);
+        }
+
+        // Delete button — only for non-clipboard categories
+        if (!cat.locked) {
+            var deleteBtn = createEl("button", {
+                "class": "cat-action-btn cat-delete-btn",
+                "title": "Delete category",
+                "onclick": (function(fname) {
+                    return function(e) {
+                        e.stopPropagation();
+                        pendingCatRename = fname;
+                        if (!confirm("Delete this category and all its tasks?")) return;
+                        api("POST", "/api/category-delete", { filename: fname }).then(function() {
+                            loadPageData();
+                            showToast("Category deleted");
+                        }).catch(function(err) {
+                            if (err && typeof err === "string" && err.indexOf("Cannot delete") > -1) {
+                                showToast(err);
+                            }
+                        });
+                    };
+                })(cat.filename)
+            });
+            deleteBtn.textContent = "🗑️";
+            actionsDiv.appendChild(deleteBtn);
+        }
 
         // Reorder toggle
         var reorderBtn = createEl("button", {
@@ -654,12 +693,12 @@ function renderCategories() {
                     return function(e) {
                         e.stopPropagation();
                         if (task.source_category) {
-                            api("POST", "/api/unpin", { task_id: tid }).then(function() {
+                            api("POST", "/api/unpin", { task_id: tid, page_id: currentPageId }).then(function() {
                                 loadPageData();
                                 showToast("Unpinned");
                             });
                         } else {
-                            api("POST", "/api/pin", { task_id: tid }).then(function() {
+                            api("POST", "/api/pin", { task_id: tid, page_id: currentPageId }).then(function() {
                                 loadPageData();
                                 showToast("Pinned");
                             });
@@ -676,7 +715,7 @@ function renderCategories() {
                 "onclick": (function(tid) {
                     return function(e) {
                         e.stopPropagation();
-                        api("POST", "/api/move-to-clipboard", { task_id: tid }).then(function() {
+                        api("POST", "/api/move-to-clipboard", { task_id: tid, page_id: currentPageId }).then(function() {
                             loadPageData();
                             showToast("Moved to clipboard");
                         });
@@ -1095,6 +1134,11 @@ function showCatModal(filename) {
     if (cat) {
         document.getElementById("catNameInput").value = cat.name;
     }
+    // Hide delete button for locked (clipboard) categories
+    var deleteBtn = document.getElementById("catDeleteBtn");
+    if (deleteBtn) {
+        deleteBtn.style.display = (cat && cat.locked) ? "none" : "";
+    }
     document.getElementById("catModal").classList.add("visible");
 }
 
@@ -1110,6 +1154,10 @@ function renameCategory() {
         closeCatModal();
         loadPageData();
         showToast("Category renamed");
+    }).catch(function(err) {
+        if (err && typeof err === "string" && err.indexOf("Cannot delete") > -1) {
+            showToast(err);
+        }
     });
 }
 
@@ -1589,6 +1637,7 @@ function loadSettings() {
 function switchView(view) {
     currentView = view;
     document.getElementById("pageTabs").style.display = view === "finished" || view === "settings" ? "none" : "flex";
+    document.getElementById("addCatBar").style.display = view === "finished" || view === "settings" ? "none" : "flex";
     document.getElementById("mainContent").style.display = view === "home" ? "block" : "none";
     document.getElementById("finishedContent").style.display = view === "finished" ? "block" : "none";
     document.getElementById("settingsContent").style.display = view === "settings" ? "block" : "none";

@@ -52,7 +52,6 @@ def startup_event():
             session.add(default_page)
             session.commit()
         for fname, name in [
-            ("ongoing_clipboard.txt", "Ongoing Clipboard"),
             ("general.txt", "General"),
             ("personal.txt", "Personal"),
             ("shopping.txt", "Shopping"),
@@ -62,6 +61,21 @@ def startup_event():
             if not cat:
                 cat = CatModel(name=name, filename=fname, page_id=default_page.id)
                 session.add(cat)
+                session.commit()
+        # Create per-page clipboard for each existing page
+        pages = session.query(PageModel).all()
+        for p in pages:
+            clip = session.query(CatModel).filter_by(
+                filename="ongoing_clipboard_" + str(p.id) + ".txt"
+            ).first()
+            if not clip:
+                clip = CatModel(
+                    name="Ongoing Clipboard",
+                    filename="ongoing_clipboard_" + str(p.id) + ".txt",
+                    page_id=p.id,
+                    order_index=0,
+                )
+                session.add(clip)
                 session.commit()
 
 @app.on_event("startup")
@@ -323,7 +337,25 @@ def api_categories(page_id: int = 1):
             .all()
         )
         result = []
+        # Per-page clipboard — always first
+        clip = session.query(CatModel).filter_by(
+            filename="ongoing_clipboard_" + str(page_id) + ".txt"
+        ).first()
+        if clip:
+            d = clip.to_dict()
+            d["tasks"] = [t.to_dict() for t in
+                          session.query(TaskModel).filter_by(category_id=clip.id)
+                                  .order_by(TaskModel.order_index).all()]
+            d["is_clipboard"] = True
+            d["locked"] = True
+            result.insert(0, d)
         for c in cats:
+            # Skip the old global clipboard if a per-page one exists
+            if c.filename == "ongoing_clipboard.txt" and c.page_id == page_id:
+                continue
+            # Skip per-page clipboard (it's already added as locked at the top)
+            if c.filename == "ongoing_clipboard_" + str(page_id) + ".txt":
+                continue
             d = c.to_dict()
             d["tasks"] = [t.to_dict() for t in
                           session.query(TaskModel).filter_by(category_id=c.id)
@@ -349,6 +381,9 @@ def api_rename_category(body: CatRename):
         cat = session.query(CatModel).filter_by(filename=body.filename).first()
         if not cat:
             raise HTTPException(404, "Category not found")
+        # Prevent renaming the clipboard
+        if cat.filename.startswith("ongoing_clipboard_"):
+            raise HTTPException(403, "Cannot rename clipboard")
         cat.name = body.name
         session.commit()
         return cat.to_dict()
@@ -359,6 +394,9 @@ def api_delete_category(body: CatDelete):
         cat = session.query(CatModel).filter_by(filename=body.filename).first()
         if not cat:
             raise HTTPException(404, "Category not found")
+        # Prevent deleting the per-page clipboard
+        if cat.filename.startswith("ongoing_clipboard_"):
+            raise HTTPException(403, "Cannot delete clipboard")
         # Unpin all pinned tasks first
         for t in cat.tasks:
             if t.source_category:
@@ -617,14 +655,22 @@ def api_reorder_cats(body: dict):
 @app.post("/api/move-to-clipboard")
 def api_move_to_clipboard(body: dict):
     task_id = body.get("task_id")
+    page_id = body.get("page_id", 1)
     with get_session() as session:
         task = session.query(TaskModel).get(task_id)
         if not task:
             raise HTTPException(404, "Task not found")
-        clip = session.query(CatModel).filter_by(filename="ongoing_clipboard.txt").first()
-        if clip:
-            task.category_id = clip.id
-            session.commit()
+        # Use per-page clipboard
+        clip = session.query(CatModel).filter_by(
+            filename="ongoing_clipboard_" + str(page_id) + ".txt"
+        ).first()
+        if not clip:
+            raise HTTPException(404, "Clipboard not found")
+        # If task is in another category's clipboard, move it back
+        if task.category and task.category.filename.startswith("ongoing_clipboard_"):
+            pass  # stays in its own clipboard
+        task.category_id = clip.id
+        session.commit()
     return {"ok": True}
 
 @app.post("/api/pin")
@@ -633,7 +679,14 @@ def api_pin(body: TaskMoveFinished):
         task = session.query(TaskModel).get(body.task_id)
         if not task:
             raise HTTPException(404, "Task not found")
-        task.source_category = task.category.filename
+        # Pin = move to page's own clipboard (hide from source)
+        page_id = task.category.page_id if task.category else 1
+        clip = session.query(CatModel).filter_by(
+            filename="ongoing_clipboard_" + str(page_id) + ".txt"
+        ).first()
+        if clip:
+            task.category_id = clip.id
+        task.source_category = task.category.filename if task.category else None
         session.commit()
     return {"ok": True}
 
@@ -643,6 +696,11 @@ def api_unpin(body: TaskMoveFinished):
         task = session.query(TaskModel).get(body.task_id)
         if not task:
             raise HTTPException(404, "Task not found")
+        # Unpin = move back to source category
+        if task.source_category:
+            orig_cat = session.query(CatModel).filter_by(filename=task.source_category).first()
+            if orig_cat:
+                task.category_id = orig_cat.id
         task.source_category = None
         session.commit()
     return {"ok": True}
