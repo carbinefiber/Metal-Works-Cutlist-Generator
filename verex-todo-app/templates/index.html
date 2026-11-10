@@ -113,7 +113,7 @@
             <label>Subtasks</label>
             <div class="subtask-list-modal" id="newSubtaskList"></div>
             <div style="display:flex; gap:8px; margin-top:8px;">
-                <input type="text" class="form-input" id="newSubtaskInput" placeholder="Add subtask..." style="flex:1;">
+                <input type="text" class="form-input" id="newSubtaskInputNew" placeholder="Add subtask..." style="flex:1;">
                 <button class="btn btn-primary" onclick="addNewSubtask()">Add</button>
             </div>
         </div>
@@ -812,11 +812,11 @@ function openTaskEdit(taskId) {
     renderEditSubtasks();
     renderEditPhotos();
 
-    document.getElementById("taskModal").style.display = "flex";
+    document.getElementById("taskModal").style.cssText = "display: block !important;";
 }
 
 function closeTaskModal() {
-    document.getElementById("taskModal").style.display = "none";
+    document.getElementById("taskModal").style.cssText = "display: none !important;";
     editTask = null;
 }
 
@@ -968,11 +968,11 @@ function showNewTaskModal(catName) {
     populateCategorySelect("newTaskCat", currentPageId, catName);
     document.getElementById("newPhotoGrid").innerHTML = "";
     document.getElementById("newSubtaskList").innerHTML = "";
-    document.getElementById("newTaskModal").style.display = "flex";
+    document.getElementById("newTaskModal").style.cssText = "display: block !important;";
 }
 
 function closeNewTaskModal() {
-    document.getElementById("newTaskModal").style.display = "none";
+    document.getElementById("newTaskModal").style.cssText = "display: none !important;";
     currentCategoryForNewTask = "";
 }
 
@@ -1011,7 +1011,7 @@ function createNewTask() {
 }
 
 function addNewSubtask() {
-    var input = document.getElementById("newSubtaskInput");
+    var input = document.getElementById("newSubtaskInputNew");
     var text = input.value.trim();
     if (!text) return;
     newTaskSubtasks.push({ text: text, done: false });
@@ -1114,11 +1114,11 @@ function openLightbox(src) {
     var lb = document.getElementById("lightbox");
     var img = document.getElementById("lightboxImg");
     img.src = src;
-    lb.style.display = "flex";
+    lb.style.cssText = "display: block !important;";
 }
 
 function closeLightbox() {
-    document.getElementById("lightbox").style.display = "none";
+    document.getElementById("lightbox").style.cssText = "display: none !important;";
 }
 
 document.getElementById("lightbox").addEventListener("click", function(e) {
@@ -1139,11 +1139,11 @@ function showCatModal(filename) {
     if (deleteBtn) {
         deleteBtn.style.display = (cat && cat.locked) ? "none" : "";
     }
-    document.getElementById("catModal").style.display = "flex";
+    document.getElementById("catModal").style.cssText = "display: block !important;";
 }
 
 function closeCatModal() {
-    document.getElementById("catModal").style.display = "none";
+    document.getElementById("catModal").style.cssText = "display: none !important;";
     pendingCatRename = "";
 }
 
@@ -1172,11 +1172,11 @@ function deleteCategory() {
 
 function showNewCatModal() {
     document.getElementById("newCatName").value = "";
-    document.getElementById("newCatModal").style.display = "flex";
+    document.getElementById("newCatModal").style.cssText = "display: block !important;";
 }
 
 function closeNewCatModal() {
-    document.getElementById("newCatModal").style.display = "none";
+    document.getElementById("newCatModal").style.cssText = "display: none !important;";
 }
 
 function createNewCategory() {
@@ -1195,11 +1195,11 @@ function createNewCategory() {
 function showNewPageModal() {
     document.getElementById("newPageName").value = "";
     document.getElementById("newPageTheme").value = "default";
-    document.getElementById("newPageModal").style.display = "flex";
+    document.getElementById("newPageModal").style.cssText = "display: block !important;";
 }
 
 function closeNewPageModal() {
-    document.getElementById("newPageModal").style.display = "none";
+    document.getElementById("newPageModal").style.cssText = "display: none !important;";
 }
 
 function createNewPage() {
@@ -1237,11 +1237,11 @@ function showThemePageModal() {
         });
         grid.appendChild(swatch);
     });
-    document.getElementById("themePageModal").style.display = "flex";
+    document.getElementById("themePageModal").style.cssText = "display: block !important;";
 }
 
 function closeThemePageModal() {
-    document.getElementById("themePageModal").style.display = "none";
+    document.getElementById("themePageModal").style.cssText = "display: none !important;";
 }
 
 function applyPageTheme() {
@@ -1262,7 +1262,7 @@ function populateCategorySelect(selectId, pageId, defaultName) {
     var sel = document.getElementById(selectId);
     sel.innerHTML = "";
     categories.forEach(function(cat) {
-        var opt = createEl("option", { "value": cat.name });
+        var opt = createEl("option", { "value": cat.filename });
         opt.textContent = cat.name;
         if (cat.name === defaultName) opt.selected = true;
         sel.appendChild(opt);
