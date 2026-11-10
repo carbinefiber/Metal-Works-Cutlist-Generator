@@ -1610,13 +1610,22 @@ function loadPages() {
 }
 
 function loadPageData() {
-    return api("GET", "/api/categories?page_id=" + currentPageId).then(function(data) {
-        categories = data;
-        currentPageTheme = currentPageTheme || "default";
+    var loadThemePromise = api("GET", "/api/page/" + currentPageId).then(function(page) {
+        currentPageTheme = page.theme || "default";
         loadTheme(currentPageTheme);
+    });
+    return Promise.all([
+        loadThemePromise,
+        api("GET", "/api/categories?page_id=" + currentPageId).then(function(data) {
+            categories = data;
+            renderCategories();
+        }),
+        api("GET", "/api/finished?page_id=" + currentPageId).then(function(data) {
+            finishedItems = data;
+            renderFinished();
+        })
+    ]).then(function() {
         renderPageTabs();
-        renderCategories();
-        loadFinished();
     });
 }
 
