@@ -1,2362 +1,497 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager</title>
-    <link rel="stylesheet" href="/static/style.css?v=2">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Verex Todo</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <!-- Page Selector Navigation Bar -->
-    <nav class="page-nav" id="pageNav"></nav>
-
-    <div class="container">
-        <header>
-            <div class="header-left">
-                <h1><i class="fas fa-tasks"></i> <span id="pageTitle">Task Manager</span></h1>
-            </div>
-            <div class="header-right">
-                <button id="smartMergeBtn" class="btn btn-sm" onclick="toggleSmartMerge()">
-                    <i class="fas fa-sparkles"></i> Smart Merge
-                </button>
-                <button id="chronoSortBtn" class="btn btn-sm" onclick="toggleChronoSort()">
-                    <i class="fas fa-sort-amount-down"></i> Chrono Sort
-                </button>
-                <button id="refreshBtn" class="btn btn-sm" onclick="loadCategories()">
-                    <i class="fas fa-sync-alt"></i> Refresh
-                </button>
-                <button class="btn btn-sm" onclick="openAddModal()">
-                    <i class="fas fa-plus"></i> Add
-                </button>
-                <button class="btn btn-sm" onclick="navigateToArchive()">
-                    <i class="fas fa-archive"></i> Finished
-                </button>
-                <button class="btn btn-sm" onclick="openSettingsModal()">
-                    <i class="fas fa-cog"></i> Settings
-                </button>
-                <button class="btn btn-sm" onclick="openCategoryModal()">
-                    <i class="fas fa-folder-plus"></i> Categories
-                </button>
-                <button class="btn btn-sm" onclick="openManagePagesModal()">
-                    <i class="fas fa-file-alt"></i> Pages
-                </button>
-            </div>
-        </header>
-
-        <div id="smartMergeControls" class="smart-merge-controls" style="display: none;">
-            <div class="smart-merge-content">
-                <div class="smart-merge-header">
-                    <span><i class="fas fa-robot"></i> AI Smart Categorization</span>
-                    <div class="smart-merge-options">
-                        <label>
-                            Categories:
-                            <input type="range" id="categoryCount" min="2" max="8" value="3"
-                                   oninput="document.getElementById('catCountLabel').textContent = this.value">
-                            <span id="catCountLabel">3</span>
-                        </label>
-                        <button class="btn btn-sm btn-apply" onclick="applySmartMerge()">
-                            <i class="fas fa-layer-group"></i> Apply
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <main id="mainContent"></main>
-
-        <!-- Reorder Mode Toggle -->
-        <div id="reorderToggleBar" style="display:none; text-align:center; padding: 10px 0; gap:8px; flex-wrap:wrap; justify-content:center;">
-            <button class="btn btn-sm" id="reorderToggleBtn" onclick="toggleReorderMode()">
-                <i class="fas fa-arrows-alt"></i> Reorder: OFF
-            </button>
-            <small style="color:#8b949e; margin-left:8px;">Drag handles to reorder tasks and categories</small>
-        </div>
-
-        <div id="archiveContent" style="display: none;">
-            <div class="archive-header">
-                <button class="btn" onclick="navigateToMain()">
-                    <i class="fas fa-arrow-left"></i> Back to Tasks
-                </button>
-                <h2><i class="fas fa-archive"></i> Finished Tasks</h2>
-                <div class="archive-filters">
-                    <select id="archiveSort" onchange="renderArchive()">
-                        <option value="date">Sort by Date</option>
-                        <option value="category">Sort by Category</option>
-                        <option value="name">Sort by Name</option>
-                    </select>
-                    <input type="text" id="archiveSearch" placeholder="Search..." oninput="renderArchive()">
-                    <button class="btn btn-sm btn-danger" onclick="clearFinished()">
-                        <i class="fas fa-trash"></i> Clear All
-                    </button>
-                </div>
-            </div>
-            <div id="archiveList"></div>
-        </div>
+  <div id="app">
+    <!-- Page tabs -->
+    <div class="page-tabs" id="pageTabs"></div>
+    
+    <!-- Settings button -->
+    <button class="settings-btn" onclick="showSettings()">⚙️</button>
+    
+    <!-- Main content -->
+    <div class="main" id="mainContent">
+      <div id="loading">Loading...</div>
     </div>
-
-
-    <!-- Manage Pages Modal -->
-    <div id="managePagesModal" class="modal" style="display:none;">
-        <div class="modal-content" style="max-width:600px;">
-            <span class="close" onclick="closeManagePagesModal()">&times;</span>
-            <div class="manage-pages-header">
-                <h2><i class="fas fa-file-alt"></i> Manage Pages</h2>
-                <button class="btn btn-sm" onclick="createPage()"><i class="fas fa-plus"></i> New Page</button>
-            </div>
-            <div id="managePagesList" class="page-list">
-                <p style="color:#8b949e;text-align:center;padding:20px;">Loading pages...</p>
-            </div>
-        </div>
+    
+    <!-- Reorder toggle -->
+    <button class="reorder-toggle" id="reorderToggle" onclick="toggleReorderMode()" style="display:none">
+      🔀 Reorder Tasks
+    </button>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- Modal -->
+    <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+      <div class="modal-content" id="modalContent"></div>
     </div>
-    <!-- Settings Modal -->
-    <div id="settingsModal" class="modal" style="display:none;">
-        <div class="modal-content" style="max-width:500px;">
-            <span class="close" onclick="closeSettingsModal()">&times;</span>
-            <h2><i class="fas fa-cog"></i> Settings</h2>
-            <div class="form-group">
-                <label for="serverAddress">Server Address</label>
-                <input type="text" id="serverAddress" placeholder="e.g. 192.168.1.5 or myserver.tailscale.com">
-                <small style="color:#888;display:block;margin-top:4px;">Enter your PC's IP or Tailscale address. Tap Save to apply.</small>
-            </div>
-            <div class="form-group">
-                <label for="serverPort">Port</label>
-                <input type="number" id="serverPort" value="8080">
-            </div>
-            <button class="btn btn-primary" onclick="saveSettings()">
-                <i class="fas fa-save"></i> Save Settings
-            </button>
-            <p id="settingsMsg" style="margin-top:12px;color:#4caf50;display:none;"></p>
-        </div>
+    
+    <!-- Settings page -->
+    <div class="modal-overlay hidden" id="settingsOverlay" onclick="closeSettings(event)">
+      <div class="modal-content" id="settingsContent"></div>
     </div>
-
-    <!-- Add Task Modal -->
-    <div id="addModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeAddModal()">&times;</span>
-            <h2><i class="fas fa-plus-circle"></i> Add New Task</h2>
-            <div class="form-group">
-                <label for="taskText">Task *</label>
-                <input type="text" id="taskText" placeholder="What needs to be done?">
-            </div>
-            <div class="form-group">
-                <label for="taskCategory">Category</label>
-                <select id="taskCategory"><option value="">Loading...</option></select>
-            </div>
-            <div class="form-group">
-                <label for="taskDeadline">Deadline</label>
-                <input type="datetime-local" id="taskDeadline">
-            </div>
-            <div class="form-group">
-                <label for="taskDescription">Description</label>
-                <textarea id="taskDescription" placeholder="Additional details..."></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="submitTask()">
-                <i class="fas fa-save"></i> Add Task
-            </button>
+  </div>
+  
+  <script>
+    // ===== State =====
+    let state = {
+      currentPageId: 1,
+      currentCategory: 'general.txt',
+      categories: [],
+      settings: {},
+      reorderMode: false,
+      // Drag state
+      dragTaskId: null,
+      dragSourceCategory: null,
+      touchStartY: 0,
+      touchMoved: false,
+      draggedElement: null
+    };
+    
+    // ===== API calls =====
+    async function api(endpoint, data = {}) {
+      try {
+        const resp = await fetch('/api' + endpoint, {
+          method: data ? 'POST' : 'GET',
+          headers: { 'Content-Type': 'application/json' },
+          body: data ? JSON.stringify(data) : undefined
+        });
+        return await resp.json();
+      } catch (e) {
+        showToast('Network error');
+        return null;
+      }
+    }
+    
+    // ===== UI helpers =====
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+    
+    function closeModal(e) {
+      if (e.target === document.getElementById('modalOverlay')) {
+        document.getElementById('modalOverlay').classList.add('hidden');
+      }
+    }
+    
+    function closeSettings(e) {
+      if (e.target === document.getElementById('settingsOverlay')) {
+        document.getElementById('settingsOverlay').classList.add('hidden');
+      }
+    }
+    
+    // ===== Load data =====
+    async function loadData() {
+      try {
+        const [cats, settings] = await Promise.all([
+          api('/api/categories?page_id=' + state.currentPageId),
+          api('/api/settings')
+        ]);
+        
+        if (cats) {
+          state.categories = cats;
+          // Set first category if none selected
+          if (!state.currentCategory && cats.length > 0) {
+            state.currentCategory = cats[0].filename;
+          }
+        }
+        if (settings) {
+          state.settings = settings;
+        }
+        
+        render();
+      } catch (e) {
+        showToast('Failed to load');
+      }
+    }
+    
+    // ===== Render =====
+    function render() {
+      renderPageTabs();
+      renderCategory();
+      renderReorderButton();
+    }
+    
+    function renderPageTabs() {
+      const tabs = document.getElementById('pageTabs');
+      tabs.innerHTML = '';
+      
+      // In a full implementation, pages would be fetched and rendered here
+      // For now, just show the current page
+      const tab = document.createElement('button');
+      tab.className = 'page-tab active';
+      tab.textContent = 'Verex Todo';
+      tabs.appendChild(tab);
+      
+      const addTab = document.createElement('button');
+      addTab.className = 'page-tab add';
+      addTab.textContent = '+';
+      tabs.appendChild(addTab);
+    }
+    
+    function renderCategory() {
+      const main = document.getElementById('mainContent');
+      const cat = state.categories.find(c => c.filename === state.currentCategory);
+      
+      if (!cat) {
+        main.innerHTML = '<div id="loading">Select a category...</div>';
+        return;
+      }
+      
+      let html = `
+        <div class="category-header">
+          <h2>${cat.name}</h2>
+          <div class="cat-actions">
+            <button class="cat-action-btn" onclick="addTask()">➕</button>
+            ${cat.is_clipboard ? '<span class="cat-action-btn ongoing">📋</span>' : ''}
+          </div>
         </div>
-    </div>
-
-    <!-- Edit Task Modal -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeEditModal()">&times;</span>
-            <h2><i class="fas fa-pencil-alt"></i> Edit Task</h2>
-            <div class="form-group">
-                <label for="editTaskText">Task *</label>
-                <input type="text" id="editTaskText" placeholder="What needs to be done?">
+      `;
+      
+      // Task cards
+      html += '<div class="category-tasks" id="categoryTasks">';
+      
+      if (cat.tasks && cat.tasks.length > 0) {
+        cat.tasks.forEach((task, idx) => {
+          html += `
+            <div class="task-card" 
+                 data-task-id="${task.id}" 
+                 data-category="${cat.filename}"
+                 data-idx="${idx}">
+              <div class="task-check ${task.done ? 'done' : ''}" 
+                   onclick="toggleTask(${task.id})"></div>
+              <div class="task-content">
+                <div class="task-text ${task.done ? 'done' : ''}"
+                     onclick="showTaskDetails(${task.id})">${task.text}</div>
+                ${task.deadline ? `<div class="task-deadline">Due: ${task.deadline.split(' ')[0]}</div>` : ''}
+                ${task.subtasks && task.subtasks.length > 0 ? 
+                  `<div class="subtask-list">${renderSubtasks(task.subtasks)}</div>` : ''}
+              </div>
             </div>
-            <div class="form-group">
-                <label for="editDeadline">Deadline</label>
-                <input type="datetime-local" id="editDeadline">
-            </div>
-            <div class="form-group">
-                <label for="editDescription">Description</label>
-                <textarea id="editDescription" placeholder="Additional details..."></textarea>
-            </div>
-            <div style="display:flex;gap:8px;">
-                <button class="btn btn-primary" onclick="saveEdit()">
-                    <i class="fas fa-save"></i> Save Changes
-                </button>
-                <button class="btn" onclick="closeEditModal()">
-                    <i class="fas fa-times"></i> Cancel
-                </button>
-            </div>
+          `;
+        });
+      } else {
+        html += '<div class="task-card"><div style="text-align:center;padding:20px;color:#8b949e">No tasks yet</div></div>';
+      }
+      
+      html += '</div>';
+      
+      // Add task area
+      html += `
+        <div class="add-task-area">
+          <input class="add-task-input" 
+                 type="text" 
+                 placeholder="Add a task..." 
+                 id="addTaskInput"
+                 onkeypress="handleAddTaskKeypress(event)">
+          <button class="add-task-btn" onclick="addTask()">Add Task</button>
         </div>
-    </div>
-
-    <!-- Manage Categories Modal -->
-    <div id="categoryModal" class="modal">
-        <div class="modal-content" style="max-width:600px;">
-            <span class="close" onclick="closeCategoryModal()">&times;</span>
-            <h2><i class="fas fa-folder-plus"></i> Manage Categories</h2>
-            
-            <div style="margin-bottom:16px;">
-                <button class="btn btn-primary" onclick="showCreateCategory()">
-                    <i class="fas fa-plus"></i> Create New Category
-                </button>
-            </div>
-            
-            <div id="createCategoryForm" style="display:none;margin-bottom:16px;padding:12px;background:#1c2328;border:1px solid #30363d;border-radius:8px;">
-                <div class="form-group" style="margin-bottom:8px;">
-                    <label for="newCategoryName">Category Name</label>
-                    <input type="text" id="newCategoryName" placeholder="e.g., Fitness, Errands, Social">
-                </div>
-                <div style="display:flex;gap:8px;">
-                    <button class="btn btn-primary" onclick="createCategory()">
-                        <i class="fas fa-plus-circle"></i> Create
-                    </button>
-                    <button class="btn" onclick="hideCreateCategory()">
-                        <i class="fas fa-times"></i> Cancel
-                    </button>
-                </div>
-            </div>
-            
-            <div id="categoryList" style="max-height:400px;overflow-y:auto;" 
-                 ondragover="event.preventDefault(); event.dataTransfer.dropEffect='move'" 
-                 ondrop="handleCategoryDrop(event)">
-                <p style="color:#8b949e;text-align:center;padding:20px;">Loading categories...</p>
-            </div>
-            <div style="margin-top:8px;font-size:0.8rem;color:#8b949e;">
-                <i class="fas fa-info-circle"></i> Drag &amp; drop to reorder categories
-            </div>
+      `;
+      
+      main.innerHTML = html;
+      
+      // Setup drag events for tasks
+      setupTaskDragEvents();
+    }
+    
+    function renderSubtasks(subtasks) {
+      return subtasks.map(st => `
+        <div class="subtask-item ${st.done ? 'done' : ''}">
+          <div class="subtask-check ${st.done ? 'done' : ''}"></div>
+          <span>${st.text}</span>
         </div>
-    </div>
-
-    <script>
-        console.log('SCRIPT LOADED');
-        let currentPageId = 1; // Global default page
-        let cachedServerAddress = null;
-        // ========================================
-        // CONFIGURABLE SERVER ADDRESS
-        // ========================================
-        function getServerAddress() {
-            if (cachedServerAddress) return cachedServerAddress;
-            const stored = localStorage.getItem('serverAddress');
-            if (stored && stored !== '127.0.0.1') return stored;
-            return window.location.hostname || '127.0.0.1';
+      `).join('');
+    }
+    
+    function renderReorderButton() {
+      const btn = document.getElementById('reorderToggle');
+      const isReorder = state.settings.task_reorder === 'true';
+      btn.style.display = isReorder ? 'block' : 'none';
+      if (isReorder && state.reorderMode) {
+        btn.classList.add('active');
+        btn.textContent = '✅ Done Reordering';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '🔀 Reorder Tasks';
+      }
+    }
+    
+    // ===== Task actions =====
+    async function toggleTask(taskId) {
+      const result = await api('/api/toggle', { task_id: taskId });
+      if (result) {
+        loadData();
+      }
+    }
+    
+    function showTaskDetails(taskId) {
+      // In a full implementation, this would show a modal with task details
+      showToast('Task details coming soon');
+    }
+    
+    function addTask() {
+      const input = document.getElementById('addTaskInput');
+      if (!input || !input.value.trim()) {
+        showToast('Enter a task');
+        return;
+      }
+      
+      const taskData = {
+        text: input.value.trim(),
+        done: false,
+        category_filename: state.currentCategory,
+        page_id: state.currentPageId
+      };
+      
+      api('/api/add-task', taskData).then(result => {
+        if (result) {
+          input.value = '';
+          loadData();
+          showToast('Task added');
         }
-        async function autoDetectServer() {
-            const addr = getServerAddress();
-            const port = getServerPort();
-            const testUrl = 'http://' + addr + ':' + port + '/api/categories';
-            try {
-                const resp = await fetch(testUrl, { signal: AbortSignal.timeout(3000) });
-                if (resp.ok) {
-                    cachedServerAddress = addr;
-                    console.log('✅ Server address valid:', addr);
-                    return true;
-                }
-            } catch (e) {
-                console.warn('⚠️ Stored address unreachable:', addr, e);
-            }
-            // Fallback: use current page's hostname
-            const fallback = window.location.hostname || '127.0.0.1';
-            cachedServerAddress = fallback;
-            localStorage.setItem('serverAddress', fallback);
-            localStorage.setItem('serverPort', String(window.location.port || '8080'));
-            console.log('🔧 Auto-corrected server address to:', fallback);
-            return true;
+      });
+    }
+    
+    function handleAddTaskKeypress(e) {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    }
+    
+    // ===== Reorder mode =====
+    function toggleReorderMode() {
+      state.reorderMode = !state.reorderMode;
+      const btn = document.getElementById('reorderToggle');
+      
+      if (state.reorderMode) {
+        btn.classList.add('active');
+        btn.textContent = '✅ Done Reordering';
+        showToast('Drag tasks to reorder');
+      } else {
+        saveReorder();
+      }
+      
+      renderReorderButton();
+    }
+    
+    async function saveReorder() {
+      const taskCards = document.querySelectorAll('.task-card[data-task-id]');
+      const order = Array.from(taskCards).map(card => parseInt(card.dataset.taskId));
+      
+      if (order.length < 2) {
+        showToast('Not enough tasks to reorder');
+        return;
+      }
+      
+      const result = await api('/api/reorder', {
+        order: order,
+        category_filename: state.currentCategory
+      });
+      
+      if (result && result.ok) {
+        showToast('Tasks reordered');
+        state.reorderMode = false;
+        loadData();
+      } else {
+        showToast('Reorder failed');
+      }
+    }
+    
+    // ===== Pointer-based drag events for mobile =====
+    function setupTaskDragEvents() {
+      const taskCards = document.querySelectorAll('.task-card');
+      taskCards.forEach(card => {
+        // Remove any existing event listeners by cloning
+        const newCard = card.cloneNode(true);
+        card.parentNode.replaceChild(newCard, card);
+        
+        newCard.addEventListener('pointerdown', onTaskPointerDown);
+        newCard.addEventListener('pointermove', onTaskPointerMove);
+        newCard.addEventListener('pointerup', onTaskPointerUp);
+      });
+    }
+    
+    function onTaskPointerDown(e) {
+      // Only proceed if in reorder mode and left mouse button
+      if (!state.reorderMode || e.button !== 0) return;
+      
+      const card = e.currentTarget;
+      state.dragTaskId = parseInt(card.dataset.taskId);
+      state.dragSourceCategory = card.dataset.category;
+      state.touchStartY = e.clientY;
+      state.touchMoved = false;
+      state.draggedElement = card;
+      
+      // Prevent text selection
+      e.preventDefault();
+    }
+    
+    function onTaskPointerMove(e) {
+      if (!state.reorderMode || !state.dragTaskId) return;
+      
+      const dy = Math.abs(e.clientY - state.touchStartY);
+      if (dy > 5) {
+        state.touchMoved = true;
+      }
+      
+      if (!state.touchMoved) return;
+      
+      e.preventDefault();
+      
+      const card = state.draggedElement;
+      const cards = Array.from(document.querySelectorAll('.task-card[data-task-id]'));
+      const currentIndex = cards.indexOf(card);
+      
+      // Find which card we're hovering over
+      let dropTarget = null;
+      let dropPosition = null;
+      
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i] === card) continue;
+        
+        const rect = cards[i].getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        
+        if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          dropPosition = e.clientY < midY ? 'before' : 'after';
+          dropTarget = i;
+          break;
         }
-        function getServerPort() {
-            return localStorage.getItem('serverPort') || '8080';
-        }
-        function getBaseUrl() {
-            const addr = getServerAddress();
-            const port = getServerPort();
-            const localPort = window.location.port;
-            // If accessed on standard port (80/443), use same origin
-            if (!localPort) {
-                const proto = window.location.protocol || 'http:';
-                return proto + '//' + window.location.hostname;
-            }
-            // Otherwise use explicit address/port from localStorage
-            return 'http://' + addr + ':' + port;
-        }
-        function getApiUrl(path) {
-            return getBaseUrl() + path;
-        }
-
-        async function apiGet(path) {
-            const resp = await fetch(getApiUrl(path));
-            if (!resp.ok) throw new Error(`API error ${resp.status}`);
-            return resp.json();
-        }
-
-        async function apiPost(path, body) {
-            const resp = await fetch(getApiUrl(path), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
-            if (!resp.ok) {
-                const err = await resp.text();
-                throw new Error(err || `API error ${resp.status}`);
-            }
-            return resp.json();
-        }
-
-        async function apiPut(path, body) {
-            const resp = await fetch(getApiUrl(path), {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
-            if (!resp.ok) {
-                const err = await resp.text();
-                throw new Error(err || `API error ${resp.status}`);
-            }
-            return resp.json();
-        }
-
-        async function apiDelete(path) {
-            const resp = await fetch(getApiUrl(path), { method: 'DELETE' });
-            if (!resp.ok) {
-                const err = await resp.text();
-                throw new Error(err || `API error ${resp.status}`);
-            }
-            return resp.json();
-        }
-
-        // Auto-detect server address on page load
-        autoDetectServer();
-        let reorderMode = false;
-
-        // ========================================
-        // REORDER MODE TOGGLE
-        // ========================================
-        function toggleReorderMode() {
-            reorderMode = !reorderMode;
-            const btn = document.getElementById('reorderToggleBtn');
-            if (btn) {
-                if (reorderMode) {
-                    btn.innerHTML = '<i class="fas fa-arrows-alt"></i> Reorder: ON';
-                    btn.classList.add('active');
-                } else {
-                    btn.innerHTML = '<i class="fas fa-arrows-alt"></i> Reorder: OFF';
-                    btn.classList.remove('active');
-                }
-            }
-            // Update touch-action on mainContent
-            const main = document.getElementById('mainContent');
-            if (main) {
-                main.style.touchAction = reorderMode ? 'none' : 'auto';
-            }
-            // Update handle cursor/color when reorder toggles
-            document.querySelectorAll('.btn-handle').forEach(h => {
-                h.style.cursor = reorderMode ? 'grab' : '';
-                h.style.color = reorderMode ? '#7c4dff' : '';
-            });
-            // Re-init task drag if tasks are rendered
-            reinitTaskDrag();
-            setupTaskDragDrop();
-        }
-
-        function reinitTaskDrag() {
-            // Re-apply reorderMode cursor hints on all handles
-            document.querySelectorAll('.btn-handle').forEach(h => {
-                h.style.cursor = reorderMode ? 'grab' : '';
-            });
-        }
-
-
-        let smartMergeActive = false;
-        let currentGrouping = null;
-        let chronoSortActive = false;
-        let clipboardChronoActive = false;
-        let allCategories = [];
-        let allFinished = [];
-
-        console.log('DOMContentLoaded handler registering, readyState:', document.readyState);
-
-        // Override loadCategories to respect activePageId filter
-        const originalLoadCategories = loadCategories;
-        async function loadCategories() {
-            try {
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
-                const categories = await resp.json();
-                allCategories = categories;
-                populateTaskCategorySelect();
-
-                const main = document.getElementById('mainContent');
-                main.innerHTML = '';
-
-                if (chronoSortActive && !smartMergeActive) {
-                    renderChronoSort(categories);
-                    return;
-                }
-
-                if (smartMergeActive && currentGrouping) {
-                    renderSmartMerge();
-                    return;
-                }
-
-                renderCategories(categories);
-            } catch (err) {
-                console.error('Failed to load categories:', err);
-            }
-            // Show reorder toggle bar
-            const bar = document.getElementById('reorderToggleBar');
-            if (bar) bar.style.display = 'flex';
-            // Re-init task drag
-            reinitTaskDrag();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                console.log('DOM LOADED - loading pages then categories');
-                loadPages();
-            });
+      }
+      
+      // Remove all drop indicators
+      cards.forEach(c => {
+        c.classList.remove('drop-above', 'drop-below');
+      });
+      
+      // Apply drop indicator to target
+      if (dropTarget !== null && dropTarget !== currentIndex) {
+        const targetCard = cards[dropTarget];
+        if (dropPosition === 'before') {
+          targetCard.classList.add('drop-above');
         } else {
-            console.log('DOM ALREADY LOADED - deferring loadPages via setTimeout');
-            setTimeout(() => loadPages(), 0);
+          targetCard.classList.add('drop-below');
         }
-
-        // ========================================
-        // SETTINGS MODAL
-        // ========================================
-        function openSettingsModal() {
-            document.getElementById('settingsModal').style.display = 'flex';
-            document.getElementById('serverAddress').value = getServerAddress();
-            document.getElementById('serverPort').value = getServerPort();
-            document.getElementById('settingsMsg').style.display = 'none';
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settingsModal').style.display = 'none';
-        }
-
-        function saveSettings() {
-            const addr = document.getElementById('serverAddress').value.trim();
-            const port = document.getElementById('serverPort').value.trim();
-            if (addr) {
-                localStorage.setItem('serverAddress', addr);
-                localStorage.setItem('serverPort', port);
-                const msg = document.getElementById('settingsMsg');
-                msg.textContent = '✅ Settings saved! Server: ' + addr + ':' + port;
-                msg.style.display = 'block';
-                // Reload to apply
-                setTimeout(() => {
-                    closeSettingsModal();
-                    loadCategories();
-                }, 1000);
-            } else {
-                alert('Please enter a server address');
-            }
-        }
-
-        // ========================================
-        // Block task toggle for 200ms after drag completes
-        // ========================================
-        function blockTaskToggleForDrag() {
-            taskDragState.taskTogglePending = true;
-            setTimeout(() => {
-                taskDragState.taskTogglePending = false;
-            }, 200);
-        }
-
-        // ========================================
-        // FIX 1: Click handler -- skip if drag was active
-        // ========================================
-        let clickHandler = (e) => {
-            // Skip if drag is currently active
-            if (taskDragState.dragging) return;
-            // Skip if a drag just completed (preventToggleForDrag was called)
-            if (taskDragState.taskTogglePending) return;
-            
-            const taskItem = e.target.closest('.task-item');
-            if (taskItem && !e.target.closest('.btn-handle') && !e.target.closest('.btn-clipboard-toggle') && !e.target.closest('.btn-clipboard-clear') && !e.target.closest('.btn-clipboard-chrono') && !e.target.closest('.btn-edit-task')) {
-                const filename = taskItem.dataset.filename;
-                const index = parseInt(taskItem.dataset.index);
-                const done = taskItem.dataset.done === 'true';
-                toggleTask(filename, index, done);
-                return;
-            }
-
-            const restoreBtn = e.target.closest('.btn-restore');
-            if (restoreBtn) {
-                const index = parseInt(restoreBtn.dataset.index);
-                restoreTask(index);
-            }
-        };
-        document.addEventListener('click', clickHandler);
-
-        function escHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function escAttr(text) {
-            return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        }
-        // Escape for JavaScript string literals (single-quoted)
-        function escJS(text) {
-            var s = String(text || '');
-            s = s.replace(/\\/g, '\\\\');
-            s = s.replace(/'/g, "\\'");
-            s = s.replace(/\n/g, '\\n');
-            s = s.replace(/\r/g, '\\r');
-            return s;
-        }
-
-        function populateTaskCategorySelect() {
-            const sel = document.getElementById('taskCategory');
-            if (!sel) return;
-            sel.innerHTML = '';
-            allCategories.forEach(cat => {
-                const opt = document.createElement('option');
-                opt.value = cat.filename;
-                opt.textContent = cat.name;
-                sel.appendChild(opt);
-            });
-        }
-
-        async function loadCategories() {
-            try {
-                const url = currentPageId
-                    ? getApiUrl('/api/categories?page_id=' + currentPageId)
-                    : getApiUrl('/api/categories');
-                const resp = await fetch(url);
-                const categories = await resp.json();
-                allCategories = categories;
-                populateTaskCategorySelect();
-
-                const main = document.getElementById('mainContent');
-                main.innerHTML = '';
-
-                if (chronoSortActive && !smartMergeActive) {
-                    renderChronoSort(categories);
-                    return;
-                }
-
-                if (smartMergeActive && currentGrouping) {
-                    renderSmartMerge();
-                    return;
-                }
-
-                renderCategories(categories);
-            } catch (err) {
-                console.error('Failed to load categories:', err);
-            }
-            // Show reorder toggle bar
-            const bar = document.getElementById('reorderToggleBar');
-            if (bar) bar.style.display = 'flex';
-            reinitTaskDrag();
-        }
-
-        function renderCategories(categories) {
-            const main = document.getElementById('mainContent');
-            main.innerHTML = '';
-
-            categories.forEach(cat => {
-                const isClipboard = cat.filename === 'ongoing_clipboard.txt';
-                const pending = cat.items.filter(i => !i.done).length;
-                const done = cat.items.filter(i => i.done).length;
-
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = `category ${isClipboard ? 'ongoing-clipboard' : ''}`;
-                categoryDiv.dataset.category = cat.name;
-                categoryDiv.dataset.filename = cat.filename;
-
-                // Task rows
-                const taskRows = cat.items.map((item, idx) => {
-                    const textClass = item.done ? 'strikethrough' : '';
-                    const icon = item.done ? '<i class="fas fa-check"></i>' : '○';
-                    const clipboardBtn = isClipboard ? `<button class="btn-clipboard-toggle" title="Unpin" onclick="event.stopPropagation(); unpinTask(${idx})"><i class="fas fa-thumbtack"></i></button>` : `<button class="btn-clipboard-toggle" title="Move to Clipboard" onclick="event.stopPropagation(); moveTaskToClipboard('${escJS(cat.filename)}', ${idx})"><i class="fas fa-thumbtack"></i></button>`;
-                    const editBtn = isClipboard ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(cat.filename)}', ${idx})"><i class="fas fa-pencil-alt"></i></button>`;
-                    const descHtml = item.description ? `<div class="task-desc" id="desc-${escAttr(cat.filename)}-${idx}"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
-                    
-                    return `<div class="task-item" data-filename="${escAttr(cat.filename)}" data-index="${idx}" data-done="${item.done}" data-order="${idx}">
-                        <div class="task-edit-strip" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(cat.filename)}', ${idx})" style="${isClipboard ? 'display:none' : ''}"><i class="fas fa-pencil-alt"></i></div>
-                        <div class="task-swipe-strip" title="${isClipboard ? 'Unpin' : 'Pin'}">${isClipboard ? '<i class="fas fa-thumb-tack"></i>' : '<i class="fas fa-thumbtack"></i>'}</div>
-                        <div class="task-main">
-                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
-                            <span class="checkbox">${icon}</span>
-                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
-                            ${clipboardBtn}${editBtn}
-                        </div>
-                        ${item.added ? `<div class="task-meta"><small><i class="fas fa-calendar"></i> ${escHtml(item.added)}</small></div>` : ''}
-                        ${item.deadline ? `<div class="task-meta"><small><i class="fas fa-flag"></i> ${escHtml(item.deadline)}</small></div>` : ''}
-                        ${descHtml}
-                    </div>`;
-                }).join('');
-
-                // Header buttons
-                let headerButtons = '';
-                if (isClipboard) {
-                    headerButtons = `<button class="btn-clipboard-chrono ${clipboardChronoActive ? 'active' : ''}" onclick="event.stopPropagation(); toggleClipboardChrono()"><i class="fas fa-clock"></i> Chrono</button><button class="btn-clipboard-clear btn btn-sm btn-danger" onclick="event.stopPropagation(); clearClipboard()"><i class="fas fa-trash"></i> Clear All</button>`;
-                } else if (!chronoSortActive && !smartMergeActive) {
-                    headerButtons = `<button class="btn-reorder-categories" style="display:none"><i class="fas fa-arrows-alt"></i> Reorder</button>`;
-                }
-
-                categoryDiv.innerHTML = `
-                    <div class="category-header">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            ${isClipboard ? '' : `<span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>`}
-                            <h2>${isClipboard ? '<i class="fas fa-clipboard"></i> ' : ''}<i class="fas fa-folder"></i> ${escHtml(cat.name)}</h2>
-                        </div>
-                        <div class="category-stats">
-                            <span>${pending} pending</span> &bull;
-                            <span>${done} done</span>
-                        </div>
-                        <div style="display:flex;gap:6px;align-items:center;">
-                            ${headerButtons}
-                            ${!isClipboard ? `<button class="btn btn-sm btn-category-add" onclick="event.stopPropagation(); openAddModalForCategory('${escJS(cat.filename)}', '${escJS(cat.name)}')" title="Add task to ${escJS(cat.name)}"><i class="fas fa-plus"></i></button>` : ''}
-                        </div>
-                    </div>
-                    <div class="task-list" data-filename="${escAttr(cat.filename)}">
-                        ${cat.items.length === 0 ? '<div class="no-tasks">No tasks yet</div>' : taskRows}
-                    </div>
-                `;
-
-                main.appendChild(categoryDiv);
-            });
-
-            setupCategoryDragDrop();
-            setupTaskDragDrop();
-        }
-
-        async function toggleTask(filename, index, currentDone) {
-            try {
-                await fetch(getApiUrl('/api/toggle'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ filename, index, done: !currentDone })
-                });
-                loadCategories();
-            } catch (err) {
-                alert('Failed to toggle task: ' + err.message);
-            }
-        }
-
-        async function moveTaskToClipboard(filename, index) {
-            try {
-                await fetch(getApiUrl('/api/move-to-clipboard'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ filename, index })
-                });
-                loadCategories();
-            } catch (err) {
-                alert('Failed to move to clipboard: ' + err.message);
-            }
-        }
-
-        async function unpinTask(index, filename) {
-            try {
-                const resp = await fetch(getApiUrl('/api/unpin'), { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({index}) });
-                if (resp.ok) {
-                    loadCategories();
-                } else {
-                    const err = await resp.text();
-                    alert('Failed to unpin task: ' + err);
-                }
-            } catch (err) {
-                alert('Failed to unpin task: ' + err);
-            }
-        }
-
-        async function toggleClipboardChrono() {
-            clipboardChronoActive = !clipboardChronoActive;
-            try {
-                await fetch(getApiUrl('/api/toggle-clipboard-chrono'), { method: 'POST' });
-                loadCategories();
-            } catch (err) {
-                alert('Failed to toggle clipboard chrono: ' + err.message);
-            }
-        }
-
-        async function clearClipboard() {
-            if (!confirm('Clear all clipboard tasks?')) return;
-            try {
-                await fetch(getApiUrl('/api/clear-clipboard'));
-                loadCategories();
-            } catch (err) {
-                alert('Failed to clear clipboard: ' + err.message);
-            }
-        }
-
-        // ========================================
-        // CATEGORY MANAGEMENT
-        // ========================================
-        async function openCategoryModal() {
-            document.getElementById('categoryModal').style.display = 'flex';
-            await loadCategoryList();
-        }
-
-        function closeCategoryModal() {
-            document.getElementById('categoryModal').style.display = 'none';
-            hideCreateCategory();
-        }
-
-        function showCreateCategory() {
-            document.getElementById('createCategoryForm').style.display = 'block';
-            document.getElementById('newCategoryName').focus();
-        }
-
-        function hideCreateCategory() {
-            document.getElementById('createCategoryForm').style.display = 'none';
-            document.getElementById('newCategoryName').value = '';
-        }
-
-        async function createCategory() {
-            const name = document.getElementById('newCategoryName').value.trim();
-            if (!name) {
-                alert('Please enter a category name');
-                return;
-            }
-            try {
-                const body = { name };
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/category-create' + pageParam), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                });
-                if (resp.ok) {
-                    hideCreateCategory();
-                    await loadCategoryList();
-                    await loadCategoryDropdown();
-                    loadCategories();
-                } else {
-                    const err = await resp.json();
-                    alert('Failed to create category: ' + err.detail);
-                }
-            } catch (err) {
-                alert('Failed to create category: ' + err.message);
-            }
-        }
-
-        async function loadCategoryList() {
-            try {
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
-                const categories = await resp.json();
-                const container = document.getElementById('categoryList');
-                
-                // Filter out clipboard
-                const userCats = categories.filter(c => c.filename !== 'ongoing_clipboard.txt');
-                
-                if (userCats.length === 0) {
-                    container.innerHTML = '<p style="color:#8b949e;text-align:center;padding:20px;">No categories yet. Create one above!</p>';
-                    return;
-                }
-                
-                container.innerHTML = userCats.map(cat => `
-                    <div class="modal-cat-item" draggable="true" data-file="${escAttr(cat.filename)}"
-                         ondragstart="onCatDragStart(event, '${escJS(cat.filename)}')"
-                         ondragend="onCatDragEnd(event)">
-                        <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
-                        <div style="flex:1">
-                            <strong style="color:#f0f6fc;"><i class="fas fa-folder"></i> ${escHtml(cat.name)}</strong>
-                            <span style="color:#8b949e;font-size:0.8rem;margin-left:8px;">(${cat.items.length} tasks)</span>
-                        </div>
-                        <div style="display:flex;gap:6px;">
-                            <button class="btn btn-sm" onclick="renameCategory('${escJS(cat.filename)}', '${escJS(cat.name)}')"><i class="fas fa-pen"></i> Rename</button>
-                            <button class="btn btn-sm btn-danger" onclick="deleteCategory('${escJS(cat.filename)}')"><i class="fas fa-trash"></i> Delete</button>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (err) {
-                document.getElementById('categoryList').innerHTML = '<p style="color:#f85149;text-align:center;padding:20px;">Failed to load categories: ' + err.message + '</p>';
-            }
-        }
-
-        async function renameCategory(filename, oldName) {
-            const newName = prompt(`Rename "${oldName}" to:`, oldName);
-            if (newName && newName.trim() !== '' && newName !== oldName) {
-                try {
-                    const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                    const resp = await fetch(getApiUrl('/api/category-rename' + pageParam), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ old_filename: filename, new_name: newName.trim() })
-                    });
-                    if (resp.ok) {
-                        await loadCategoryList();
-                        await loadCategoryDropdown();
-                        loadCategories();
-                    } else {
-                        const err = await resp.json();
-                        alert('Failed to rename: ' + err.detail);
-                    }
-                } catch (err) {
-                    alert('Failed to rename: ' + err.message);
-                }
-            }
-        }
-
-        async function deleteCategory(filename) {
-            const cat = allCategories.find(c => c.filename === filename);
-            const catName = cat ? cat.name : filename;
-            if (!confirm(`Delete "${catName}"? Its tasks will be moved to Ongoing Clipboard.`)) return;
-            try {
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/category-delete' + pageParam), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ filename })
-                });
-                if (resp.ok) {
-                    const data = await resp.json();
-                    await loadCategoryList();
-                    await loadCategoryDropdown();
-                    loadCategories();
-                } else {
-                    const err = await resp.json();
-                    alert('Failed to delete: ' + err.detail);
-                }
-            } catch (err) {
-                alert('Failed to delete: ' + err.message);
-            }
-        }
-
-        async function loadCategoryDropdown() {
-            try {
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
-                const categories = await resp.json();
-                const select = document.getElementById('taskCategory');
-                const userCats = categories.filter(c => c.filename !== 'ongoing_clipboard.txt');
-                
-                select.innerHTML = userCats.map(cat => `<option value="${escAttr(cat.filename)}">${escHtml(cat.name)}</option>`).join('');
-            } catch (err) {
-                console.error('Failed to load category dropdown:', err);
-            }
-        }
-
-        let categoryDragState = { dragFile: null };
-
-        function onCatDragStart(e, filename) {
-            categoryDragState.dragFile = filename;
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', filename);
-            // Make the ghost image slightly transparent
-            e.target.closest('.modal-cat-item').style.opacity = '0.5';
-        }
-
-        function onCatDragEnd(e) {
-            const item = e.target.closest('.modal-cat-item');
-            if (item) item.style.opacity = '1';
-            document.querySelectorAll('.modal-cat-item').forEach(i => {
-                i.classList.remove('drag-over');
-            });
-            categoryDragState.dragFile = null;
-        }
-
-        async function handleCategoryDrop(e) {
-            e.preventDefault();
-            const dropTarget = e.target.closest('.modal-cat-item');
-            if (!dropTarget || !categoryDragState.dragFile) return;
-
-            const orderDivs = Array.from(document.querySelectorAll('#categoryList .modal-cat-item'));
-            // Use data-file attribute (browser-decoded) instead of parsing the inline handler
-            const fromIdx = orderDivs.findIndex(d => d.dataset.file === categoryDragState.dragFile);
-            const toIdx = orderDivs.indexOf(dropTarget);
-
-            if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
-                // Reorder in DOM
-                if (toIdx > fromIdx) {
-                    dropTarget.parentNode.insertBefore(dropTarget, orderDivs[fromIdx]);
-                } else {
-                    orderDivs[fromIdx].parentNode.insertBefore(orderDivs[fromIdx], dropTarget);
-                }
-                // Collect new order
-                const newOrder = Array.from(document.querySelectorAll('#categoryList .modal-cat-item'))
-                    .map(d => d.dataset.file)
-                    .filter(Boolean);
-
-                try {
-                    await fetch(getApiUrl('/api/reorder-categories'), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ order: newOrder })
-                    });
-                } catch (err) {
-                    console.error('Failed to save category order:', err);
-                }
-            }
-            dropTarget.classList.remove('drag-over');
-        }
-
-        // ========================================
-        // EDIT TASK MODAL
-        // ========================================
-        let editState = { filename: '', index: -1 };
-
-        async function openEditModal(filename, index) {
-            try {
-                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
-                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
-                const categories = await resp.json();
-
-                // Find the task across categories
-                let item = null;
-                for (const cat of categories) {
-                    if (cat.filename === filename) {
-                        item = cat.items[index];
-                        break;
-                    }
-                }
-                if (!item) {
-                    alert('Could not find task');
-                    return;
-                }
-
-                // Parse deadline from metadata
-                let deadlineVal = '';
-                const deadlineMatch = item.deadline || '';
-                if (deadlineMatch) {
-                    try {
-                        const d = new Date(deadlineMatch);
-                        if (!isNaN(d)) {
-                            deadlineVal = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
-                        }
-                    } catch (e) {}
-                }
-
-                document.getElementById('editTaskText').value = item.text || '';
-                document.getElementById('editDeadline').value = deadlineVal;
-                document.getElementById('editDescription').value = item.description || '';
-
-                editState = { filename, index };
-                document.getElementById('editModal').style.display = 'flex';
-                document.getElementById('editTaskText').focus();
-            } catch (err) {
-                alert('Failed to load task for editing: ' + err.message);
-            }
-        }
-
-        function closeEditModal() {
-            document.getElementById('editModal').style.display = 'none';
-            editState = { filename: '', index: -1 };
-        }
-
-        async function saveEdit() {
-            const text = document.getElementById('editTaskText').value.trim();
-            const deadline = document.getElementById('editDeadline').value;
-            const description = document.getElementById('editDescription').value.trim();
-
-            if (!text) {
-                alert('Task text is required');
-                return;
-            }
-
-            try {
-                await fetch(getApiUrl('/api/update-task'), {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        filename: editState.filename,
-                        index: editState.index,
-                        text: text,
-                        deadline: deadline ? new Date(deadline).toISOString() : '',
-                        description: description
-                    })
-                });
-                closeEditModal();
-                loadCategories();
-            } catch (err) {
-                alert('Failed to save task: ' + err.message);
-            }
-        }
-
-        // ========================================
-        // DRAG & DROP: Category reordering (pointer events with threshold)
-        // ========================================
-        let catDragState = {
-            dragging: false,
-            dragItem: null,
-            sourceParent: null,
-            clone: null,
-            offsetX: 0,
-            offsetY: 0,
-            placeholder: null,
-            startX: 0,
-            startY: 0,
-            activated: false  // only true after threshold is exceeded
-        };
-
-        function setupCategoryDragDrop() {
-            document.querySelectorAll('.category').forEach(catDiv => {
-                if (catDiv.classList.contains('ongoing-clipboard')) return;
-                catDiv.style.cursor = 'grab';
-                catDiv.addEventListener('pointerdown', onCategoryPointerDown);
-            });
-            setupCategoryListDrag();
-        }
-
-        function onCategoryPointerDown(e) {
-            const catDiv = e.target.closest('.category');
-            if (!catDiv || catDiv.classList.contains('ongoing-clipboard') || catDiv.classList.contains('dragging')) return;
-            // Only allow drag from the header area when in reorder mode
-            if (!reorderMode) return;
-            if (!e.target.closest('.category-header')) return;
-            // Only allow drag from the header area, not from task items inside
-            const taskItem = e.target.closest('.task-item');
-            if (taskItem) return;
-
-            catDragState.startX = e.clientX;
-            catDragState.startY = e.clientY;
-            catDragState.dragItem = catDiv;
-            catDragState.activated = false;
-
-            // Don't start drag yet -- wait for movement threshold
-            document.addEventListener('pointermove', onCategoryPointerMove, { passive: false });
-            document.addEventListener('pointerup', onCategoryPointerUp, { once: true });
-        }
-
-        function onCategoryPointerMove(e) {
-            if (!catDragState.dragItem) return;
-
-            // If task drag already activated, abort category drag
-            if (taskDragState.activated) {
-                catDragState.activated = false;
-                catDragState.dragItem = null;
-                document.removeEventListener('pointermove', onCategoryPointerMove);
-                return;
-            }
-
-            const dx = e.clientX - catDragState.startX;
-            const dy = e.clientY - catDragState.startY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            // 8px threshold to distinguish tap from drag
-            if (!catDragState.activated && dist < 8) return;
-
-            if (!catDragState.activated) {
-                // Threshold exceeded -- NOW activate drag
-                catDragState.activated = true;
-                catDragState.dragging = true;
-                catDragState.dragItem.setPointerCapture(e.pointerId);
-                catDragState.dragItem.style.cursor = 'grabbing';
-                catDragState.dragItem.classList.add('dragging');
-                catDragState.dragItem.style.opacity = '0.5';
-
-                // Disable CSS transitions to prevent fade-out
-                document.body.classList.add('no-transitions');
-
-                const rect = catDragState.dragItem.getBoundingClientRect();
-                catDragState.offsetX = rect.left;
-                catDragState.offsetY = rect.top;
-                catDragState.sourceParent = catDragState.dragItem.parentNode;
-
-                // Create ghost card clone
-                catDragState.clone = catDragState.dragItem.cloneNode(true);
-                catDragState.clone.className = 'ghost-card ' + catDragState.dragItem.className;
-                catDragState.clone.style.display = 'block';
-                catDragState.clone.style.width = rect.width + 'px';
-                catDragState.clone.style.left = (e.clientX - rect.width / 2) + 'px';
-                catDragState.clone.style.top = (e.clientY - rect.height / 2) + 'px';
-                catDragState.clone.style.zIndex = '10000';
-                document.body.appendChild(catDragState.clone);
-
-                // Create placeholder
-                catDragState.placeholder = document.createElement('div');
-                catDragState.placeholder.className = 'drag-placeholder';
-                catDragState.placeholder.style.height = rect.height + 'px';
-                catDragState.sourceParent.insertBefore(catDragState.placeholder, catDragState.dragItem);
-
-                // Hide original (keep in DOM but invisible)
-                catDragState.dragItem.style.visibility = 'hidden';
-
-                // Remove the initial listeners
-                document.removeEventListener('pointermove', onCategoryPointerMove, { passive: false });
-                document.removeEventListener('pointerup', onCategoryPointerUp);
-
-                // Now switch to active drag listeners
-                document.addEventListener('pointermove', onCategoryPointerMove);
-                document.addEventListener('pointerup', onCategoryPointerUp);
-            }
-
-            if (catDragState.dragging) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                if (catDragState.clone) {
-                    const rect = catDragState.clone.getBoundingClientRect();
-                    catDragState.clone.style.left = (e.clientX - rect.width / 2) + 'px';
-                    catDragState.clone.style.top = (e.clientY - rect.height / 2) + 'px';
-                }
-
-                // Find target category for drop position
-                if (catDragState.placeholder && catDragState.sourceParent) {
-                    const allCats = Array.from(catDragState.sourceParent.children).filter(
-                        c => c.classList && c.classList.contains('category') && !c.classList.contains('ongoing-clipboard') && !c.classList.contains('drag-placeholder')
-                    );
-                    let insertBefore = null;
-                    for (const cat of allCats) {
-                        if (cat === catDragState.dragItem) continue;
-                        const rect = cat.getBoundingClientRect();
-                        const midY = rect.top + rect.height / 2;
-                        if (e.clientY < midY) {
-                            insertBefore = cat;
-                            break;
-                        }
-                    }
-                    if (insertBefore) {
-                        if (catDragState.placeholder.previousElementSibling !== insertBefore) {
-                            if (catDragState.placeholder.parentNode) catDragState.placeholder.parentNode.removeChild(catDragState.placeholder);
-                            insertBefore.parentNode.insertBefore(catDragState.placeholder, insertBefore);
-                        }
-                    } else {
-                        const lastChild = catDragState.sourceParent.lastElementChild;
-                        if (!lastChild || !lastChild.classList.contains('drag-placeholder')) {
-                            catDragState.sourceParent.appendChild(catDragState.placeholder);
-                        }
-                    }
-
-                    // Highlight target
-                    allCats.forEach(c => c.classList.remove('drag-over'));
-                    if (insertBefore) {
-                        insertBefore.classList.add('drag-over');
-                    }
-                }
-            }
-        }
-
-        function onCategoryPointerUp(e) {
-            if (!catDragState.activated) {
-                // Tap only -- threshold not exceeded, abort drag entirely
-                catDragState.dragItem = null;
-                catDragState.activated = false;
-                return;
-            }
-
-            if (!catDragState.dragging) return;
-
-            document.body.classList.remove('no-transitions');
-
-            // Determine final position
-            const allCats = Array.from(catDragState.sourceParent.children).filter(
-                c => c.classList && c.classList.contains('category') && !c.classList.contains('ongoing-clipboard')
-            );
-            let insertBefore = null;
-            for (const cat of allCats) {
-                if (cat === catDragState.dragItem) continue;
-                const rect = cat.getBoundingClientRect();
-                const midY = rect.top + rect.height / 2;
-                if (e.clientY < midY) {
-                    insertBefore = cat;
-                    break;
-                }
-            }
-
-            if (catDragState.placeholder && catDragState.sourceParent) {
-                if (insertBefore) {
-                    catDragState.placeholder.parentNode.removeChild(catDragState.placeholder);
-                    catDragState.sourceParent.insertBefore(catDragState.dragItem, insertBefore);
-                } else {
-                    catDragState.sourceParent.appendChild(catDragState.dragItem);
-                    catDragState.sourceParent.removeChild(catDragState.placeholder);
-                }
-            }
-
-            catDragState.dragItem.style.visibility = '';
-            catDragState.dragItem.style.opacity = '';
-            catDragState.dragItem.style.cursor = 'grab';
-            catDragState.dragItem.classList.remove('dragging');
-
-            // Remove highlight
-            allCats.forEach(c => c.classList.remove('drag-over'));
-
-            // Remove ghost and placeholder
-            if (catDragState.clone) {
-                catDragState.clone.parentNode.removeChild(catDragState.clone);
-            }
-            catDragState.clone = null;
-
-            // Build new order and send to API
-            const newOrder = Array.from(catDragState.sourceParent.querySelectorAll('.category'))
-                .filter(c => !c.classList.contains('ongoing-clipboard'))
-                .map(c => c.dataset.filename);
-
-            if (newOrder.length > 0) {
-                const body = { order: newOrder };
-                if (typeof currentPageId === 'number' && currentPageId !== null) body.page_id = currentPageId;
-                fetch(getApiUrl('/api/reorder-categories'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                }).then(() => loadCategories());
-            }
-
-            // Reset state
-            catDragState.dragging = false;
-            catDragState.dragItem = null;
-            catDragState.sourceParent = null;
-            catDragState.placeholder = null;
-            catDragState.activated = false;
-
-            document.removeEventListener('pointermove', onCategoryPointerMove);
-            document.removeEventListener('pointerup', onCategoryPointerUp);
-        }
-
-        function setupCategoryListDrag() {
-            const list = document.querySelector('#categoryModal .category-list');
-            if (!list) return;
-            list.querySelectorAll('li').forEach(li => {
-                li.addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
-                    const handle = e.target.closest('.btn-handle') || e.target;
-                    if (!handle || handle.tagName === 'BUTTON') return;
-                    li.style.cursor = 'grabbing';
-                });
-                li.addEventListener('pointerup', () => {
-                    li.style.cursor = 'grab';
-                });
-            });
-        }
-
-        // ========================================
-        // DRAG & DROP: Task reordering (pointer events with threshold)
-        // ========================================
-        let taskDragState = {
-            dragging: false,
-            dragItem: null,
-            sourceList: null,
-            sourceFileName: '',
-            clone: null,
-            placeholder: null,
-            offsetX: 0,
-            offsetY: 0,
-            startX: 0,
-            startY: 0,
-            activated: false,
-            pendingDrag: false,
-            taskToggleTimeout: null
-        };
-
-        function setupTaskDragDrop() {
-            document.querySelectorAll('.task-item').forEach(taskItem => {
-                if (taskItem._dragInitialized) return;
-                taskItem.addEventListener('pointerdown', onTaskPointerDown);
-                taskItem._dragInitialized = true;
-
-                // Swipe strip click — pin/unpin
-                const strip = taskItem.querySelector('.task-swipe-strip');
-                if (strip) {
-                    const taskFilename = taskItem.dataset.filename;
-                    strip.addEventListener('pointerdown', (e) => {
-                        e.stopPropagation();
-                        const index = parseInt(taskItem.dataset.index);
-                        const isClipboard = taskFilename === 'ongoing_clipboard.txt';
-                        if (isClipboard) {
-                            unpinTask(index);
-                        } else {
-                            moveTaskToClipboard(taskFilename, index);
-                        }
-                    });
-                }
-            });
-        }
-
-        function onTaskPointerDown(e) {
-            const taskItem = e.target.closest('.task-item');
-            if (!taskItem || taskItem.dataset.done === 'true') return;
-            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.closest('.task-swipe-strip')) return;
-
-            taskDragState.startX = e.clientX;
-            taskDragState.startY = e.clientY;
-            taskDragState.dragItem = taskItem;
-            taskDragState.activated = true;
-            taskDragState.dragging = true;
-            taskDragState.pendingDrag = false;
-            taskDragState.dragItem.setPointerCapture(e.pointerId);
-            taskDragState.dragItem.classList.add('dragging');
-            taskDragState.dragItem.style.opacity = '0.5';
-            document.body.classList.add('no-transitions');
-
-            const rect = taskItem.getBoundingClientRect();
-            taskDragState.offsetX = e.clientX - rect.left;
-            taskDragState.offsetY = e.clientY - rect.top;
-            taskDragState.sourceList = taskItem.closest('.task-list');
-            if (!taskDragState.sourceList) {
-                taskDragState.sourceList = taskItem.parentElement;
-            }
-            taskDragState.sourceFileName = taskItem.dataset.filename;
-
-            // Create ghost card
-            taskDragState.clone = taskItem.cloneNode(true);
-            taskDragState.clone.className = 'ghost-card';
-            taskDragState.clone.style.display = 'block';
-            taskDragState.clone.style.width = rect.width + 'px';
-            taskDragState.clone.style.left = (e.clientX - taskDragState.offsetX) + 'px';
-            taskDragState.clone.style.top = (e.clientY - taskDragState.offsetY) + 'px';
-            taskDragState.clone.style.pointerEvents = 'none';
-            taskDragState.clone.style.zIndex = '1000';
-            const mainEl = taskItem.querySelector('.task-main');
-            if (mainEl) {
-                taskDragState.clone.innerHTML = mainEl.outerHTML;
-            } else {
-                taskDragState.clone.innerHTML = taskItem.innerHTML;
-            }
-            document.body.appendChild(taskDragState.clone);
-
-            // Create placeholder
-            taskDragState.placeholder = document.createElement('div');
-            taskDragState.placeholder.className = 'task-item drag-placeholder';
-            taskDragState.placeholder.style.height = rect.height + 'px';
-            taskDragState.placeholder.style.border = '2px dashed #7c4dff';
-            taskDragState.placeholder.style.borderRadius = '6px';
-            taskDragState.placeholder.style.marginBottom = '8px';
-            taskItem.parentNode.insertBefore(taskDragState.placeholder, taskItem);
-
-            taskItem.style.visibility = 'hidden';
-
-            // Track hover position for placeholder
-            const trackMove = (e2) => {
-                // Move the ghost card
-                if (taskDragState.clone) {
-                    taskDragState.clone.style.left = (e2.clientX - taskDragState.offsetX) + 'px';
-                    taskDragState.clone.style.top = (e2.clientY - taskDragState.offsetY) + 'px';
-                }
-
-                // Update placeholder position
-                const parent = taskDragState.placeholder.parentNode;
-                if (parent && taskDragState.sourceList === parent) {
-                    const allItems = Array.from(parent.querySelectorAll('.task-item')).filter(
-                        i => !i.classList.contains('drag-placeholder')
-                    );
-                    for (let i = 0; i < allItems.length; i++) {
-                        const itemRect = allItems[i].getBoundingClientRect();
-                        const midY = itemRect.top + itemRect.height / 2;
-                        if (e2.clientY < midY) {
-                            parent.insertBefore(taskDragState.placeholder, allItems[i]);
-                            return;
-                        }
-                    }
-                    parent.appendChild(taskDragState.placeholder);
-                }
-            };
-
-            document.addEventListener('pointermove', trackMove, { passive: false });
-
-            document.addEventListener('pointerup', (upEvent) => {
-                document.removeEventListener('pointermove', trackMove);
-
-                const dy = Math.abs(upEvent.clientY - taskDragState.startY);
-
-                if (dy < 5) {
-                    // Treat as tap — toggle the task instead of reorder
-                    taskDragState.dragItem.classList.remove('dragging');
-                    taskDragState.dragItem.style.opacity = '';
-                    taskDragState.dragItem.style.visibility = '';
-                    if (taskDragState.clone && taskDragState.clone.parentNode) {
-                        taskDragState.clone.parentNode.removeChild(taskDragState.clone);
-                    }
-                    if (taskDragState.placeholder && taskDragState.placeholder.parentNode) {
-                        taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
-                    }
-                    taskDragState.activated = false;
-                    taskDragState.dragging = false;
-                    taskDragState.dragItem = null;
-                    taskDragState.clone = null;
-                    taskDragState.placeholder = null;
-                    taskDragState.pendingDrag = false;
-                    document.body.classList.remove('no-transitions');
-
-                    // Block toggle for 200ms after drag to prevent accidental toggles
-                    // (but this IS a tap, so don't block — toggle immediately)
-                    taskDragState.dragItem = null;
-
-                    // Actually toggle the task
-                    taskItem.click();
-                } else {
-                    // Actual drag — perform reorder
-                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
-                        i => !i.classList.contains('drag-placeholder')
-                    );
-                    const placeholderIndex = Array.from(taskDragState.sourceList.children).indexOf(taskDragState.placeholder);
-
-                    // Re-insert the original task at the placeholder position
-                    if (taskDragState.placeholder && taskDragState.placeholder.parentNode) {
-                        taskDragState.placeholder.parentNode.insertBefore(taskDragState.dragItem, taskDragState.placeholder);
-                        taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
-                    }
-
-                    taskDragState.dragItem.style.visibility = '';
-                    taskDragState.dragItem.style.opacity = '';
-                    taskDragState.dragItem.style.cursor = 'grab';
-                    taskDragState.dragItem.classList.remove('dragging');
-
-                    allItems.forEach(i => i.classList.remove('drag-over'));
-
-                    if (taskDragState.clone && taskDragState.clone.parentNode) {
-                        taskDragState.clone.parentNode.removeChild(taskDragState.clone);
-                    }
-
-                    const sourceFile = taskDragState.sourceFileName;
-
-                    // Update data-index to reflect new visual order and save original
-                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
-                        i => !i.classList.contains('drag-placeholder')
-                    );
-                    const oldIndexMap = {};
-                    allItems.forEach((item, i) => {
-                        oldIndexMap[i] = parseInt(item.dataset.index);
-                        item.dataset.index = i;  // update to new visual position
-                    });
-
-                    // Update in-memory category data to match new visual order
-                    if (allCategories && sourceFile) {
-                        const cat = allCategories.find(c => c.filename === sourceFile);
-                        if (cat && cat.items && cat.items.length === allItems.length) {
-                            const oldItems = [...cat.items];
-                            const newItems = [];
-                            for (let visualIdx = 0; visualIdx < allItems.length; visualIdx++) {
-                                const origIdx = oldIndexMap[visualIdx];
-                                newItems[visualIdx] = oldItems[origIdx];
-                            }
-                            cat.items = newItems;
-                        }
-                    }
-
-                    // Send reorder to API (async, don't block UI)
-                    const taskIndices = allItems.map((item, i) => i);
-                    if (taskIndices.length > 1) {
-                        fetch(getApiUrl('/api/reorder'), {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ filename: sourceFile, task_indices: taskIndices })
-                        })
-                        .catch(err => console.error('Reorder API failed:', err));
-                    }
-
-                    taskDragState.dragging = false;
-                    taskDragState.dragItem = null;
-                    taskDragState.sourceList = null;
-                    taskDragState.sourceFileName = '';
-                    taskDragState.clone = null;
-                    taskDragState.placeholder = null;
-                    taskDragState.pendingDrag = false;
-                    document.body.classList.remove('no-transitions');
-                    blockTaskToggleForDrag();
-                }
-            }, { once: true });
-        }
-
-
-        // Prevent page scroll during touch drag
-        function onTaskTouchMove(e) {
-            if (taskDragState.activated) {
-                e.preventDefault();
-            }
-        }
-
-        function onTaskPointerMove(e) {
-            if (!taskDragState.dragItem) return;
-
-            // If category drag already activated, abort task drag
-            if (catDragState.activated) {
-                taskDragState.activated = false;
-                taskDragState.dragItem = null;
-                document.removeEventListener('pointermove', onTaskPointerMove);
-                return;
-            }
-
-            const dx = e.clientX - taskDragState.startX;
-            const dy = e.clientY - taskDragState.startY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            // Threshold: 8px before drag activates
-
-            // Activate drag immediately
-            if (!taskDragState.activated) {
-                taskDragState.activated = true;
-                taskDragState.dragging = true;
-                taskDragState.pendingDrag = false;
-                taskDragState.dragItem.setPointerCapture(e.pointerId);
-                taskDragState.dragItem.classList.add('dragging');
-                taskDragState.dragItem.style.opacity = '0.5';
-                document.body.classList.add('no-transitions');
-
-                const rect = taskDragState.dragItem.getBoundingClientRect();
-                taskDragState.offsetX = e.clientX - rect.left;
-                taskDragState.offsetY = e.clientY - rect.top;
-                taskDragState.sourceList = taskDragState.dragItem.closest('.task-list');
-                if (!taskDragState.sourceList) {
-                    taskDragState.sourceList = taskDragState.dragItem.parentElement;
-                }
-                taskDragState.sourceFileName = taskDragState.dragItem.dataset.filename;
-
-                // Create ghost card
-                taskDragState.clone = taskDragState.dragItem.cloneNode(true);
-                taskDragState.clone.className = 'ghost-card';
-                taskDragState.clone.style.display = 'block';
-                taskDragState.clone.style.width = rect.width + 'px';
-                taskDragState.clone.style.left = (e.clientX - taskDragState.offsetX) + 'px';
-                taskDragState.clone.style.top = (e.clientY - taskDragState.offsetY) + 'px';
-                taskDragState.clone.style.pointerEvents = 'none';
-                taskDragState.clone.style.zIndex = '1000';
-                const mainEl = taskDragState.dragItem.querySelector('.task-main');
-                if (mainEl) {
-                    taskDragState.clone.innerHTML = mainEl.outerHTML;
-                } else {
-                    taskDragState.clone.innerHTML = taskDragState.dragItem.innerHTML;
-                }
-                document.body.appendChild(taskDragState.clone);
-
-                // Create placeholder
-                taskDragState.placeholder = document.createElement('div');
-                taskDragState.placeholder.className = 'task-item drag-placeholder';
-                taskDragState.placeholder.style.height = rect.height + 'px';
-                taskDragState.placeholder.style.border = '2px dashed #7c4dff';
-                taskDragState.placeholder.style.borderRadius = '6px';
-                taskDragState.placeholder.style.marginBottom = '8px';
-                taskDragState.sourceList.insertBefore(taskDragState.placeholder, taskDragState.dragItem);
-
-                taskDragState.dragItem.style.visibility = 'hidden';
-
-                document.removeEventListener('pointermove', onTaskPointerMove, { passive: false });
-
-                // Track hover position for placeholder
-                const trackMove = (e2) => {
-                    // Move the ghost card
-                    if (taskDragState.clone) {
-                        taskDragState.clone.style.left = (e2.clientX - taskDragState.offsetX) + 'px';
-                        taskDragState.clone.style.top = (e2.clientY - taskDragState.offsetY) + 'px';
-                    }
-
-                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
-                        i => !i.classList.contains('drag-placeholder')
-                    );
-                    let insertBefore = null;
-                    for (const item of allItems) {
-                        if (item === taskDragState.dragItem) continue;
-                        const rect2 = item.getBoundingClientRect();
-                        const midY = rect2.top + rect2.height / 2;
-                        if (e2.clientY < midY) {
-                            if (taskDragState.sourceList.contains(taskDragState.placeholder)) {
-                                taskDragState.sourceList.removeChild(taskDragState.placeholder);
-                                taskDragState.sourceList.insertBefore(taskDragState.placeholder, item);
-                            }
-                            insertBefore = item;
-                        }
-                        if (item !== insertBefore) {
-                            item.classList.remove('drag-over');
-                        }
-                    }
-                    if (insertBefore) {
-                        insertBefore.classList.add('drag-over');
-                    }
-                };
-                document.addEventListener('pointermove', trackMove, { passive: true });
-            }
-        }
-
-        // Wire up task list events
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                const observer = new MutationObserver((mutations) => {
-                    if (taskDragState.dragging || catDragState.dragging) return;
-
-                    mutations.forEach(m => {
-                        if (m.addedNodes.length) {
-                            m.addedNodes.forEach(node => {
-                                if (node.nodeType === 1) {
-                                    const catDiv = node.closest('.category');
-                                    if (catDiv) {
-                                        setupCategoryDragDrop();
-                                    }
-                                    node.querySelectorAll('.task-item').forEach(ti => {
-                                        if (!ti._dragInitialized) {
-                                            ti.addEventListener('pointerdown', onTaskPointerDown);
-                                            ti._dragInitialized = true;
-                                        }
-                                    });
-                                }
-                            });
-                        }
-                    });
-                });
-
-                observer.observe(document.getElementById('mainContent'), { childList: true });
-            });
-        } else {
-            // Already loaded -- attach NEW pointer-based drag system to existing elements
-            const observer = new MutationObserver((mutations) => {
-                if (taskDragState.dragging || catDragState.dragging) return;
-
-                mutations.forEach(m => {
-                    if (m.addedNodes.length) {
-                        m.addedNodes.forEach(node => {
-                            if (node.nodeType === 1) {
-                                const catDiv = node.closest('.category');
-                                if (catDiv && !catDiv._dragInitialized) {
-                                    setupCategoryDragDrop();
-                                    catDiv._dragInitialized = true;
-                                }
-                                node.querySelectorAll('.task-item').forEach(ti => {
-                                    if (!ti._dragInitialized) {
-                                        ti.addEventListener('pointerdown', onTaskPointerDown);
-                                        ti._dragInitialized = true;
-                                    }
-                                });
-                            }
-                        });
-                    }
-                });
-            });
-
-            // Initialize existing categories
-            document.querySelectorAll('.category').forEach(cat => {
-                setupCategoryDragDrop();
-                cat._dragInitialized = true;
-            });
-
-            // Initialize existing tasks
-            document.querySelectorAll('.task-item').forEach(ti => {
-                ti.addEventListener('pointerdown', onTaskPointerDown);
-                ti._dragInitialized = true;
-            });
-
-            observer.observe(document.getElementById('mainContent'), { childList: true });
-        }
-
-        function toggleSmartMerge() {
-            smartMergeActive = !smartMergeActive;
-            chronoSortActive = false;
-            clipboardChronoActive = false;
-            const btn = document.getElementById('smartMergeBtn');
-            const chronoBtn = document.getElementById('chronoSortBtn');
-            const controls = document.getElementById('smartMergeControls');
-
-            if (smartMergeActive) {
-                chronoSortActive = false;
-                chronoBtn.classList.remove('active');
-                controls.style.display = 'block';
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-                controls.style.display = 'none';
-                currentGrouping = null;
-                loadCategories();
-            }
-        }
-
-        function toggleDesc(elt) {
-            const descDiv = elt.closest('.task-desc');
-            if (!descDiv) return;
-            const icon = descDiv.querySelector('.desc-chevron i');
-            const isCollapsed = descDiv.classList.toggle('collapsed');
-            if (icon) {
-                icon.classList.toggle('fa-chevron-down', !isCollapsed);
-                icon.classList.toggle('fa-chevron-up', isCollapsed);
-            }
-        }
-
-        function toggleChronoSort() {
-            chronoSortActive = !chronoSortActive;
-            smartMergeActive = false;
-            clipboardChronoActive = false;
-            currentGrouping = null;
-            const btn = document.getElementById('chronoSortBtn');
-            const mergeBtn = document.getElementById('smartMergeBtn');
-            const controls = document.getElementById('smartMergeControls');
-
-            if (chronoSortActive) {
-                mergeBtn.classList.remove('active');
-                controls.style.display = 'none';
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
-            loadCategories();
-        }
-
-        function renderChronoSort(categories) {
-            const main = document.getElementById('mainContent');
-            main.innerHTML = '';
-
-            let allTasks = [];
-            categories.forEach(cat => {
-                cat.items.forEach((item, idx) => {
-                    allTasks.push({
-                        ...item,
-                        category: cat.name,
-                        filename: cat.filename,
-                        index: idx
-                    });
-                });
-            });
-
-            const pendingTasks = allTasks.filter(t => !t.done);
-            pendingTasks.sort((a, b) => {
-                const dateA = parseDate(a.added);
-                const dateB = parseDate(b.added);
-                return dateB - dateA;
-            });
-
-            if (pendingTasks.length === 0) {
-                main.innerHTML = '<div class="no-tasks">All tasks are done! 🎉</div>';
-                return;
-            }
-
-            const grouped = {};
-            pendingTasks.forEach(task => {
-                const cat = task.category || 'Uncategorized';
-                if (!grouped[cat]) grouped[cat] = [];
-                grouped[cat].push(task);
-            });
-
-            Object.keys(grouped).forEach(category => {
-                const tasks = grouped[category];
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = 'category';
-
-                const taskRows = tasks.map((item, idx) => {
-                    const textClass = item.done ? 'strikethrough' : '';
-                    const icon = item.done ? '<i class="fas fa-check"></i>' : '○';
-                    const clipboardBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-clipboard-toggle" title="Move to Clipboard" onclick="event.stopPropagation(); moveTaskToClipboard('${escJS(item.filename)}', ${item.index})"><i class="fas fa-thumbtack"></i></button>`;
-                    const editBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(item.filename)}', ${item.index})"><i class="fas fa-pencil-alt"></i></button>`;
-                    const descHtml = item.description ? `<div class="task-desc"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
-
-                    return `<div class="task-item chrono-task-item" data-filename="${escAttr(item.filename)}" data-index="${item.index}" data-done="${item.done}" data-order="${idx}">
-                        <div class="task-main">
-                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
-                            <span class="checkbox">${icon}</span>
-                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
-                            ${clipboardBtn}${editBtn}
-                        </div>
-                        <div class="task-meta"><small><i class="fas fa-folder"></i> ${escHtml(category)}</small></div>
-                        ${item.added ? `<div class="task-meta"><small><i class="fas fa-calendar"></i> ${escHtml(item.added)}</small></div>` : ''}
-                        ${item.deadline ? `<div class="task-meta"><small><i class="fas fa-flag"></i> ${escHtml(item.deadline)}</small></div>` : ''}
-                        ${descHtml}
-                    </div>`;
-                }).join('');
-
-                categoryDiv.innerHTML = `
-                    <div class="category-header">
-                        <h2><i class="fas fa-clock"></i> ${escHtml(category)} <small>(${tasks.length})</small></h2>
-                        <div class="category-stats"><small>Sorted: Newest first</small></div>
-                    </div>
-                    <div class="task-list">${taskRows}</div>
-                `;
-
-                main.appendChild(categoryDiv);
-            });
-
-            setupTaskDragDrop();
-        }
-
-        function parseDate(dateStr) {
-            if (!dateStr) return new Date(0);
-            const months = {
-                'January': 0, 'February': 1, 'March': 2, 'April': 3,
-                'May': 4, 'June': 5, 'July': 6, 'August': 7,
-                'September': 8, 'October': 9, 'November': 10, 'December': 11
-            };
-            const match = dateStr.match(/(\w+)\s+(\d+),?\s+(\d{4})/);
-            if (match) {
-                const month = months[match[1]];
-                if (month !== undefined) {
-                    return new Date(parseInt(match[3]), month, parseInt(match[2]));
-                }
-            }
-            return new Date(dateStr);
-        }
-
-        async function applySmartMerge() {
-            const n = parseInt(document.getElementById('categoryCount').value);
-            try {
-                const resp = await fetch(getApiUrl('/api/ai-merge'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ numCategories: n })
-                });
-                const data = await resp.json();
-                currentGrouping = data.grouping;
-                renderSmartMerge();
-            } catch (err) {
-                alert('AI merge failed: ' + err.message);
-            }
-        }
-
-        function renderSmartMerge() {
-            if (!currentGrouping || Object.keys(currentGrouping).length === 0) {
-                loadCategories();
-                return;
-            }
-
-            const main = document.getElementById('mainContent');
-            main.innerHTML = '';
-
-            Object.keys(currentGrouping).forEach(category => {
-                const tasks = currentGrouping[category];
-                if (tasks.length === 0) return;
-
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = 'category smart-category';
-
-                const taskRows = tasks.map((item) => {
-                    const done = item.done === true || item.done === 'true';
-                    const textClass = done ? 'strikethrough' : '';
-                    const icon = done ? '<i class="fas fa-check"></i>' : '○';
-                    const editBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(item.filename)}', ${tasks.indexOf(item)})"><i class="fas fa-pencil-alt"></i></button>`;
-                    const descHtml = item.description ? `<div class="task-desc"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
-
-                    return `<div class="task-item smart-task-item" data-filename="${escAttr(item.filename)}" data-index="${tasks.indexOf(item)}" data-done="${done}" data-order="${tasks.indexOf(item)}">
-                        <div class="task-main">
-                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
-                            <span class="checkbox">${icon}</span>
-                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
-                            ${editBtn}
-                        </div>
-                        ${descHtml}
-                    </div>`;
-                }).join('');
-
-                categoryDiv.innerHTML = `
-                    <div class="category-header">
-                        <h2><i class="fas fa-robot"></i> ${escHtml(category)} <small>(${tasks.length})</small></h2>
-                    </div>
-                    <div class="task-list">${taskRows}</div>
-                `;
-
-                main.appendChild(categoryDiv);
-            });
-
-            setupTaskDragDrop();
-        }
-
-        function navigateToArchive() {
-            document.getElementById('mainContent').style.display = 'none';
-            document.getElementById('archiveContent').style.display = 'block';
-            document.getElementById('smartMergeControls').style.display = 'none';
-            loadArchive();
-        }
-
-        function navigateToMain() {
-            document.getElementById('mainContent').style.display = 'block';
-            document.getElementById('archiveContent').style.display = 'none';
-            loadCategories();
-        }
-
-        async function loadArchive() {
-            try {
-                const resp = await fetch(getApiUrl('/api/finished'));
-                allFinished = await resp.json();
-                renderArchive();
-            } catch (err) {
-                console.error('Failed to load archive:', err);
-            }
-        }
-
-        function renderArchive() {
-            const sort = document.getElementById('archiveSort').value;
-            const search = document.getElementById('archiveSearch').value.toLowerCase();
-
-            let filtered = [...allFinished];
-
-            if (search) {
-                filtered = filtered.filter(f => f.text.toLowerCase().includes(search) || f.category.toLowerCase().includes(search));
-            }
-
-            if (sort === 'date') {
-                filtered.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
-            } else if (sort === 'category') {
-                filtered.sort((a, b) => a.category.localeCompare(b.category));
-            } else if (sort === 'name') {
-                filtered.sort((a, b) => a.text.localeCompare(b.text));
-            }
-
-            const list = document.getElementById('archiveList');
-
-            if (filtered.length === 0) {
-                list.innerHTML = '<div class="no-tasks">No finished tasks yet</div>';
-                return;
-            }
-
-            const grouped = {};
-            filtered.forEach(f => {
-                const cat = f.category || 'Uncategorized';
-                if (!grouped[cat]) grouped[cat] = [];
-                grouped[cat].push(f);
-            });
-
-            const html = Object.keys(grouped).map(category => {
-                const items = grouped[category];
-                const itemHtml = items.map(f => {
-                    const globalIdx = allFinished.indexOf(f);
-                    return `<div class="archive-item">
-                        <span class="archive-text">${escHtml(f.text)}</span>
-                        <div class="archive-meta">
-                            <small>${f.finished ? '<i class="fas fa-calendar-check"></i> ' + escHtml(f.finished) : ''}</small>
-                            <button class="btn btn-sm btn-restore" data-index="${globalIdx}"><i class="fas fa-undo"></i> Restore</button>
-                        </div>
-                    </div>`;
-                }).join('');
-
-                return `<div class="archive-category">
-                    <h3><i class="fas fa-folder-open"></i> ${escHtml(category)} <small>(${items.length})</small></h3>
-                    ${itemHtml}
-                </div>`;
-            }).join('');
-
-            list.innerHTML = html;
-        }
-
-        async function restoreTask(index) {
-            try {
-                const task = allFinished[index];
-                // Always use original_filename from the finished record — never generate a random one
-                const filename = task.original_filename || 'tasks.txt';
-                await fetch(getApiUrl('/api/restore'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        filename: filename,
-                        text: task.text,
-                        added: task.added || '',
-                        deadline: task.deadline || '',
-                        description: task.description || ''
-                    })
-                });
-
-                loadArchive();
-                loadCategories();
-            } catch (err) {
-                alert('Failed to restore task: ' + err.message);
-            }
-        }
-
-        async function clearFinished() {
-            if (!confirm('Clear all finished tasks? This cannot be undone.')) return;
-
-            try {
-                await fetch(getApiUrl('/api/clear-finished'));
-                allFinished = [];
-                loadArchive();
-            } catch (err) {
-                alert('Failed to clear: ' + err.message);
-            }
-        }
-
-        function openAddModal() {
-            const modal = document.getElementById('addModal');
-            document.getElementById('taskCategory').value = 'personal_tasks.txt';
-            document.getElementById('taskText').value = '';
-            document.getElementById('taskDeadline').value = '';
-            document.getElementById('taskDescription').value = '';
-            modal.style.display = 'flex';
-        }
-
-        function openAddModalForCategory(filename, name) {
-            const modal = document.getElementById('addModal');
-            populateTaskCategorySelect();
-            document.getElementById('taskCategory').value = filename;
-            document.getElementById('taskText').value = '';
-            document.getElementById('taskDeadline').value = '';
-            document.getElementById('taskDescription').value = '';
-            modal.style.display = 'flex';
-        }
-
-        function closeAddModal() {
-            document.getElementById('addModal').style.display = 'none';
-        }
-
-        async function submitTask() {
-            const text = document.getElementById('taskText').value;
-            const category = document.getElementById('taskCategory').value;
-            const deadlineInput = document.getElementById('taskDeadline').value;
-            const description = document.getElementById('taskDescription').value;
-
-            // Format deadline: ISO format with time if available, otherwise just date
-            let deadline = '';
-            if (deadlineInput) {
-                if (deadlineInput.includes('T')) {
-                    deadline = deadlineInput;
-                } else {
-                    deadline = deadlineInput;
-                }
-            }
-
-            if (!text) {
-                alert('Please enter a task');
-                return;
-            }
-
-            try {
-                const body = {
-                    text: text,
-                    filename: category,
-                    deadline: deadlineInput ? (deadlineInput.includes('T') ? deadlineInput : deadlineInput + 'T23:59') : '',
-                    description: description
-                };
-
-                let url = getApiUrl('/api/add-task');
-                if (currentPageId) url += '?page_id=' + currentPageId;
-                const resp = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                });
-                if (resp.ok) {
-                    closeAddModal();
-                    loadCategories();
-                    document.getElementById('taskText').value = '';
-                    document.getElementById('taskDeadline').value = '';
-                    document.getElementById('taskDescription').value = '';
-                } else {
-                    const err = await resp.json();
-                    alert('Failed to add task: ' + err.detail);
-                }
-
-                document.getElementById('taskText').value = '';
-                document.getElementById('taskDeadline').value = '';
-                document.getElementById('taskDescription').value = '';
-            } catch (err) {
-                alert('Failed to add task: ' + err.message);
-            }
-        }
-
-        window.onclick = function(event) {
-            const addModal = document.getElementById('addModal');
-            if (event.target === addModal) {
-                closeAddModal();
-            }
-            const editModal = document.getElementById('editModal');
-            if (event.target === editModal) {
-                closeEditModal();
-            }
-            const categoryModal = document.getElementById('categoryModal');
-            if (event.target === categoryModal) {
-                closeCategoryModal();
-            }
-        }
-            function onTaskPointerUp(e) {
-            if (!taskDragState.activated) {
-                // Just a tap — let the click handler toggle the task
-                taskDragState.dragItem = null;
-                taskDragState.activated = false;
-                taskDragState.pendingDrag = false;
-                return;
-            }
-
-            if (!taskDragState.dragging) return;
-
-            document.body.classList.remove('no-transitions');
-
-            if (!taskDragState.sourceList) {
-                taskDragState.dragging = false;
-                taskDragState.dragItem = null;
-                taskDragState.sourceFileName = '';
-                taskDragState.clone = null;
-                taskDragState.placeholder = null;
-                taskDragState.pendingDrag = false;
-                if (taskDragState.clone && taskDragState.clone.parentNode) {
-                    taskDragState.clone.parentNode.removeChild(taskDragState.clone);
-                }
-                taskDragState.dragging = false;
-                taskDragState.dragItem = null;
-                taskDragState.sourceList = null;
-                taskDragState.sourceFileName = '';
-                taskDragState.clone = null;
-                taskDragState.placeholder = null;
-                blockTaskToggleForDrag();
-                return;
-            }
-
-            const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
-                i => !i.classList.contains('drag-placeholder')
-            );
-            let insertBefore = null;
-            for (const item of allItems) {
-                if (item === taskDragState.dragItem) continue;
-                const rect = item.getBoundingClientRect();
-                const midY = rect.top + rect.height / 2;
-                if (e.clientY < midY) {
-                    insertBefore = item;
-                    break;
-                }
-            }
-
-            if (taskDragState.placeholder && taskDragState.sourceList) {
-                if (insertBefore) {
-                    taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
-                    taskDragState.sourceList.insertBefore(taskDragState.dragItem, insertBefore);
-                } else {
-                    taskDragState.sourceList.appendChild(taskDragState.dragItem);
-                    taskDragState.sourceList.removeChild(taskDragState.placeholder);
-                }
-            }
-
-            taskDragState.dragItem.style.visibility = '';
-            taskDragState.dragItem.style.opacity = '';
-            taskDragState.dragItem.style.cursor = 'grab';
-            taskDragState.dragItem.classList.remove('dragging');
-
-            allItems.forEach(i => i.classList.remove('drag-over'));
-
-            if (taskDragState.clone && taskDragState.clone.parentNode) {
-                taskDragState.clone.parentNode.removeChild(taskDragState.clone);
-            }
-
-            const validItems = allItems.filter(i =>
-                i.dataset.index !== undefined && i.dataset.index !== '' && !isNaN(parseInt(i.dataset.index))
-            );
-            const taskIndices = validItems.map(t => parseInt(t.dataset.index));
-            // (sourceFile from above)
-
-            if (taskIndices.length > 1) {
-                fetch(getApiUrl('/api/reorder'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ filename: sourceFile, task_indices: taskIndices })
-                })
-                .then(res => res.json())
-                .then(data => console.log('Reorder response:', data))
-                .catch(err => console.error('Reorder failed:', err))
-                .finally(() => loadCategories());
-            }
-
-            taskDragState.dragging = false;
-            taskDragState.dragItem = null;
-            taskDragState.sourceList = null;
-            taskDragState.sourceFileName = '';
-            taskDragState.clone = null;
-            taskDragState.placeholder = null;
-            taskDragState.pendingDrag = false;
-
-            // Block task toggle for 200ms after drag so click doesn't toggle
-            blockTaskToggleForDrag();
-
-            // Remove touchmove listener when drag ends
-            if (taskDragState.touchListenerAdded) {
-                document.removeEventListener('touchmove', onTaskTouchMove);
-                taskDragState.touchListenerAdded = false;
-            }
-        }
-
-        </script>
-        <script>
-            // Final initialization -- called after all functions are defined
-            window.addEventListener('load', function() {
-                if (typeof loadCategories === 'function') {
-                    loadCategories();
-                }
-            });
-        </script>
-
-        <script>
-            // ============================================
-            // PAGE MANAGEMENT FUNCTIONS
-            // ============================================
-            // Start with default page (id=1) — ensures tasks/categories created before loadPages() runs go to the right page
-            let currentTheme = null;
-
-            async function loadPages() {
-                try {
-                    const pages = await apiGet('/api/pages');
-                    if (!pages || pages.length === 0) return;
-                    const navBar = document.getElementById('pageNav');
-                    if (!navBar) return;
-                    navBar.innerHTML = '';
-                    const defaultPage = pages.find(p => p.id === 1) || pages[0];
-                    currentPageId = defaultPage.id;
-                    currentTheme = defaultPage.theme || 'default';
-
-                    pages.forEach(page => {
-                        const btn = document.createElement('button');
-                        btn.className = 'page-tab' + (page.id === currentPageId ? ' active' : '');
-                        btn.textContent = page.name;
-                        btn.dataset.pageId = page.id;
-                        btn.onclick = () => switchPage(page.id);
-                        navBar.appendChild(btn);
-                    });
-
-                    applyTheme(currentTheme);
-                    loadCategories();
-                    renderPageList();
-                    updatePageIndicator();
-                } catch (err) {
-                    console.error('Failed to load pages:', err);
-                }
-            }
-
-            async function switchPage(pageId) {
-                if (currentPageId === pageId) return;
-                currentPageId = pageId;
-                // Find this page's theme
-                const pages = await apiGet('/api/pages');
-                const page = pages.find(p => p.id === pageId);
-                if (page) currentTheme = page.theme || 'default';
-
-                // Update tab classes
-                document.querySelectorAll('.page-tab').forEach(tab => {
-                    tab.classList.toggle('active', tab.dataset.pageId == pageId);
-                });
-                // Clear and reload
-                document.getElementById('mainContent').innerHTML = '<div class="loading">Loading...</div>';
-                applyTheme(currentTheme);
-                await loadCategories();
-                updatePageIndicator();
-            }
-
-            function updatePageIndicator() {
-                const indicator = document.getElementById('pageIndicator');
-                if (!indicator) return;
-                const currentPage = document.querySelector('.page-tab.active');
-                if (currentPage) {
-                    indicator.textContent = '📄 ' + currentPage.textContent;
-                }
-            }
-
-            async function openManagePagesModal() {
-                const modal = document.getElementById('managePagesModal');
-                if (!modal) return;
-                modal.style.display = 'flex';
-                await renderPageList();
-            }
-
-            function closeManagePagesModal() {
-                const modal = document.getElementById('managePagesModal');
-                if (modal) modal.style.display = 'none';
-            }
-
-            async function renderPageList() {
-                const list = document.getElementById('managePagesList');
-                if (!list) return;
-                try {
-                    const pages = await apiGet('/api/pages');
-                    list.innerHTML = '';
-                    if (!pages || pages.length === 0) {
-                        list.innerHTML = '<p style="color:#8b949e;text-align:center;padding:20px;">No pages yet</p>';
-                        return;
-                    }
-                    pages.forEach(page => {
-                        const item = document.createElement('div');
-                        item.className = 'page-list-item';
-                        item.innerHTML = `
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;">
-                                <input type="text" value="${page.name}" data-page-id="${page.id}" class="page-name-input" style="flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:8px 12px;border-radius:6px;font-size:14px;" />
-                                <select data-page-id="${page.id}" class="page-theme-select" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:8px;border-radius:6px;font-size:14px;">
-                                    <option value="default" ${page.theme === 'default' ? 'selected' : ''}>Default</option>
-                                    <option value="ocean" ${page.theme === 'ocean' ? 'selected' : ''}>Ocean</option>
-                                    <option value="sunset" ${page.theme === 'sunset' ? 'selected' : ''}>Sunset</option>
-                                    <option value="forest" ${page.theme === 'forest' ? 'selected' : ''}>Forest</option>
-                                    <option value="purple" ${page.theme === 'purple' ? 'selected' : ''}>Purple</option>
-                                    <option value="rose" ${page.theme === 'rose' ? 'selected' : ''}>Rose</option>
-                                    <option value="frost" ${page.theme === 'frost' ? 'selected' : ''}>Frost</option>
-                                    <option value="amber" ${page.theme === 'amber' ? 'selected' : ''}>Amber</option>
-                                    <option value="midnight" ${page.theme === 'midnight' ? 'selected' : ''}>Midnight</option>
-                                </select>
-                            </div>
-                            <button class="btn btn-sm btn-danger" onclick="deletePage(${page.id})" style="margin-top:8px;"><i class="fas fa-trash"></i> Delete</button>
-                        `;
-                        list.appendChild(item);
-                    });
-
-                    // Add event listeners for name/theme changes
-                    list.querySelectorAll('.page-name-input').forEach(input => {
-                        input.addEventListener('blur', async (e) => {
-                            const pageId = parseInt(e.target.dataset.pageId);
-                            const newName = e.target.value.trim();
-                            if (newName) {
-                                await apiPut(`/api/page/${pageId}`, { name: newName, theme: e.target.parentElement.querySelector('.page-theme-select').value });
-                                await loadPages();
-                            }
-                        });
-                        input.addEventListener('keydown', (e) => {
-                            if (e.key === 'Enter') {
-                                e.target.blur();
-                            }
-                        });
-                    });
-
-                    list.querySelectorAll('.page-theme-select').forEach(select => {
-                        select.addEventListener('change', async (e) => {
-                            const pageId = parseInt(e.target.dataset.pageId);
-                            await apiPut(`/api/page/${pageId}`, { name: e.target.parentElement.querySelector('.page-name-input').value, theme: e.target.value });
-                            loadPages();
-                            if (parseInt(e.target.dataset.pageId) === currentPageId) {
-                                applyTheme(e.target.value);
-                            }
-                        });
-                    });
-                } catch (err) {
-                    list.innerHTML = `<p style="color:#f85149;text-align:center;padding:20px;">Failed to load pages: ${err.message}</p>`;
-                }
-            }
-
-            async function createPage() {
-                try {
-                    const result = await apiPost('/api/pages', { name: 'New Page', theme: 'default' });
-                    if (result && result.message) {
-                        // Re-render the page list so the new page appears with editable fields
-                        await renderPageList();
-                        // Scroll to the bottom of the list where the new page appears
-                        const list = document.getElementById('managePagesList');
-                        if (list) {
-                            const newItems = list.querySelectorAll('.page-list-item');
-                            if (newItems.length > 0) {
-                                newItems[newItems.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            }
-                        }
-                    }
-                } catch (err) {
-                    alert('Failed to create page: ' + err.message);
-                }
-            }
-
-            async function deletePage(pageId) {
-                if (!confirm('Delete this page and all its categories/tasks? This cannot be undone.')) return;
-                try {
-                    await apiDelete(`/api/page/${pageId}`);
-                    if (currentPageId === pageId) {
-                        // Switch to default page
-                        const pages = await apiGet('/api/pages');
-                        const target = pages.find(p => p.id !== pageId) || pages[0];
-                        if (target) currentPageId = target.id;
-                        await loadCategories();
-                        updatePageIndicator();
-                    }
-                    await loadPages();
-                    closeManagePagesModal();
-                } catch (err) {
-                    alert('Failed to delete page: ' + err.message);
-                }
-            }
-
-            function applyTheme(theme) {
-                // Remove all theme classes from body
-                document.body.classList.remove(
-                    'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-purple',
-                    'theme-rose', 'theme-frost', 'theme-amber', 'theme-midnight'
-                );
-                // Add the selected theme (empty for default)
-                if (theme && theme !== 'default') {
-                    document.body.classList.add('theme-' + theme);
-                }
-                // Update page tab border color
-                document.querySelectorAll('.page-tab').forEach(tab => {
-                    tab.style.borderColor = '';
-                });
-                const currentPage = document.querySelector('.page-tab.active');
-                if (currentPage) {
-                    currentPage.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-primary') || '#58a6ff';
-                }
-            }
-
-            // ============================================
-            // PAGE LOAD INITIALIZATION
-            // ============================================
-            // Override window.onload to also init pages
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', () => {
-                    setTimeout(() => {
-                        loadPages();
-                    }, 100);
-                });
-            } else {
-                setTimeout(() => {
-                    loadPages();
-                }, 100);
-            }
-        </script>
+      }
+    }
+    
+    function onTaskPointerUp(e) {
+      if (!state.reorderMode || !state.dragTaskId) {
+        state.dragTaskId = null;
+        return;
+      }
+      
+      // If we didn't move much, don't reorder
+      if (!state.touchMoved) {
+        state.dragTaskId = null;
+        state.draggedElement = null;
+        return;
+      }
+      
+      // Clear indicators
+      document.querySelectorAll('.task-card').forEach(c => {
+        c.classList.remove('drop-above', 'drop-below');
+      });
+      
+      state.dragTaskId = null;
+      state.draggedElement = null;
+      
+      // If we just started dragging but didn't complete, keep reorder mode active
+      // The actual reordering happens when the user clicks "Done Reordering"
+    }
+    
+    // ===== Settings =====
+    function showSettings() {
+      const overlay = document.getElementById('settingsOverlay');
+      const content = document.getElementById('settingsContent');
+      
+      content.innerHTML = `
+        <div class="settings-page">
+          <h2>⚙️ Settings</h2>
+          
+          <div class="settings-group">
+            <h3>Appearance</h3>
+            <div class="settings-row">
+              <label>Theme</label>
+              <select id="themeSelect">
+                <option value="default" ${state.settings.theme === 'default' ? 'selected' : ''}>Default</option>
+                <option value="dark" ${state.settings.theme === 'dark' ? 'selected' : ''}>Dark</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="settings-group">
+            <h3>Behavior</h3>
+            <div class="settings-row">
+              <label>Task Reorder Mode</label>
+              <input type="checkbox" 
+                     ${state.settings.task_reorder === 'true' ? 'checked' : ''} 
+                     onchange="updateSetting('task_reorder', this.checked)">
+            </div>
+            <div class="settings-row">
+              <label>Checkbox Behavior</label>
+              <select id="checkboxBehavior">
+                <option value="move" ${state.settings.checkbox_behavior === 'move' ? 'selected' : ''}>Move to finished</option>
+                <option value="just_check" ${state.settings.checkbox_behavior === 'just_check' ? 'selected' : ''}>Just check</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="settings-group">
+            <h3>Notifications</h3>
+            <div class="settings-row">
+              <label>Enable Notifications</label>
+              <input type="checkbox" 
+                     ${state.settings.otakon_enabled === 'true' ? 'checked' : ''} 
+                     onchange="updateSetting('otakon_enabled', this.checked)">
+            </div>
+          </div>
+          
+          <div class="modal-actions">
+            <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+            <button class="btn btn-secondary" onclick="closeSettings(event)">Cancel</button>
+          </div>
+        </div>
+      `;
+      
+      overlay.classList.remove('hidden');
+    }
+    
+    async function updateSetting(key, value) {
+      state.settings[key] = value ? 'true' : 'false';
+    }
+    
+    async function saveSettings() {
+      const settingsData = {};
+      
+      // Get all settings from form
+      const checkboxBehavior = document.getElementById('checkboxBehavior')?.value;
+      if (checkboxBehavior) {
+        settingsData.checkbox_behavior = checkboxBehavior;
+      }
+      
+      // Merge current state
+      Object.assign(settingsData, state.settings);
+      
+      const result = await api('/api/settings', settingsData);
+      if (result && result.ok) {
+        showToast('Settings saved');
+        closeSettings();
+        renderReorderButton();
+      }
+    }
+    
+    // ===== Initialize =====
+    loadData();
+  </script>
 </body>
 </html>
