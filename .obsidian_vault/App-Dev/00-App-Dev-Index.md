@@ -17,6 +17,7 @@ updated: 2026-08-15
 |- [01-Task-Manager](01-Task-Manager/)
 |- [02-DeepCool-Task-Manager](02-DeepCool-Task-Manager/)
 |- [09-Whisper-WebUI](09-Whisper-WebUI/)
+- [10-Verex-Todo](10-Verex-Todo/)
 
 ---
 

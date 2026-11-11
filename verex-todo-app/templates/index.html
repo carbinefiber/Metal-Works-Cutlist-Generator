@@ -1,1737 +1,2362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Verex Todo</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='10' width='70' height='80' rx='8' fill='%2358a6ff'/%3E%3Crect x='25' y='20' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='35' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='50' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='25' y='65' width='50' height='8' rx='2' fill='%231f6feb'/%3E%3Crect x='35' y='15' width='10' height='70' rx='3' fill='%233fb950'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="theme-default">
-<!-- Debug -->
-<div id="debug" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#f00;color:#fff;font-size:12px;padding:8px;font-family:monospace;">INIT</div>
+<body>
+    <!-- Page Selector Navigation Bar -->
+    <nav class="page-nav" id="pageNav"></nav>
 
-<!-- Page Tabs -->
-<div class="page-tabs" id="pageTabs"></div>
-
-<!-- Add Category Bar -->
-<div class="add-cat-bar" id="addCatBar" style="display:none;">
-    <span class="add-cat-label">Categories:</span>
-    <button class="btn-add-cat" id="btnAddCategory" onclick="showNewCatModal()">+ Category</button>
-</div>
-
-<!-- Main Content -->
-<div class="main-content" id="mainContent">
-    <!-- Categories + Tasks rendered here -->
-</div>
-
-<!-- Finished Page (hidden by default) -->
-<div class="main-content" id="finishedContent" style="display:none;"></div>
-
-<!-- Settings Page (hidden by default) -->
-<div class="main-content" id="settingsContent" style="display:none;"></div>
-
-<!-- Bottom Navigation -->
-<div class="bottom-bar" id="bottomBar">
-    <button data-view="home"><span class="icon">📋</span>Tasks</button>
-    <button data-view="finished"><span class="icon">📦</span>Finished</button>
-    <button data-view="settings"><span class="icon">⚙️</span>Settings</button>
-</div>
-
-<!-- Task Edit Modal -->
-<div class="modal-overlay" id="taskModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeTaskModal()">✕</button>
-        <h2 id="taskModalTitle">Edit Task</h2>
-        <div class="form-group">
-            <label>Task Name</label>
-            <input type="text" class="form-input" id="taskNameInput" placeholder="Task name">
-        </div>
-        <div class="form-group">
-            <label>Description</label>
-            <textarea class="form-input" id="taskDescInput" placeholder="Description (optional)"></textarea>
-        </div>
-        <div class="form-group">
-            <label>Due Date</label>
-            <input type="date" class="form-input" id="taskDueInput">
-        </div>
-        <div class="form-group">
-            <label>Category</label>
-            <select class="form-input" id="taskCatInput"></select>
-        </div>
-        <div class="form-group">
-            <label>Photos</label>
-            <div class="photo-upload-area" id="photoUploadArea">
-                📷 Tap to add photos
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1><i class="fas fa-tasks"></i> <span id="pageTitle">Task Manager</span></h1>
             </div>
-            <input type="file" id="photoFileInput" multiple accept="image/*" style="display:none;">
-            <div class="photo-grid-edit" id="photoGridEdit"></div>
-        </div>
-        <div class="form-group">
-            <label>Subtasks</label>
-            <div class="subtask-list-modal" id="subtaskListModal"></div>
-            <div style="display:flex; gap:8px; margin-top:8px;">
-                <input type="text" class="form-input" id="newSubtaskInput" placeholder="Add subtask..." style="flex:1;">
-                <button class="btn btn-primary" onclick="addSubtaskToEdit()">Add</button>
+            <div class="header-right">
+                <button id="smartMergeBtn" class="btn btn-sm" onclick="toggleSmartMerge()">
+                    <i class="fas fa-sparkles"></i> Smart Merge
+                </button>
+                <button id="chronoSortBtn" class="btn btn-sm" onclick="toggleChronoSort()">
+                    <i class="fas fa-sort-amount-down"></i> Chrono Sort
+                </button>
+                <button id="refreshBtn" class="btn btn-sm" onclick="loadCategories()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn btn-sm" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+                <button class="btn btn-sm" onclick="navigateToArchive()">
+                    <i class="fas fa-archive"></i> Finished
+                </button>
+                <button class="btn btn-sm" onclick="openSettingsModal()">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button class="btn btn-sm" onclick="openCategoryModal()">
+                    <i class="fas fa-folder-plus"></i> Categories
+                </button>
+                <button class="btn btn-sm" onclick="openManagePagesModal()">
+                    <i class="fas fa-file-alt"></i> Pages
+                </button>
+            </div>
+        </header>
+
+        <div id="smartMergeControls" class="smart-merge-controls" style="display: none;">
+            <div class="smart-merge-content">
+                <div class="smart-merge-header">
+                    <span><i class="fas fa-robot"></i> AI Smart Categorization</span>
+                    <div class="smart-merge-options">
+                        <label>
+                            Categories:
+                            <input type="range" id="categoryCount" min="2" max="8" value="3"
+                                   oninput="document.getElementById('catCountLabel').textContent = this.value">
+                            <span id="catCountLabel">3</span>
+                        </label>
+                        <button class="btn btn-sm btn-apply" onclick="applySmartMerge()">
+                            <i class="fas fa-layer-group"></i> Apply
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="modal-actions">
-            <button class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="saveTaskEdit()">Save</button>
+
+        <main id="mainContent"></main>
+
+        <!-- Reorder Mode Toggle -->
+        <div id="reorderToggleBar" style="display:none; text-align:center; padding: 10px 0; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn-sm" id="reorderToggleBtn" onclick="toggleReorderMode()">
+                <i class="fas fa-arrows-alt"></i> Reorder: OFF
+            </button>
+            <small style="color:#8b949e; margin-left:8px;">Drag handles to reorder tasks and categories</small>
+        </div>
+
+        <div id="archiveContent" style="display: none;">
+            <div class="archive-header">
+                <button class="btn" onclick="navigateToMain()">
+                    <i class="fas fa-arrow-left"></i> Back to Tasks
+                </button>
+                <h2><i class="fas fa-archive"></i> Finished Tasks</h2>
+                <div class="archive-filters">
+                    <select id="archiveSort" onchange="renderArchive()">
+                        <option value="date">Sort by Date</option>
+                        <option value="category">Sort by Category</option>
+                        <option value="name">Sort by Name</option>
+                    </select>
+                    <input type="text" id="archiveSearch" placeholder="Search..." oninput="renderArchive()">
+                    <button class="btn btn-sm btn-danger" onclick="clearFinished()">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+            </div>
+            <div id="archiveList"></div>
         </div>
     </div>
-</div>
 
-<!-- New Task Modal -->
-<div class="modal-overlay" id="newTaskModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeNewTaskModal()">✕</button>
-        <h2>Add Task</h2>
-        <div class="form-group">
-            <label>Task Name</label>
-            <input type="text" class="form-input" id="newTaskName" placeholder="Task name">
-        </div>
-        <div class="form-group">
-            <label>Description</label>
-            <textarea class="form-input" id="newTaskDesc" placeholder="Description (optional)"></textarea>
-        </div>
-        <div class="form-group">
-            <label>Due Date</label>
-            <input type="date" class="form-input" id="newTaskDue">
-        </div>
-        <div class="form-group">
-            <label>Category</label>
-            <select class="form-input" id="newTaskCat"></select>
-        </div>
-        <div class="form-group">
-            <label>Photos</label>
-            <div class="photo-upload-area" id="newPhotoUploadArea">📷 Tap to add photos</div>
-            <input type="file" id="newPhotoFileInput" multiple accept="image/*" style="display:none;">
-            <div class="photo-grid-edit" id="newPhotoGrid"></div>
-        </div>
-        <div class="form-group">
-            <label>Subtasks</label>
-            <div class="subtask-list-modal" id="newSubtaskList"></div>
-            <div style="display:flex; gap:8px; margin-top:8px;">
-                <input type="text" class="form-input" id="newSubtaskInputNew" placeholder="Add subtask..." style="flex:1;">
-                <button class="btn btn-primary" onclick="addNewSubtask()">Add</button>
+
+    <!-- Manage Pages Modal -->
+    <div id="managePagesModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:600px;">
+            <span class="close" onclick="closeManagePagesModal()">&times;</span>
+            <div class="manage-pages-header">
+                <h2><i class="fas fa-file-alt"></i> Manage Pages</h2>
+                <button class="btn btn-sm" onclick="createPage()"><i class="fas fa-plus"></i> New Page</button>
+            </div>
+            <div id="managePagesList" class="page-list">
+                <p style="color:#8b949e;text-align:center;padding:20px;">Loading pages...</p>
             </div>
         </div>
-        <div class="modal-actions">
-            <button class="btn btn-secondary" onclick="closeNewTaskModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="createNewTask()">Add Task</button>
+    </div>
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:500px;">
+            <span class="close" onclick="closeSettingsModal()">&times;</span>
+            <h2><i class="fas fa-cog"></i> Settings</h2>
+            <div class="form-group">
+                <label for="serverAddress">Server Address</label>
+                <input type="text" id="serverAddress" placeholder="e.g. 192.168.1.5 or myserver.tailscale.com">
+                <small style="color:#888;display:block;margin-top:4px;">Enter your PC's IP or Tailscale address. Tap Save to apply.</small>
+            </div>
+            <div class="form-group">
+                <label for="serverPort">Port</label>
+                <input type="number" id="serverPort" value="8080">
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">
+                <i class="fas fa-save"></i> Save Settings
+            </button>
+            <p id="settingsMsg" style="margin-top:12px;color:#4caf50;display:none;"></p>
         </div>
     </div>
-</div>
 
-<!-- Category Edit Modal -->
-<div class="modal-overlay" id="catModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeCatModal()">✕</button>
-        <h2>Edit Category</h2>
-        <div class="form-group">
-            <label>Name</label>
-            <input type="text" class="form-input" id="catNameInput" placeholder="Category name">
-        </div>
-        <div class="modal-actions">
-            <button class="btn btn-secondary" onclick="closeCatModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="renameCategory()">Rename</button>
-        </div>
-        <div class="modal-actions" style="margin-top:8px;">
-            <button class="btn btn-danger" id="catDeleteBtn" onclick="deleteCategory()">Delete</button>
-        </div>
-    </div>
-</div>
-
-<!-- New Category Modal -->
-<div class="modal-overlay" id="newCatModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeNewCatModal()">✕</button>
-        <h2>New Category</h2>
-        <div class="form-group">
-            <label>Category Name</label>
-            <input type="text" class="form-input" id="newCatName" placeholder="Category name">
-        </div>
-        <div class="modal-actions">
-            <button class="btn btn-secondary" onclick="closeNewCatModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="createNewCategory()">Create</button>
+    <!-- Add Task Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddModal()">&times;</span>
+            <h2><i class="fas fa-plus-circle"></i> Add New Task</h2>
+            <div class="form-group">
+                <label for="taskText">Task *</label>
+                <input type="text" id="taskText" placeholder="What needs to be done?">
+            </div>
+            <div class="form-group">
+                <label for="taskCategory">Category</label>
+                <select id="taskCategory"><option value="">Loading...</option></select>
+            </div>
+            <div class="form-group">
+                <label for="taskDeadline">Deadline</label>
+                <input type="datetime-local" id="taskDeadline">
+            </div>
+            <div class="form-group">
+                <label for="taskDescription">Description</label>
+                <textarea id="taskDescription" placeholder="Additional details..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="submitTask()">
+                <i class="fas fa-save"></i> Add Task
+            </button>
         </div>
     </div>
-</div>
 
-<!-- New Page Modal -->
-<div class="modal-overlay" id="newPageModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeNewPageModal()">✕</button>
-        <h2>New Page</h2>
-        <div class="form-group">
-            <label>Page Name</label>
-            <input type="text" class="form-input" id="newPageName" placeholder="Page name">
-        </div>
-        <div class="form-group">
-            <label>Theme</label>
-            <select class="form-input" id="newPageTheme">
-                <option value="default">Default</option>
-                <option value="ocean">Ocean</option>
-                <option value="sunset">Sunset</option>
-                <option value="forest">Forest</option>
-                <option value="rose">Rose</option>
-                <option value="amber">Amber</option>
-                <option value="frost">Frost</option>
-                <option value="purple">Purple</option>
-            </select>
-        </div>
-        <div class="modal-actions">
-            <button class="btn btn-secondary" onclick="closeNewPageModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="createNewPage()">Create Page</button>
-        </div>
-    </div>
-</div>
-
-<!-- Theme Page Modal -->
-<div class="modal-overlay" id="themePageModal">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeThemePageModal()">✕</button>
-        <h2>Page Theme</h2>
-        <div class="theme-color-grid" id="themeColorGrid"></div>
-        <div class="modal-actions" style="margin-top:16px;">
-            <button class="btn btn-primary" onclick="applyPageTheme()">Apply</button>
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2><i class="fas fa-pencil-alt"></i> Edit Task</h2>
+            <div class="form-group">
+                <label for="editTaskText">Task *</label>
+                <input type="text" id="editTaskText" placeholder="What needs to be done?">
+            </div>
+            <div class="form-group">
+                <label for="editDeadline">Deadline</label>
+                <input type="datetime-local" id="editDeadline">
+            </div>
+            <div class="form-group">
+                <label for="editDescription">Description</label>
+                <textarea id="editDescription" placeholder="Additional details..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" onclick="saveEdit()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button class="btn" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Image Lightbox -->
-<div class="lightbox" id="lightbox">
-    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-    <img src="" alt="" id="lightboxImg">
-</div>
+    <!-- Manage Categories Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content" style="max-width:600px;">
+            <span class="close" onclick="closeCategoryModal()">&times;</span>
+            <h2><i class="fas fa-folder-plus"></i> Manage Categories</h2>
+            
+            <div style="margin-bottom:16px;">
+                <button class="btn btn-primary" onclick="showCreateCategory()">
+                    <i class="fas fa-plus"></i> Create New Category
+                </button>
+            </div>
+            
+            <div id="createCategoryForm" style="display:none;margin-bottom:16px;padding:12px;background:#1c2328;border:1px solid #30363d;border-radius:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label for="newCategoryName">Category Name</label>
+                    <input type="text" id="newCategoryName" placeholder="e.g., Fitness, Errands, Social">
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-primary" onclick="createCategory()">
+                        <i class="fas fa-plus-circle"></i> Create
+                    </button>
+                    <button class="btn" onclick="hideCreateCategory()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+            
+            <div id="categoryList" style="max-height:400px;overflow-y:auto;" 
+                 ondragover="event.preventDefault(); event.dataTransfer.dropEffect='move'" 
+                 ondrop="handleCategoryDrop(event)">
+                <p style="color:#8b949e;text-align:center;padding:20px;">Loading categories...</p>
+            </div>
+            <div style="margin-top:8px;font-size:0.8rem;color:#8b949e;">
+                <i class="fas fa-info-circle"></i> Drag &amp; drop to reorder categories
+            </div>
+        </div>
+    </div>
 
-<!-- Toast -->
-<div class="toast" id="toast"></div>
-
-<script>
-// ═══════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════
-var currentPageId = 1;
-var currentPageName = "Default";
-var currentPageTheme = "default";
-var currentView = "home"; // home, finished, settings
-var categories = [];
-var finishedItems = [];
-var settings = {};
-var pages = [];
-
-// Edit state
-var editTask = null;
-var editSubtasks = [];
-var editPhotos = [];
-var editCategoryFilename = "";
-var editPageId = 1;
-
-var newTaskSubtasks = [];
-var newTaskPhotos = [];
-var pendingCatRename = "";
-
-var draggedCategory = null;
-var draggedTask = null;
-
-var photoIdCounter = 1000;
-
-// ═══════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════
-// ═══════════════════════════════════════════════
-// HTTP helpers — XMLHttpRequest (fetch() silently fails in Hermit WebView)
-// ═══════════════════════════════════════════════
-function xhr(method, url, body) {
-    return new Promise(function(resolve, reject) {
-        var x = new XMLHttpRequest();
-        x.open(method, url, true);
-        if (method === 'POST' || method === 'PUT') {
-            x.setRequestHeader('Content-Type', 'application/json');
+    <script>
+        console.log('SCRIPT LOADED');
+        let currentPageId = 1; // Global default page
+        let cachedServerAddress = null;
+        // ========================================
+        // CONFIGURABLE SERVER ADDRESS
+        // ========================================
+        function getServerAddress() {
+            if (cachedServerAddress) return cachedServerAddress;
+            const stored = localStorage.getItem('serverAddress');
+            if (stored && stored !== '127.0.0.1') return stored;
+            return window.location.hostname || '127.0.0.1';
         }
-        x.onload = function() {
-            if (x.status >= 200 && x.status < 300) {
-                try { resolve(JSON.parse(x.responseText)); }
-                catch(e) { resolve({}); }
+        async function autoDetectServer() {
+            const addr = getServerAddress();
+            const port = getServerPort();
+            const testUrl = 'http://' + addr + ':' + port + '/api/categories';
+            try {
+                const resp = await fetch(testUrl, { signal: AbortSignal.timeout(3000) });
+                if (resp.ok) {
+                    cachedServerAddress = addr;
+                    console.log('✅ Server address valid:', addr);
+                    return true;
+                }
+            } catch (e) {
+                console.warn('⚠️ Stored address unreachable:', addr, e);
+            }
+            // Fallback: use current page's hostname
+            const fallback = window.location.hostname || '127.0.0.1';
+            cachedServerAddress = fallback;
+            localStorage.setItem('serverAddress', fallback);
+            localStorage.setItem('serverPort', String(window.location.port || '8080'));
+            console.log('🔧 Auto-corrected server address to:', fallback);
+            return true;
+        }
+        function getServerPort() {
+            return localStorage.getItem('serverPort') || '8080';
+        }
+        function getBaseUrl() {
+            const addr = getServerAddress();
+            const port = getServerPort();
+            const localPort = window.location.port;
+            // If accessed on standard port (80/443), use same origin
+            if (!localPort) {
+                const proto = window.location.protocol || 'http:';
+                return proto + '//' + window.location.hostname;
+            }
+            // Otherwise use explicit address/port from localStorage
+            return 'http://' + addr + ':' + port;
+        }
+        function getApiUrl(path) {
+            return getBaseUrl() + path;
+        }
+
+        async function apiGet(path) {
+            const resp = await fetch(getApiUrl(path));
+            if (!resp.ok) throw new Error(`API error ${resp.status}`);
+            return resp.json();
+        }
+
+        async function apiPost(path, body) {
+            const resp = await fetch(getApiUrl(path), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!resp.ok) {
+                const err = await resp.text();
+                throw new Error(err || `API error ${resp.status}`);
+            }
+            return resp.json();
+        }
+
+        async function apiPut(path, body) {
+            const resp = await fetch(getApiUrl(path), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!resp.ok) {
+                const err = await resp.text();
+                throw new Error(err || `API error ${resp.status}`);
+            }
+            return resp.json();
+        }
+
+        async function apiDelete(path) {
+            const resp = await fetch(getApiUrl(path), { method: 'DELETE' });
+            if (!resp.ok) {
+                const err = await resp.text();
+                throw new Error(err || `API error ${resp.status}`);
+            }
+            return resp.json();
+        }
+
+        // Auto-detect server address on page load
+        autoDetectServer();
+        let reorderMode = false;
+
+        // ========================================
+        // REORDER MODE TOGGLE
+        // ========================================
+        function toggleReorderMode() {
+            reorderMode = !reorderMode;
+            const btn = document.getElementById('reorderToggleBtn');
+            if (btn) {
+                if (reorderMode) {
+                    btn.innerHTML = '<i class="fas fa-arrows-alt"></i> Reorder: ON';
+                    btn.classList.add('active');
+                } else {
+                    btn.innerHTML = '<i class="fas fa-arrows-alt"></i> Reorder: OFF';
+                    btn.classList.remove('active');
+                }
+            }
+            // Update touch-action on mainContent
+            const main = document.getElementById('mainContent');
+            if (main) {
+                main.style.touchAction = reorderMode ? 'none' : 'auto';
+            }
+            // Update handle cursor/color when reorder toggles
+            document.querySelectorAll('.btn-handle').forEach(h => {
+                h.style.cursor = reorderMode ? 'grab' : '';
+                h.style.color = reorderMode ? '#7c4dff' : '';
+            });
+            // Re-init task drag if tasks are rendered
+            reinitTaskDrag();
+            setupTaskDragDrop();
+        }
+
+        function reinitTaskDrag() {
+            // Re-apply reorderMode cursor hints on all handles
+            document.querySelectorAll('.btn-handle').forEach(h => {
+                h.style.cursor = reorderMode ? 'grab' : '';
+            });
+        }
+
+
+        let smartMergeActive = false;
+        let currentGrouping = null;
+        let chronoSortActive = false;
+        let clipboardChronoActive = false;
+        let allCategories = [];
+        let allFinished = [];
+
+        console.log('DOMContentLoaded handler registering, readyState:', document.readyState);
+
+        // Override loadCategories to respect activePageId filter
+        const originalLoadCategories = loadCategories;
+        async function loadCategories() {
+            try {
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
+                const categories = await resp.json();
+                allCategories = categories;
+                populateTaskCategorySelect();
+
+                const main = document.getElementById('mainContent');
+                main.innerHTML = '';
+
+                if (chronoSortActive && !smartMergeActive) {
+                    renderChronoSort(categories);
+                    return;
+                }
+
+                if (smartMergeActive && currentGrouping) {
+                    renderSmartMerge();
+                    return;
+                }
+
+                renderCategories(categories);
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+            // Show reorder toggle bar
+            const bar = document.getElementById('reorderToggleBar');
+            if (bar) bar.style.display = 'flex';
+            // Re-init task drag
+            reinitTaskDrag();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('DOM LOADED - loading pages then categories');
+                loadPages();
+            });
+        } else {
+            console.log('DOM ALREADY LOADED - deferring loadPages via setTimeout');
+            setTimeout(() => loadPages(), 0);
+        }
+
+        // ========================================
+        // SETTINGS MODAL
+        // ========================================
+        function openSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'flex';
+            document.getElementById('serverAddress').value = getServerAddress();
+            document.getElementById('serverPort').value = getServerPort();
+            document.getElementById('settingsMsg').style.display = 'none';
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function saveSettings() {
+            const addr = document.getElementById('serverAddress').value.trim();
+            const port = document.getElementById('serverPort').value.trim();
+            if (addr) {
+                localStorage.setItem('serverAddress', addr);
+                localStorage.setItem('serverPort', port);
+                const msg = document.getElementById('settingsMsg');
+                msg.textContent = '✅ Settings saved! Server: ' + addr + ':' + port;
+                msg.style.display = 'block';
+                // Reload to apply
+                setTimeout(() => {
+                    closeSettingsModal();
+                    loadCategories();
+                }, 1000);
             } else {
-                reject(new Error('HTTP ' + x.status));
+                alert('Please enter a server address');
             }
-        };
-        x.onerror = function() { reject(new Error('Network error')); };
-        x.send(body ? JSON.stringify(body) : null);
-    });
-}
-
-function api(method, url, body) {
-    return xhr(method, url, body);
-}
-
-function showToast(msg) {
-    var t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    setTimeout(function() { t.style.display = "none"; }, 2000);
-}
-
-function formatDate(dateStr) {
-    if (!dateStr) return "";
-    try {
-        var d = new Date(dateStr + "T00:00:00");
-        if (isNaN(d.getTime())) return dateStr;
-        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-        return months[d.getMonth()] + " " + d.getDate();
-    } catch(e) {
-        return dateStr;
-    }
-}
-
-function isOverdue(deadline) {
-    if (!deadline) return false;
-    try {
-        var d = new Date(deadline + "T23:59:59");
-        return isNaN(d.getTime()) ? false : d < new Date();
-    } catch(e) {
-        return false;
-    }
-}
-
-function createEl(tag, attrs) {
-    var el = document.createElement(tag);
-    if (attrs) {
-        for (var key in attrs) {
-            if (key === "onclick") el.addEventListener("click", attrs.onclick);
-            else if (key === "onchange") el.addEventListener("change", attrs.onchange);
-            else el.setAttribute(key, attrs[key]);
-        }
-    }
-    return el;
-}
-
-// ═══════════════════════════════════════════════
-// THEME
-// ═══════════════════════════════════════════════
-var themeOptions = ["default","ocean","sunset","forest","rose","amber","frost","purple"];
-var themeColors = {
-    default:"var(--accent)", ocean:"var(--accent)", sunset:"var(--accent)",
-    forest:"var(--accent)", rose:"var(--accent)", amber:"var(--accent)",
-    frost:"var(--accent)", purple:"var(--accent)"
-};
-var selectedThemePageId = 1;
-
-function setTheme(themeName) {
-    document.body.className = "theme-" + themeName;
-}
-
-function loadTheme(pageTheme) {
-    document.body.className = "theme-" + pageTheme;
-}
-
-// ═══════════════════════════════════════════════
-// PAGE TABS
-// ═══════════════════════════════════════════════
-function renderPageTabs() {
-    var container = document.getElementById("pageTabs");
-    container.innerHTML = "";
-
-    pages.forEach(function(p, idx) {
-        var btn = createEl("button", {
-            "class": "page-tab" + (p.id === currentPageId ? " active" : ""),
-            "onclick": (function(pid, pname) {
-                return function() { switchPage(pid, pname); };
-            })(p.id, p.name)
-        });
-
-        var span = document.createTextNode(p.name);
-        btn.appendChild(span);
-
-        if (pages.length > 1) {
-            var del = createEl("span", {
-                "class": "tab-delete",
-                "title": "Delete page",
-                "onclick": (function(e) {
-                    e.stopPropagation();
-                    deletePage(p.id);
-                })
-            });
-            del.textContent = "✕";
-            btn.appendChild(del);
         }
 
-        container.appendChild(btn);
-    });
-
-    // New page button
-    var addBtn = createEl("button", {
-        "class": "page-tab-new",
-        "title": "Add page",
-        "onclick": showNewPageModal
-    });
-    addBtn.textContent = "+";
-    container.appendChild(addBtn);
-}
-
-function switchPage(pageId, pageName) {
-    currentPageId = pageId;
-    currentPageName = pageName;
-    loadPageData();
-    renderPageTabs();
-}
-
-function deletePage(pageId) {
-    if (!confirm("Delete this page and all its categories/tasks?")) return;
-    api("DELETE", "/api/pages/" + pageId).then(function() {
-        loadPageData();
-        renderPageTabs();
-        showToast("Page deleted");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// CATEGORIES
-// ═══════════════════════════════════════════════
-function renderCategories() {
-    var container = document.getElementById("mainContent");
-    container.innerHTML = "";
-
-    if (categories.length === 0) {
-        var empty = createEl("div", {
-            "style": "text-align:center;padding:40px;color:var(--text2);"
-        });
-        empty.textContent = "No categories yet. Add one below!";
-        container.appendChild(empty);
-    }
-
-    categories.forEach(function(cat, catIdx) {
-        var tasks = cat.tasks || [];
-        var doneCount = 0;
-        tasks.forEach(function(t) { if (t.done) doneCount++; });
-
-        var catEl = createEl("div", {
-            "class": "category" + (settings.cat_reorder === "true" ? " drag-category" : "") + (cat.is_clipboard ? " clipboard" : ""),
-            "data-filename": cat.filename
-        });
-
-        var header = createEl("div", {
-            "class": "category-header",
-            "onclick": (function(fname) {
-                return function() { showCatModal(fname); };
-            })(cat.filename)
-        });
-
-        var h3 = createEl("h3");
-        h3.textContent = cat.name;
-        header.appendChild(h3);
-
-        var count = createEl("span", { "class": "category-count" });
-        count.textContent = doneCount + "/" + tasks.length;
-        header.appendChild(count);
-
-        var actionsDiv = createEl("div", { "class": "cat-actions" });
-
-        // Lock icon for clipboard (non-clickable)
-        if (cat.locked) {
-            var lockIcon = createEl("span", { "class": "cat-lock-icon" });
-            lockIcon.textContent = "🔒";
-            lockIcon.title = "Locked — cannot delete";
-            actionsDiv.appendChild(lockIcon);
-        }
-
-        // Delete button — only for non-clipboard categories
-        if (!cat.locked) {
-            var deleteBtn = createEl("button", {
-                "class": "cat-action-btn cat-delete-btn",
-                "title": "Delete category",
-                "onclick": (function(fname) {
-                    return function(e) {
-                        e.stopPropagation();
-                        pendingCatRename = fname;
-                        if (!confirm("Delete this category and all its tasks?")) return;
-                        api("POST", "/api/category-delete", { filename: fname }).then(function() {
-                            loadPageData();
-                            showToast("Category deleted");
-                        }).catch(function(err) {
-                            if (err && typeof err === "string" && err.indexOf("Cannot delete") > -1) {
-                                showToast(err);
-                            }
-                        });
-                    };
-                })(cat.filename)
-            });
-            deleteBtn.textContent = "🗑️";
-            actionsDiv.appendChild(deleteBtn);
-        }
-
-        // Reorder toggle
-        var reorderBtn = createEl("button", {
-            "class": "cat-action-btn",
-            "title": "Toggle category reorder",
-            "onclick": (function(e) {
-                e.stopPropagation();
-                toggleCatReorder();
-            })
-        });
-        reorderBtn.textContent = settings.cat_reorder === "true" ? "🔀" : "🔓";
-        actionsDiv.appendChild(reorderBtn);
-
-        // New task
-        var newTaskBtn = createEl("button", {
-            "class": "cat-action-btn",
-            "title": "Add task",
-            "onclick": (function(fname) {
-                return function(e) {
-                    e.stopPropagation();
-                    showNewTaskModal(fname);
-                };
-            })(cat.filename)
-        });
-        newTaskBtn.textContent = "➕";
-        actionsDiv.appendChild(newTaskBtn);
-
-        header.appendChild(actionsDiv);
-        catEl.appendChild(header);
-
-        // Task list
-        tasks.forEach(function(task, taskIdx) {
-            // Skip tasks that are already in the finished list
-            if (task.finished_at) return;
-
-            var taskEl = createEl("div", {
-                "class": "task-card" + (settings.task_reorder === "true" ? " reordering" : ""),
-                "data-task-id": task.id,
-                "data-cat-filename": task.category_filename || cat.filename
-            });
-
-            // Drag for categories
-            if (settings.cat_reorder === "true") {
-                taskEl.setAttribute("draggable", "true");
-                taskEl.addEventListener("dragstart", function(e) {
-                    draggedTask = { id: task.id, catFilename: cat.filename };
-                    taskEl.classList.add("dragging");
-                    e.dataTransfer.effectAllowed = "move";
-                });
-                taskEl.addEventListener("dragend", function() {
-                    draggedTask = null;
-                    taskEl.classList.remove("dragging");
-                });
-            }
-
-            // Checkbox
-            var check = createEl("button", {
-                "class": "task-check" + (task.done ? " checked" : ""),
-                "title": "Toggle",
-                "onclick": (function(tid) {
-                    return function(e) {
-                        e.stopPropagation();
-                        toggleTask(tid);
-                    };
-                })(task.id)
-            });
-            check.textContent = task.done ? "✓" : "";
-            taskEl.appendChild(check);
-
-            // Task info
-            var info = createEl("div", { "class": "task-info" });
-
-            // Task name row with chevron toggle
-            var nameRow = createEl("div", { "class": "task-name-row" });
-
-            var nameSpan = createEl("div", {
-                "class": "task-name",
-                "onclick": (function(tid) {
-                    return function() { openTaskEdit(tid); };
-                })(task.id)
-            });
-            nameSpan.textContent = task.text;
-            nameRow.appendChild(nameSpan);
-
-            // Chevron button
-            var chev = createEl("span", {
-                "class": "chevron",
-                "title": "Toggle collapse"
-            });
-            chev.textContent = "\u25BC"; // ▼
-            nameRow.appendChild(chev);
-
-            info.appendChild(nameRow);
-
-            // Collapsible container for details, subtasks, photos
-            var collapsible = createEl("div", { "class": "task-collapsible", "data-visible": "true" });
-
-            // Description
-            if (task.description) {
-                var details = createEl("div", { "class": "task-details" });
-                var descP = createEl("p");
-                descP.textContent = task.description;
-                details.appendChild(descP);
-
-                // Due date
-                if (task.deadline) {
-                    var meta = createEl("div", { "class": "task-meta" });
-                    var dueSpan = createEl("span", {
-                        "class": "due" + (isOverdue(task.deadline) ? " overdue" : "")
-                    });
-                    dueSpan.textContent = formatDate(task.deadline);
-                    meta.appendChild(dueSpan);
-
-                    // Reminder button
-                    var remBtn = createEl("button", {
-                        "class": "task-strip-btn",
-                        "title": "Set reminder",
-                        "onclick": (function(tid, due) {
-                            return function(e) {
-                                e.stopPropagation();
-                                setReminder(tid, due);
-                            };
-                        })(task.id, task.deadline)
-                    });
-                    remBtn.textContent = "⏰";
-                    meta.appendChild(remBtn);
-
-                    collapsible.appendChild(meta);
-                }
-
-                collapsible.appendChild(details);
-            }
-
-            // Subtasks
-            if (task.subtasks && task.subtasks.length > 0) {
-                var subDiv = createEl("div", { "class": "subtasks-list" });
-                var doneSub = 0;
-                task.subtasks.forEach(function(st) { if (st.done) doneSub++; });
-                var subCount = createEl("div", { "class": "task-meta", "style": "margin-top:0;" });
-                var subCountSpan = createEl("span");
-                subCountSpan.textContent = doneSub + "/" + task.subtasks.length + " subtasks";
-                subCount.appendChild(subCountSpan);
-                subDiv.appendChild(subCount);
-
-                task.subtasks.forEach(function(st, si) {
-                    var subEl = createEl("div", { "class": "subtask-item" });
-
-                    var subCheck = createEl("button", {
-                        "class": "subtask-check" + (st.done ? " checked" : ""),
-                        "onclick": (function(tid, sid) {
-                            return function(e) {
-                                e.stopPropagation();
-                                toggleSubtask(tid, si);
-                            };
-                        })(task.id, si)
-                    });
-                    subCheck.textContent = st.done ? "✓" : "";
-                    subEl.appendChild(subCheck);
-
-                    var subText = createEl("span", {
-                        "class": "subtask-text" + (st.done ? " done" : "")
-                    });
-                    subText.textContent = st.text;
-                    subEl.appendChild(subText);
-
-                    subDiv.appendChild(subEl);
-                });
-                collapsible.appendChild(subDiv);
-            }
-
-            // Photos
-            if (task.photos && task.photos.length > 0) {
-                var photoDiv = createEl("div", { "class": "photo-grid" });
-                task.photos.forEach(function(p) {
-                    var img = createEl("img", {
-                        "src": p.data,
-                        "alt": "Task photo",
-                        "onclick": (function(data) {
-                            return function() { openLightbox(data); };
-                        })(p.data)
-                    });
-                    photoDiv.appendChild(img);
-                });
-                collapsible.appendChild(photoDiv);
-            }
-
-            info.appendChild(collapsible);
-
-            // Chevron toggle
-            var taskDataId = task.id;
-            var taskCollapsed = false;
-            chev.addEventListener("click", (function(tel, coll, ch) {
-                return function(e) {
-                    e.stopPropagation();
-                    taskCollapsed = !taskCollapsed;
-                    if (taskCollapsed) {
-                        coll.setAttribute("data-visible", "false");
-                        ch.textContent = "\u25B6"; // ▶
-                    } else {
-                        coll.setAttribute("data-visible", "true");
-                        ch.textContent = "\u25BC"; // ▼
-                    }
-                };
-            })(taskEl, collapsible, chev));
-
-
-            taskEl.appendChild(info);
-
-            // Task strip
-            var strip = createEl("div", { "class": "task-strip" });
-
-            var editBtn = createEl("button", {
-                "class": "task-strip-btn",
-                "title": "Edit",
-                "onclick": (function(tid) {
-                    return function(e) {
-                        e.stopPropagation();
-                        openTaskEdit(tid);
-                    };
-                })(task.id)
-            });
-            editBtn.textContent = "✏️";
-            strip.appendChild(editBtn);
-
-            var pinBtn = createEl("button", {
-                "class": "task-strip-btn",
-                "title": task.source_category ? "Unpin" : "Pin",
-                "onclick": (function(tid) {
-                    return function(e) {
-                        e.stopPropagation();
-                        if (task.source_category) {
-                            api("POST", "/api/unpin", { task_id: tid, page_id: currentPageId }).then(function() {
-                                loadPageData();
-                                showToast("Unpinned");
-                            });
-                        } else {
-                            api("POST", "/api/pin", { task_id: tid, page_id: currentPageId }).then(function() {
-                                loadPageData();
-                                showToast("Pinned");
-                            });
-                        }
-                    };
-                })(task.id)
-            });
-            pinBtn.textContent = task.source_category ? "📌" : "📍";
-            strip.appendChild(pinBtn);
-
-            var moveBtn = createEl("button", {
-                "class": "task-strip-btn",
-                "title": "Move to clipboard",
-                "onclick": (function(tid) {
-                    return function(e) {
-                        e.stopPropagation();
-                        api("POST", "/api/move-to-clipboard", { task_id: tid, page_id: currentPageId }).then(function() {
-                            loadPageData();
-                            showToast("Moved to clipboard");
-                        });
-                    };
-                })(task.id)
-            });
-            moveBtn.textContent = "📋";
-            strip.appendChild(moveBtn);
-
-            // Move to Finished button (for just_check mode or manual override)
-            var finishBtn = createEl("button", {
-                "class": "task-strip-btn",
-                "title": "Move to Finished",
-                "onclick": (function(tid) {
-                    return function(e) {
-                        e.stopPropagation();
-                        api("POST", "/api/toggle", { task_id: tid }).then(function() {
-                            loadPageData();
-                            showToast("Moved to Finished");
-                        });
-                    };
-                })(task.id)
-            });
-            finishBtn.textContent = "📦";
-            strip.appendChild(finishBtn);
-
-            taskEl.appendChild(strip);
-
-            catEl.appendChild(taskEl);
-        });
-
-        // Drag drop for categories
-        if (settings.cat_reorder === "true") {
-            catEl.addEventListener("dragover", function(e) {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-            });
-            catEl.addEventListener("drop", function(e) {
-                e.preventDefault();
-                if (draggedCategory && draggedCategory !== cat.filename) {
-                    reorderCategories();
-                }
-            });
-        }
-
-        container.appendChild(catEl);
-    });
-}
-
-function toggleCatReorder() {
-    settings.cat_reorder = settings.cat_reorder === "true" ? "false" : "true";
-    api("POST", "/api/settings", { cat_reorder: settings.cat_reorder });
-    loadPageData();
-    showToast(settings.cat_reorder === "true" ? "Category reorder ON" : "Category reorder OFF");
-}
-
-function toggleTaskReorder() {
-    settings.task_reorder = settings.task_reorder === "true" ? "false" : "true";
-    api("POST", "/api/settings", { task_reorder: settings.task_reorder });
-    loadPageData();
-    showToast(settings.task_reorder === "true" ? "Task reorder ON" : "Task reorder OFF");
-}
-
-// ═══════════════════════════════════════════════
-// TASK EDIT MODAL
-// ═══════════════════════════════════════════════
-function openTaskEdit(taskId) {
-    // Find task in current data
-    var task = null;
-    categories.forEach(function(cat) {
-        (cat.tasks || []).forEach(function(t) {
-            if (t.id === taskId) task = t;
-        });
-    });
-    if (!task) return;
-
-    editTask = task;
-    editCategoryFilename = task.category_filename || "";
-    editPageId = task.page_id || currentPageId;
-    editSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
-    editPhotos = JSON.parse(JSON.stringify(task.photos || []));
-
-    document.getElementById("taskModalTitle").textContent = "Edit Task";
-    document.getElementById("taskNameInput").value = task.text;
-    document.getElementById("taskDescInput").value = task.description || "";
-
-    // Due date
-    var dueInput = document.getElementById("taskDueInput");
-    dueInput.value = task.deadline ? task.deadline.split(" ")[0] : "";
-
-    // Category select
-    populateCategorySelect("taskCatInput", currentPageId);
-
-    renderEditSubtasks();
-    renderEditPhotos();
-
-    document.getElementById("taskModal").style.cssText = "display: block !important;";
-}
-
-function closeTaskModal() {
-    document.getElementById("taskModal").style.cssText = "display: none !important;";
-    editTask = null;
-}
-
-function saveTaskEdit() {
-    if (!editTask) return;
-
-    var name = document.getElementById("taskNameInput").value;
-    var desc = document.getElementById("taskDescInput").value;
-    var due = document.getElementById("taskDueInput").value;
-    var catName = document.getElementById("taskCatInput").value;
-
-    if (!name.trim()) {
-        alert("Task name cannot be empty");
-        return;
-    }
-
-    var subtasks = editSubtasks.map(function(st) {
-        return { id: st.id, text: st.text, done: st.done };
-    });
-
-    var photos = editPhotos.map(function(p) {
-        return { id: p.id, data: p.data, mime_type: p.mime_type, width: p.width, height: p.height };
-    });
-
-    api("PUT", "/api/update-task", {
-        task_id: editTask.id,
-        text: name,
-        description: desc,
-        deadline: due,
-        category_filename: catName,
-        page_id: currentPageId,
-        subtasks: subtasks,
-        photos: photos
-    }).then(function() {
-        closeTaskModal();
-        loadPageData();
-        showToast("Task saved");
-    });
-}
-
-function addSubtaskToEdit() {
-    var input = document.getElementById("newSubtaskInput");
-    var text = input.value.trim();
-    if (!text) return;
-    editSubtasks.push({ id: 0, text: text, done: false });
-    input.value = "";
-    renderEditSubtasks();
-}
-
-function renderEditSubtasks() {
-    var container = document.getElementById("subtaskListModal");
-    container.innerHTML = "";
-    editSubtasks.forEach(function(st, idx) {
-        var row = createEl("div", { "class": "subtask-edit-row" });
-
-        var check = createEl("input", {
-            "type": "checkbox",
-            "class": "subtask-done-check",
-            "checked": st.done,
-            "onchange": (function(i, e) {
-                st.done = e.target.checked;
-            })(idx)
-        });
-        row.appendChild(check);
-
-        var input = createEl("input", {
-            "type": "text",
-            "class": "form-input",
-            "value": st.text,
-            "placeholder": "Subtask"
-        });
-        input.addEventListener("change", (function(i) {
-            return function(e) {
-                editSubtasks[i].text = e.target.value;
-            };
-        })(idx));
-        row.appendChild(input);
-
-        var removeBtn = createEl("button", {
-            "class": "btn btn-secondary",
-            "title": "Remove",
-            "onclick": (function(i) {
-                return function() {
-                    editSubtasks.splice(i, 1);
-                    renderEditSubtasks();
-                };
-            })(idx)
-        });
-        removeBtn.textContent = "✕";
-        row.appendChild(removeBtn);
-
-        container.appendChild(row);
-    });
-}
-
-function renderEditPhotos() {
-    var container = document.getElementById("photoGridEdit");
-    container.innerHTML = "";
-    editPhotos.forEach(function(p, idx) {
-        var wrapper = createEl("div", { "class": "photo-wrapper" });
-        var img = createEl("img", { "src": p.data });
-        img.addEventListener("click", (function(data) {
-            return function() { openLightbox(data); };
-        })(p.data));
-        wrapper.appendChild(img);
-
-        var remove = createEl("button", {
-            "class": "photo-remove",
-            "title": "Remove photo",
-            "onclick": (function(i) {
-                return function(e) {
-                    e.stopPropagation();
-                    editPhotos.splice(i, 1);
-                    renderEditPhotos();
-                };
-            })(idx)
-        });
-        remove.textContent = "✕";
-        wrapper.appendChild(remove);
-
-        container.appendChild(wrapper);
-    });
-}
-
-// Photo upload
-document.getElementById("photoUploadArea").addEventListener("click", function() {
-    document.getElementById("photoFileInput").click();
-});
-
-document.getElementById("photoFileInput").addEventListener("change", function(e) {
-    handlePhotoFiles(e.target.files, "edit");
-    e.target.value = "";
-});
-
-// ═══════════════════════════════════════════════
-// NEW TASK MODAL
-// ═══════════════════════════════════════════════
-var currentCategoryForNewTask = "";
-
-function showNewTaskModal(catName) {
-    currentCategoryForNewTask = catName;
-    newTaskSubtasks = [];
-    newTaskPhotos = [];
-
-    document.getElementById("newTaskName").value = "";
-    document.getElementById("newTaskDesc").value = "";
-    document.getElementById("newTaskDue").value = "";
-
-    populateCategorySelect("newTaskCat", currentPageId, catName);
-    document.getElementById("newPhotoGrid").innerHTML = "";
-    document.getElementById("newSubtaskList").innerHTML = "";
-    document.getElementById("newTaskModal").style.cssText = "display: block !important;";
-}
-
-function closeNewTaskModal() {
-    document.getElementById("newTaskModal").style.cssText = "display: none !important;";
-    currentCategoryForNewTask = "";
-}
-
-function createNewTask() {
-    var name = document.getElementById("newTaskName").value;
-    var desc = document.getElementById("newTaskDesc").value;
-    var due = document.getElementById("newTaskDue").value;
-    var catName = document.getElementById("newTaskCat").value;
-
-    if (!name.trim()) {
-        alert("Task name cannot be empty");
-        return;
-    }
-
-    var subtasks = newTaskSubtasks.map(function(st) {
-        return { text: st.text, done: st.done };
-    });
-
-    var photos = newTaskPhotos.map(function(p) {
-        return { data: p.data, mime_type: p.mime_type, width: p.width, height: p.height };
-    });
-
-    api("POST", "/api/add-task", {
-        text: name,
-        description: desc,
-        deadline: due,
-        category_filename: catName,
-        page_id: currentPageId,
-        subtasks: subtasks,
-        photos: photos
-    }).then(function() {
-        closeNewTaskModal();
-        loadPageData();
-        showToast("Task added");
-    });
-}
-
-function addNewSubtask() {
-    var input = document.getElementById("newSubtaskInputNew");
-    var text = input.value.trim();
-    if (!text) return;
-    newTaskSubtasks.push({ text: text, done: false });
-    input.value = "";
-    var container = document.getElementById("newSubtaskList");
-    var row = createEl("div", { "class": "subtask-edit-row" });
-    var check = createEl("input", { "type": "checkbox", "checked": false, "class": "subtask-done-check" });
-    row.appendChild(check);
-    var label = createEl("span", { "style": "flex:1;font-size:14px;color:var(--text);" });
-    label.textContent = text;
-    row.appendChild(label);
-    var remove = createEl("button", {
-        "class": "btn btn-secondary",
-        "onclick": (function() {
-            return function() {
-                var idx = Array.prototype.indexOf.call(container.children, row);
-                newTaskSubtasks.splice(idx, 1);
-                container.removeChild(row);
-            };
-        })(),
-        "title": "Remove"
-    });
-    remove.textContent = "✕";
-    row.appendChild(remove);
-    container.appendChild(row);
-}
-
-// New task photo upload
-document.getElementById("newPhotoUploadArea").addEventListener("click", function() {
-    document.getElementById("newPhotoFileInput").click();
-});
-
-document.getElementById("newPhotoFileInput").addEventListener("change", function(e) {
-    handlePhotoFiles(e.target.files, "new");
-    e.target.value = "";
-});
-
-// ═══════════════════════════════════════════════
-// PHOTO HANDLING
-// ═══════════════════════════════════════════════
-function handlePhotoFiles(files, modal) {
-    var arr = modal === "edit" ? editPhotos : newTaskPhotos;
-    var container = modal === "edit" ?
-        document.getElementById("photoGridEdit") : document.getElementById("newPhotoGrid");
-
-    for (var i = 0; i < files.length; i++) {
-        var file = files[i];
-        var reader = new FileReader();
-        reader.onload = (function(file, idx) {
-            return function(e) {
-                var dataUrl = e.target.result;
-                var img = new Image();
-                img.onload = (function(dataUrl, file) {
-                    return function() {
-                        arr.push({
-                            id: 0,
-                            data: dataUrl,
-                            mime_type: file.type || "image/jpeg",
-                            width: img.width,
-                            height: img.height
-                        });
-                        if (modal === "new") {
-                            renderNewPhotoGrid(arr);
-                        } else {
-                            renderEditPhotos();
-                        }
-                    };
-                })(dataUrl, file);
-                img.src = dataUrl;
-            };
-        })(file, i);
-        reader.readAsDataURL(file);
-    }
-}
-
-function renderNewPhotoGrid(photos) {
-    var container = document.getElementById("newPhotoGrid");
-    container.innerHTML = "";
-    photos.forEach(function(p, idx) {
-        var wrapper = createEl("div", { "class": "photo-wrapper" });
-        var img = createEl("img", { "src": p.data });
-        wrapper.appendChild(img);
-        var remove = createEl("button", {
-            "class": "photo-remove",
-            "onclick": (function(i) {
-                return function(e) {
-                    e.stopPropagation();
-                    photos.splice(i, 1);
-                    renderNewPhotoGrid(photos);
-                };
-            })(idx)
-        });
-        remove.textContent = "✕";
-        wrapper.appendChild(remove);
-        container.appendChild(wrapper);
-    });
-}
-
-function openLightbox(src) {
-    var lb = document.getElementById("lightbox");
-    var img = document.getElementById("lightboxImg");
-    img.src = src;
-    lb.style.cssText = "display: block !important;";
-}
-
-function closeLightbox() {
-    document.getElementById("lightbox").style.cssText = "display: none !important;";
-}
-
-document.getElementById("lightbox").addEventListener("click", function(e) {
-    if (e.target === this) closeLightbox();
-});
-
-// ═══════════════════════════════════════════════
-// CATEGORY MODALS
-// ═══════════════════════════════════════════════
-function showCatModal(filename) {
-    pendingCatRename = filename;
-    var cat = categories.find(function(c) { return c.filename === filename; });
-    if (cat) {
-        document.getElementById("catNameInput").value = cat.name;
-    }
-    // Hide delete button for locked (clipboard) categories
-    var deleteBtn = document.getElementById("catDeleteBtn");
-    if (deleteBtn) {
-        deleteBtn.style.display = (cat && cat.locked) ? "none" : "";
-    }
-    document.getElementById("catModal").style.cssText = "display: block !important;";
-}
-
-function closeCatModal() {
-    document.getElementById("catModal").style.cssText = "display: none !important;";
-    pendingCatRename = "";
-}
-
-function renameCategory() {
-    var newName = document.getElementById("catNameInput").value.trim();
-    if (!newName) return;
-    api("POST", "/api/category-rename", { filename: pendingCatRename, name: newName }).then(function() {
-        closeCatModal();
-        loadPageData();
-        showToast("Category renamed");
-    }).catch(function(err) {
-        if (err && typeof err === "string" && err.indexOf("Cannot delete") > -1) {
-            showToast(err);
-        }
-    });
-}
-
-function deleteCategory() {
-    if (!confirm("Delete this category and all its tasks?")) return;
-    api("POST", "/api/category-delete", { filename: pendingCatRename }).then(function() {
-        closeCatModal();
-        loadPageData();
-        showToast("Category deleted");
-    });
-}
-
-function showNewCatModal() {
-    document.getElementById("newCatName").value = "";
-    document.getElementById("newCatModal").style.cssText = "display: block !important;";
-}
-
-function closeNewCatModal() {
-    document.getElementById("newCatModal").style.cssText = "display: none !important;";
-}
-
-function createNewCategory() {
-    var name = document.getElementById("newCatName").value.trim();
-    if (!name) return;
-    api("POST", "/api/category-create", { name: name, page_id: currentPageId }).then(function() {
-        closeNewCatModal();
-        loadPageData();
-        showToast("Category created");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// NEW PAGE MODAL
-// ═══════════════════════════════════════════════
-function showNewPageModal() {
-    document.getElementById("newPageName").value = "";
-    document.getElementById("newPageTheme").value = "default";
-    document.getElementById("newPageModal").style.cssText = "display: block !important;";
-}
-
-function closeNewPageModal() {
-    document.getElementById("newPageModal").style.cssText = "display: none !important;";
-}
-
-function createNewPage() {
-    var name = document.getElementById("newPageName").value.trim();
-    var theme = document.getElementById("newPageTheme").value;
-    if (!name) return;
-    api("POST", "/api/pages", { name: name, theme: theme }).then(function(page) {
-        closeNewPageModal();
-        loadPages();
-        switchPage(page.id, page.name);
-        showToast("Page created");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// THEME PAGE MODAL
-// ═══════════════════════════════════════════════
-function showThemePageModal() {
-    var grid = document.getElementById("themeColorGrid");
-    grid.innerHTML = "";
-    themeOptions.forEach(function(theme) {
-        var swatch = createEl("div", {
-            "class": "theme-color-swatch" + (currentPageTheme === theme ? " selected" : ""),
-            "title": theme,
-            "style": "background:var(--accent);",
-            "onclick": (function(t) {
-                return function(e) {
-                    grid.querySelectorAll(".theme-color-swatch").forEach(function(s) {
-                        s.classList.remove("selected");
-                    });
-                    e.target.classList.add("selected");
-                    selectedThemePageId = t;
-                };
-            })(theme)
-        });
-        grid.appendChild(swatch);
-    });
-    document.getElementById("themePageModal").style.cssText = "display: block !important;";
-}
-
-function closeThemePageModal() {
-    document.getElementById("themePageModal").style.cssText = "display: none !important;";
-}
-
-function applyPageTheme() {
-    var selectedSwatch = document.querySelector("#themeColorGrid .theme-color-swatch.selected");
-    var theme = selectedSwatch ? selectedSwatch.title : currentPageTheme;
-    api("PUT", "/api/page/" + currentPageId + "/theme", { theme: theme }).then(function() {
-        closeThemePageModal();
-        currentPageTheme = theme;
-        loadTheme(theme);
-        showToast("Theme applied");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// POPULATE CATEGORY SELECTS
-// ═══════════════════════════════════════════════
-function populateCategorySelect(selectId, pageId, defaultName) {
-    var sel = document.getElementById(selectId);
-    sel.innerHTML = "";
-    categories.forEach(function(cat) {
-        var opt = createEl("option", { "value": cat.filename });
-        opt.textContent = cat.name;
-        if (cat.name === defaultName) opt.selected = true;
-        sel.appendChild(opt);
-    });
-}
-
-// ═══════════════════════════════════════════════
-// TOGGLE TASK
-// ═══════════════════════════════════════════════
-function toggleTask(taskId) {
-    api("POST", "/api/toggle", { task_id: taskId }).then(function(task) {
-        // Immediately remove the task from the active view for instant feedback
-        var taskEl = document.querySelector('[data-task-id="' + taskId + '"]');
-        if (taskEl) {
-            taskEl.style.transition = "opacity 0.2s, transform 0.2s";
-            taskEl.style.opacity = "0";
-            taskEl.style.transform = "translateX(-20px)";
-            setTimeout(function() {
-                taskEl.remove();
+        // ========================================
+        // Block task toggle for 200ms after drag completes
+        // ========================================
+        function blockTaskToggleForDrag() {
+            taskDragState.taskTogglePending = true;
+            setTimeout(() => {
+                taskDragState.taskTogglePending = false;
             }, 200);
         }
-        // Then reload to sync the finished page
-        loadPageData();
-    });
-}
 
-// ═══════════════════════════════════════════════
-// TOGGLE SUBTASK
-// ═══════════════════════════════════════════════
-function toggleSubtask(taskId, subtaskIdx) {
-    var task = null;
-    categories.forEach(function(cat) {
-        (cat.tasks || []).forEach(function(t) {
-            if (t.id === taskId) task = t;
-        });
-    });
-    if (!task || !task.subtasks || !task.subtasks[subtaskIdx]) return;
-
-    task.subtasks[subtaskIdx].done = !task.subtasks[subtaskIdx].done;
-
-    var subtasks = task.subtasks.map(function(st) {
-        return { id: st.id, text: st.text, done: st.done };
-    });
-
-    api("PUT", "/api/update-task", {
-        task_id: taskId,
-        text: task.text,
-        description: task.description,
-        deadline: task.deadline,
-        category_filename: task.category_filename,
-        page_id: currentPageId,
-        subtasks: subtasks,
-        photos: task.photos
-    }).then(function() {
-        loadPageData();
-    });
-}
-
-// ═══════════════════════════════════════════════
-// FINISHED PAGE
-// ═══════════════════════════════════════════════
-function renderFinished() {
-    var container = document.getElementById("finishedContent");
-    container.innerHTML = "";
-
-    var finishedList = finishedItems.filter(function(f) {
-        return f.original_page_id === currentPageId;
-    });
-
-    if (finishedList.length === 0) {
-        var empty = createEl("div", {
-            "style": "text-align:center;padding:40px;color:var(--text2);"
-        });
-        empty.textContent = "No finished tasks yet.";
-        container.appendChild(empty);
-        return;
-    }
-
-    finishedList.forEach(function(f) {
-        var item = createEl("div", { "class": "finished-item" });
-
-        var text = createEl("span", { "class": "finished-text" });
-        text.textContent = f.task_text;
-        item.appendChild(text);
-
-        var date = createEl("span", { "class": "finished-date" });
-        date.textContent = f.finished_at;
-        item.appendChild(date);
-
-        var restoreBtn = createEl("button", {
-            "class": "restore-btn",
-            "onclick": (function(taskId) {
-                return function() {
-                    restoreTask(taskId);
-                };
-            })(f.task_id)
-        });
-        restoreBtn.textContent = "Restore";
-        item.appendChild(restoreBtn);
-
-        container.appendChild(item);
-    });
-
-    // Clear finished button
-    if (finishedList.length > 0) {
-        var clearBtn = createEl("button", {
-            "class": "btn btn-danger",
-            "style": "margin-top:16px;",
-            "onclick": (function() {
-                return function() {
-                    if (!confirm("Clear all finished tasks?")) return;
-                    api("POST", "/api/clear-finished").then(function() {
-                        loadPageData();
-                        showToast("Cleared");
-                    });
-                };
-            })()
-        });
-        clearBtn.textContent = "Clear All Finished";
-        container.appendChild(clearBtn);
-    }
-}
-
-function restoreTask(taskId) {
-    api("POST", "/api/restore", { task_id: taskId }).then(function() {
-        loadPageData();
-        showToast("Task restored");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// SETTINGS
-// ═══════════════════════════════════════════════
-function renderSettings() {
-    var container = document.getElementById("settingsContent");
-    container.innerHTML = "";
-
-    var sections = [
-        {
-            title: "General",
-            rows: [
-                { label: "Checkbox behavior", key: "checkbox_behavior", type: "select",
-                  options: [
-                    { value: "move", text: "Move to Finished on check" },
-                    { value: "just_check", text: "Just check (no move)" }
-                  ] },
-                { label: "Task reorder mode", key: "task_reorder", type: "toggle" },
-                { label: "Category reorder mode", key: "cat_reorder", type: "toggle" }
-            ]
-        },
-        {
-            title: "Notifications",
-            rows: [
-                { label: "Enable Otakon Notifier", key: "otakon_enabled", type: "toggle" },
-                { label: "Otakon Bot Token", key: "otakon_bot_token", type: "text" },
-                { label: "Otakon URL", key: "otakon_url", type: "text" },
-                { label: "Telegram Bot Token", key: "telegram_bot_token", type: "text" },
-                { label: "Telegram Chat ID", key: "telegram_chat_id", type: "text" }
-            ]
-        },
-        {
-            title: "Reminders",
-            rows: [
-                { label: "Check for overdue reminders", type: "button", label: "🔔 Check Now" }
-            ]
-        }
-    ];
-
-    sections.forEach(function(section) {
-        var secDiv = createEl("div", { "class": "settings-section" });
-        var h3 = createEl("h3");
-        h3.textContent = section.title;
-        secDiv.appendChild(h3);
-
-        section.rows.forEach(function(row) {
-            var rowDiv = createEl("div", { "class": "setting-row" });
-
-            var label = createEl("span", { "class": "setting-label" });
-            label.textContent = row.label;
-            rowDiv.appendChild(label);
-
-            if (row.type === "toggle") {
-                var sw = createEl("label", { "class": "toggle-switch" });
-                var inp = createEl("input", { "type": "checkbox" });
-                inp.checked = settings[row.key] === "true";
-                var slider = createEl("span", { "class": "toggle-slider" });
-                sw.appendChild(inp);
-                sw.appendChild(slider);
-
-                inp.addEventListener("change", (function(key) {
-                    return function() {
-                        settings[key] = inp.checked ? "true" : "false";
-                        api("POST", "/api/settings", { [key]: settings[key] });
-                        if (key === "checkbox_behavior") loadPageData();
-                        showToast("Setting saved");
-                    };
-                })(row.key));
-
-                rowDiv.appendChild(sw);
-            } else if (row.type === "select") {
-                var sel = createEl("select", { "class": "setting-input" });
-                row.options.forEach(function(opt) {
-                    var option = createEl("option", { "value": opt.value });
-                    option.textContent = opt.text;
-                    if (settings[row.key] === opt.value) option.selected = true;
-                    sel.appendChild(option);
-                });
-
-                sel.addEventListener("change", (function(key) {
-                    return function() {
-                        settings[key] = sel.value;
-                        api("POST", "/api/settings", { [key]: settings[key] });
-                        loadPageData();
-                    };
-                })(row.key));
-
-                rowDiv.appendChild(sel);
-            } else if (row.type === "text") {
-                var inp = createEl("input", { "type": "text", "class": "setting-input" });
-                inp.value = settings[row.key] || "";
-                inp.addEventListener("change", (function(key) {
-                    return function() {
-                        settings[key] = inp.value;
-                        api("POST", "/api/settings", { [key]: settings[key] });
-                        showToast("Setting saved");
-                    };
-                })(row.key));
-
-                rowDiv.appendChild(inp);
-            } else if (row.type === "button") {
-                var btn = createEl("button", {
-                    "class": "btn btn-primary",
-                    "onclick": checkReminders
-                });
-                btn.textContent = row.label;
-                rowDiv.appendChild(btn);
+        // ========================================
+        // FIX 1: Click handler -- skip if drag was active
+        // ========================================
+        let clickHandler = (e) => {
+            // Skip if drag is currently active
+            if (taskDragState.dragging) return;
+            // Skip if a drag just completed (preventToggleForDrag was called)
+            if (taskDragState.taskTogglePending) return;
+            
+            const taskItem = e.target.closest('.task-item');
+            if (taskItem && !e.target.closest('.btn-handle') && !e.target.closest('.btn-clipboard-toggle') && !e.target.closest('.btn-clipboard-clear') && !e.target.closest('.btn-clipboard-chrono') && !e.target.closest('.btn-edit-task')) {
+                const filename = taskItem.dataset.filename;
+                const index = parseInt(taskItem.dataset.index);
+                const done = taskItem.dataset.done === 'true';
+                toggleTask(filename, index, done);
+                return;
             }
 
-            secDiv.appendChild(rowDiv);
-        });
-
-        container.appendChild(secDiv);
-    });
-
-    // Page theme
-    var themeSec = createEl("div", { "class": "settings-section" });
-    var themeH3 = createEl("h3");
-    themeH3.textContent = "Current Page Theme";
-    themeSec.appendChild(themeH3);
-
-    var themeRow = createEl("div", { "class": "setting-row" });
-    var themeLabel = createEl("span", { "class": "setting-label" });
-    themeLabel.textContent = "Theme: " + currentPageTheme;
-    themeRow.appendChild(themeLabel);
-
-    var themeBtn = createEl("button", {
-        "class": "btn btn-secondary",
-        "onclick": showThemePageModal
-    });
-    themeBtn.textContent = "Change";
-    themeRow.appendChild(themeBtn);
-
-    themeSec.appendChild(themeRow);
-    container.appendChild(themeSec);
-
-    // Danger zone
-    var dangerSec = createEl("div", { "class": "settings-section" });
-    var dangerH3 = createEl("h3");
-    dangerH3.textContent = "Danger Zone";
-    dangerSec.appendChild(themeH3);
-
-    var clearBtn = createEl("button", {
-        "class": "btn btn-danger",
-        "style": "margin:8px 0;",
-        "onclick": (function() {
-            return function() {
-                if (!confirm("Delete ALL tasks and categories? This cannot be undone!")) return;
-                categories.forEach(function(cat) {
-                    api("POST", "/api/category-delete", { filename: cat.filename });
-                });
-                loadPageData();
-                showToast("All cleared");
-            };
-        })()
-    });
-    clearBtn.textContent = "Delete All Tasks & Categories";
-    dangerSec.appendChild(clearBtn);
-
-    container.appendChild(dangerSec);
-}
-
-function checkReminders() {
-    showToast("Checking reminders...");
-    // Simple check: find overdue tasks and send notification
-    var overdueTasks = [];
-    categories.forEach(function(cat) {
-        (cat.tasks || []).forEach(function(t) {
-            if (t.deadline && isOverdue(t.deadline)) {
-                overdueTasks.push(t.text + " (due: " + formatDate(t.deadline) + ")");
+            const restoreBtn = e.target.closest('.btn-restore');
+            if (restoreBtn) {
+                const index = parseInt(restoreBtn.dataset.index);
+                restoreTask(index);
             }
-        });
-    });
-
-    if (overdueTasks.length === 0) {
-        showToast("No overdue tasks");
-        return;
-    }
-
-    var message = "⏰ " + overdueTasks.length + " overdue task(s):\\n" + overdueTasks.join("\\n");
-    showToast("Sending reminder via backend...");
-
-    // Delegate to backend — server-side Telegram API (avoids CORS, no client token exposure)
-    api("POST", "/api/schedule-reminder", {
-        task_id: "batch_reminder",
-        task_text: message,
-        due_date: new Date().toISOString().split("T")[0],
-        reminders_sent: "batch"
-    }).then(function() {
-        showToast("Reminder queued!");
-    }).catch(function() {
-        showToast("Failed to send reminder");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// SET REMINDER
-// ═══════════════════════════════════════════════
-function setReminder(taskId, dueDate) {
-    showToast("Reminder set for: " + formatDate(dueDate));
-    // Store reminder locally for now
-    var reminder = { task_id: taskId.toString(), due_date: dueDate, reminders_sent: "" };
-    api("POST", "/api/schedule-reminder", reminder).then(function() {
-        showToast("Reminder scheduled");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// DATA LOADING
-// ═══════════════════════════════════════════════
-function loadPages() {
-    return api("GET", "/api/pages").then(function(data) {
-        pages = data;
-        renderPageTabs();
-    });
-}
-
-function loadPageData() {
-    var loadThemePromise = api("GET", "/api/page/" + currentPageId).then(function(page) {
-        currentPageTheme = page.theme || "default";
-        loadTheme(currentPageTheme);
-    });
-    return Promise.all([
-        loadThemePromise,
-        api("GET", "/api/categories?page_id=" + currentPageId).then(function(data) {
-            categories = data;
-            renderCategories();
-        }),
-        api("GET", "/api/finished?page_id=" + currentPageId).then(function(data) {
-            finishedItems = data;
-            renderFinished();
-        })
-    ]).then(function() {
-        renderPageTabs();
-    });
-}
-
-function loadFinished() {
-    return api("GET", "/api/finished?page_id=" + currentPageId).then(function(data) {
-        finishedItems = data;
-        renderFinished();
-    });
-}
-
-function loadSettings() {
-    return api("GET", "/api/settings").then(function(data) {
-        settings = data;
-        document.getElementById("newPageTheme").value = settings.default_page_theme || "default";
-    });
-}
-
-function switchView(view) {
-    currentView = view;
-    document.getElementById("pageTabs").style.display = view === "finished" || view === "settings" ? "none" : "flex";
-    document.getElementById("addCatBar").style.display = view === "finished" || view === "settings" ? "none" : "flex";
-    document.getElementById("mainContent").style.display = view === "home" ? "block" : "none";
-    document.getElementById("finishedContent").style.display = view === "finished" ? "block" : "none";
-    document.getElementById("settingsContent").style.display = view === "settings" ? "block" : "none";
-
-    document.querySelectorAll("#bottomBar button").forEach(function(btn) {
-        btn.classList.remove("active");
-        if (btn.getAttribute("data-view") === view) btn.classList.add("active");
-    });
-}
-
-// ═══════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════
-function init() {
-    var debug = document.getElementById("debug");
-    if (debug) {
-        debug.style.background = "#f00";
-        debug.style.display = "block";
-    }
-    
-    Promise.all([
-        loadPages().catch(function(e) {
-            console.log("DEBUG: loadPages failed:", e);
-            return null;
-        }),
-        loadSettings().catch(function(e) {
-            console.log("DEBUG: loadSettings failed:", e);
-            return null;
-        }),
-        loadPageData().catch(function(e) {
-            console.log("DEBUG: loadPageData failed:", e);
-            return null;
-        })
-    ]).then(function() {
-        console.log("DEBUG: Promise.all resolved, calling switchView");
-        switchView("home");
-        var homeBtn = document.querySelector('[data-view="home"]');
-        if (homeBtn) homeBtn.classList.add("active");
-
-        // Bottom bar handlers
-        document.querySelectorAll("#bottomBar button").forEach(function(btn) {
-            btn.addEventListener("click", (function(view) {
-                return function() {
-                    switchView(view);
-                    if (view === "settings") renderSettings();
-                };
-            })(btn.getAttribute("data-view")));
-        });
-
-        // Hide debug banner — rendering complete
-        var dbg = document.getElementById("debug");
-        if (dbg) dbg.style.display = "none";
-    }).catch(function(e) {
-        console.error("DEBUG: init error:", e);
-        var debug = document.getElementById("debug");
-        if (debug) {
-            debug.textContent = "DEBUG: CRASH - " + e;
-            debug.style.background = "#f00";
-        }
-        var mc = document.getElementById("mainContent");
-        if (mc) {
-            mc.innerHTML = '<div style="text-align:center;padding:40px;color:var(--danger);">Error loading page. Check connection.</div>';
-        }
-    });
-}
-
-// Close modals on overlay click
-document.querySelectorAll(".modal-overlay").forEach(function(overlay) {
-    overlay.addEventListener("click", (function(el) {
-        return function(e) {
-            if (e.target === el) el.style.display = "none";
         };
-    })(overlay));
-});
+        document.addEventListener('click', clickHandler);
 
-// Close theme modal overlay
-document.getElementById("themePageModal").addEventListener("click", (function(e) {
-    return function(e) {
-        if (e.target === this) closeThemePageModal();
-    };
-})(document.getElementById("themePageModal")));
+        function escHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
 
-// Start app
-console.log("BEFORE init()");
-init();
-</script>
+        function escAttr(text) {
+            return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        // Escape for JavaScript string literals (single-quoted)
+        function escJS(text) {
+            var s = String(text || '');
+            s = s.replace(/\\/g, '\\\\');
+            s = s.replace(/'/g, "\\'");
+            s = s.replace(/\n/g, '\\n');
+            s = s.replace(/\r/g, '\\r');
+            return s;
+        }
+
+        function populateTaskCategorySelect() {
+            const sel = document.getElementById('taskCategory');
+            if (!sel) return;
+            sel.innerHTML = '';
+            allCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.filename;
+                opt.textContent = cat.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        async function loadCategories() {
+            try {
+                const url = currentPageId
+                    ? getApiUrl('/api/categories?page_id=' + currentPageId)
+                    : getApiUrl('/api/categories');
+                const resp = await fetch(url);
+                const categories = await resp.json();
+                allCategories = categories;
+                populateTaskCategorySelect();
+
+                const main = document.getElementById('mainContent');
+                main.innerHTML = '';
+
+                if (chronoSortActive && !smartMergeActive) {
+                    renderChronoSort(categories);
+                    return;
+                }
+
+                if (smartMergeActive && currentGrouping) {
+                    renderSmartMerge();
+                    return;
+                }
+
+                renderCategories(categories);
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+            // Show reorder toggle bar
+            const bar = document.getElementById('reorderToggleBar');
+            if (bar) bar.style.display = 'flex';
+            reinitTaskDrag();
+        }
+
+        function renderCategories(categories) {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = '';
+
+            categories.forEach(cat => {
+                const isClipboard = cat.filename === 'ongoing_clipboard.txt';
+                const pending = cat.items.filter(i => !i.done).length;
+                const done = cat.items.filter(i => i.done).length;
+
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = `category ${isClipboard ? 'ongoing-clipboard' : ''}`;
+                categoryDiv.dataset.category = cat.name;
+                categoryDiv.dataset.filename = cat.filename;
+
+                // Task rows
+                const taskRows = cat.items.map((item, idx) => {
+                    const textClass = item.done ? 'strikethrough' : '';
+                    const icon = item.done ? '<i class="fas fa-check"></i>' : '○';
+                    const clipboardBtn = isClipboard ? `<button class="btn-clipboard-toggle" title="Unpin" onclick="event.stopPropagation(); unpinTask(${idx})"><i class="fas fa-thumbtack"></i></button>` : `<button class="btn-clipboard-toggle" title="Move to Clipboard" onclick="event.stopPropagation(); moveTaskToClipboard('${escJS(cat.filename)}', ${idx})"><i class="fas fa-thumbtack"></i></button>`;
+                    const editBtn = isClipboard ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(cat.filename)}', ${idx})"><i class="fas fa-pencil-alt"></i></button>`;
+                    const descHtml = item.description ? `<div class="task-desc" id="desc-${escAttr(cat.filename)}-${idx}"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
+                    
+                    return `<div class="task-item" data-filename="${escAttr(cat.filename)}" data-index="${idx}" data-done="${item.done}" data-order="${idx}">
+                        <div class="task-edit-strip" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(cat.filename)}', ${idx})" style="${isClipboard ? 'display:none' : ''}"><i class="fas fa-pencil-alt"></i></div>
+                        <div class="task-swipe-strip" title="${isClipboard ? 'Unpin' : 'Pin'}">${isClipboard ? '<i class="fas fa-thumb-tack"></i>' : '<i class="fas fa-thumbtack"></i>'}</div>
+                        <div class="task-main">
+                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                            <span class="checkbox">${icon}</span>
+                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
+                            ${clipboardBtn}${editBtn}
+                        </div>
+                        ${item.added ? `<div class="task-meta"><small><i class="fas fa-calendar"></i> ${escHtml(item.added)}</small></div>` : ''}
+                        ${item.deadline ? `<div class="task-meta"><small><i class="fas fa-flag"></i> ${escHtml(item.deadline)}</small></div>` : ''}
+                        ${descHtml}
+                    </div>`;
+                }).join('');
+
+                // Header buttons
+                let headerButtons = '';
+                if (isClipboard) {
+                    headerButtons = `<button class="btn-clipboard-chrono ${clipboardChronoActive ? 'active' : ''}" onclick="event.stopPropagation(); toggleClipboardChrono()"><i class="fas fa-clock"></i> Chrono</button><button class="btn-clipboard-clear btn btn-sm btn-danger" onclick="event.stopPropagation(); clearClipboard()"><i class="fas fa-trash"></i> Clear All</button>`;
+                } else if (!chronoSortActive && !smartMergeActive) {
+                    headerButtons = `<button class="btn-reorder-categories" style="display:none"><i class="fas fa-arrows-alt"></i> Reorder</button>`;
+                }
+
+                categoryDiv.innerHTML = `
+                    <div class="category-header">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            ${isClipboard ? '' : `<span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>`}
+                            <h2>${isClipboard ? '<i class="fas fa-clipboard"></i> ' : ''}<i class="fas fa-folder"></i> ${escHtml(cat.name)}</h2>
+                        </div>
+                        <div class="category-stats">
+                            <span>${pending} pending</span> &bull;
+                            <span>${done} done</span>
+                        </div>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            ${headerButtons}
+                            ${!isClipboard ? `<button class="btn btn-sm btn-category-add" onclick="event.stopPropagation(); openAddModalForCategory('${escJS(cat.filename)}', '${escJS(cat.name)}')" title="Add task to ${escJS(cat.name)}"><i class="fas fa-plus"></i></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="task-list" data-filename="${escAttr(cat.filename)}">
+                        ${cat.items.length === 0 ? '<div class="no-tasks">No tasks yet</div>' : taskRows}
+                    </div>
+                `;
+
+                main.appendChild(categoryDiv);
+            });
+
+            setupCategoryDragDrop();
+            setupTaskDragDrop();
+        }
+
+        async function toggleTask(filename, index, currentDone) {
+            try {
+                await fetch(getApiUrl('/api/toggle'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename, index, done: !currentDone })
+                });
+                loadCategories();
+            } catch (err) {
+                alert('Failed to toggle task: ' + err.message);
+            }
+        }
+
+        async function moveTaskToClipboard(filename, index) {
+            try {
+                await fetch(getApiUrl('/api/move-to-clipboard'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename, index })
+                });
+                loadCategories();
+            } catch (err) {
+                alert('Failed to move to clipboard: ' + err.message);
+            }
+        }
+
+        async function unpinTask(index, filename) {
+            try {
+                const resp = await fetch(getApiUrl('/api/unpin'), { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({index}) });
+                if (resp.ok) {
+                    loadCategories();
+                } else {
+                    const err = await resp.text();
+                    alert('Failed to unpin task: ' + err);
+                }
+            } catch (err) {
+                alert('Failed to unpin task: ' + err);
+            }
+        }
+
+        async function toggleClipboardChrono() {
+            clipboardChronoActive = !clipboardChronoActive;
+            try {
+                await fetch(getApiUrl('/api/toggle-clipboard-chrono'), { method: 'POST' });
+                loadCategories();
+            } catch (err) {
+                alert('Failed to toggle clipboard chrono: ' + err.message);
+            }
+        }
+
+        async function clearClipboard() {
+            if (!confirm('Clear all clipboard tasks?')) return;
+            try {
+                await fetch(getApiUrl('/api/clear-clipboard'));
+                loadCategories();
+            } catch (err) {
+                alert('Failed to clear clipboard: ' + err.message);
+            }
+        }
+
+        // ========================================
+        // CATEGORY MANAGEMENT
+        // ========================================
+        async function openCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'flex';
+            await loadCategoryList();
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+            hideCreateCategory();
+        }
+
+        function showCreateCategory() {
+            document.getElementById('createCategoryForm').style.display = 'block';
+            document.getElementById('newCategoryName').focus();
+        }
+
+        function hideCreateCategory() {
+            document.getElementById('createCategoryForm').style.display = 'none';
+            document.getElementById('newCategoryName').value = '';
+        }
+
+        async function createCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            if (!name) {
+                alert('Please enter a category name');
+                return;
+            }
+            try {
+                const body = { name };
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/category-create' + pageParam), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (resp.ok) {
+                    hideCreateCategory();
+                    await loadCategoryList();
+                    await loadCategoryDropdown();
+                    loadCategories();
+                } else {
+                    const err = await resp.json();
+                    alert('Failed to create category: ' + err.detail);
+                }
+            } catch (err) {
+                alert('Failed to create category: ' + err.message);
+            }
+        }
+
+        async function loadCategoryList() {
+            try {
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
+                const categories = await resp.json();
+                const container = document.getElementById('categoryList');
+                
+                // Filter out clipboard
+                const userCats = categories.filter(c => c.filename !== 'ongoing_clipboard.txt');
+                
+                if (userCats.length === 0) {
+                    container.innerHTML = '<p style="color:#8b949e;text-align:center;padding:20px;">No categories yet. Create one above!</p>';
+                    return;
+                }
+                
+                container.innerHTML = userCats.map(cat => `
+                    <div class="modal-cat-item" draggable="true" data-file="${escAttr(cat.filename)}"
+                         ondragstart="onCatDragStart(event, '${escJS(cat.filename)}')"
+                         ondragend="onCatDragEnd(event)">
+                        <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                        <div style="flex:1">
+                            <strong style="color:#f0f6fc;"><i class="fas fa-folder"></i> ${escHtml(cat.name)}</strong>
+                            <span style="color:#8b949e;font-size:0.8rem;margin-left:8px;">(${cat.items.length} tasks)</span>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button class="btn btn-sm" onclick="renameCategory('${escJS(cat.filename)}', '${escJS(cat.name)}')"><i class="fas fa-pen"></i> Rename</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCategory('${escJS(cat.filename)}')"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('categoryList').innerHTML = '<p style="color:#f85149;text-align:center;padding:20px;">Failed to load categories: ' + err.message + '</p>';
+            }
+        }
+
+        async function renameCategory(filename, oldName) {
+            const newName = prompt(`Rename "${oldName}" to:`, oldName);
+            if (newName && newName.trim() !== '' && newName !== oldName) {
+                try {
+                    const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                    const resp = await fetch(getApiUrl('/api/category-rename' + pageParam), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ old_filename: filename, new_name: newName.trim() })
+                    });
+                    if (resp.ok) {
+                        await loadCategoryList();
+                        await loadCategoryDropdown();
+                        loadCategories();
+                    } else {
+                        const err = await resp.json();
+                        alert('Failed to rename: ' + err.detail);
+                    }
+                } catch (err) {
+                    alert('Failed to rename: ' + err.message);
+                }
+            }
+        }
+
+        async function deleteCategory(filename) {
+            const cat = allCategories.find(c => c.filename === filename);
+            const catName = cat ? cat.name : filename;
+            if (!confirm(`Delete "${catName}"? Its tasks will be moved to Ongoing Clipboard.`)) return;
+            try {
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/category-delete' + pageParam), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    await loadCategoryList();
+                    await loadCategoryDropdown();
+                    loadCategories();
+                } else {
+                    const err = await resp.json();
+                    alert('Failed to delete: ' + err.detail);
+                }
+            } catch (err) {
+                alert('Failed to delete: ' + err.message);
+            }
+        }
+
+        async function loadCategoryDropdown() {
+            try {
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
+                const categories = await resp.json();
+                const select = document.getElementById('taskCategory');
+                const userCats = categories.filter(c => c.filename !== 'ongoing_clipboard.txt');
+                
+                select.innerHTML = userCats.map(cat => `<option value="${escAttr(cat.filename)}">${escHtml(cat.name)}</option>`).join('');
+            } catch (err) {
+                console.error('Failed to load category dropdown:', err);
+            }
+        }
+
+        let categoryDragState = { dragFile: null };
+
+        function onCatDragStart(e, filename) {
+            categoryDragState.dragFile = filename;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', filename);
+            // Make the ghost image slightly transparent
+            e.target.closest('.modal-cat-item').style.opacity = '0.5';
+        }
+
+        function onCatDragEnd(e) {
+            const item = e.target.closest('.modal-cat-item');
+            if (item) item.style.opacity = '1';
+            document.querySelectorAll('.modal-cat-item').forEach(i => {
+                i.classList.remove('drag-over');
+            });
+            categoryDragState.dragFile = null;
+        }
+
+        async function handleCategoryDrop(e) {
+            e.preventDefault();
+            const dropTarget = e.target.closest('.modal-cat-item');
+            if (!dropTarget || !categoryDragState.dragFile) return;
+
+            const orderDivs = Array.from(document.querySelectorAll('#categoryList .modal-cat-item'));
+            // Use data-file attribute (browser-decoded) instead of parsing the inline handler
+            const fromIdx = orderDivs.findIndex(d => d.dataset.file === categoryDragState.dragFile);
+            const toIdx = orderDivs.indexOf(dropTarget);
+
+            if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
+                // Reorder in DOM
+                if (toIdx > fromIdx) {
+                    dropTarget.parentNode.insertBefore(dropTarget, orderDivs[fromIdx]);
+                } else {
+                    orderDivs[fromIdx].parentNode.insertBefore(orderDivs[fromIdx], dropTarget);
+                }
+                // Collect new order
+                const newOrder = Array.from(document.querySelectorAll('#categoryList .modal-cat-item'))
+                    .map(d => d.dataset.file)
+                    .filter(Boolean);
+
+                try {
+                    await fetch(getApiUrl('/api/reorder-categories'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ order: newOrder })
+                    });
+                } catch (err) {
+                    console.error('Failed to save category order:', err);
+                }
+            }
+            dropTarget.classList.remove('drag-over');
+        }
+
+        // ========================================
+        // EDIT TASK MODAL
+        // ========================================
+        let editState = { filename: '', index: -1 };
+
+        async function openEditModal(filename, index) {
+            try {
+                const pageParam = currentPageId ? `?page_id=${currentPageId}` : '';
+                const resp = await fetch(getApiUrl('/api/categories' + pageParam));
+                const categories = await resp.json();
+
+                // Find the task across categories
+                let item = null;
+                for (const cat of categories) {
+                    if (cat.filename === filename) {
+                        item = cat.items[index];
+                        break;
+                    }
+                }
+                if (!item) {
+                    alert('Could not find task');
+                    return;
+                }
+
+                // Parse deadline from metadata
+                let deadlineVal = '';
+                const deadlineMatch = item.deadline || '';
+                if (deadlineMatch) {
+                    try {
+                        const d = new Date(deadlineMatch);
+                        if (!isNaN(d)) {
+                            deadlineVal = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+                        }
+                    } catch (e) {}
+                }
+
+                document.getElementById('editTaskText').value = item.text || '';
+                document.getElementById('editDeadline').value = deadlineVal;
+                document.getElementById('editDescription').value = item.description || '';
+
+                editState = { filename, index };
+                document.getElementById('editModal').style.display = 'flex';
+                document.getElementById('editTaskText').focus();
+            } catch (err) {
+                alert('Failed to load task for editing: ' + err.message);
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            editState = { filename: '', index: -1 };
+        }
+
+        async function saveEdit() {
+            const text = document.getElementById('editTaskText').value.trim();
+            const deadline = document.getElementById('editDeadline').value;
+            const description = document.getElementById('editDescription').value.trim();
+
+            if (!text) {
+                alert('Task text is required');
+                return;
+            }
+
+            try {
+                await fetch(getApiUrl('/api/update-task'), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filename: editState.filename,
+                        index: editState.index,
+                        text: text,
+                        deadline: deadline ? new Date(deadline).toISOString() : '',
+                        description: description
+                    })
+                });
+                closeEditModal();
+                loadCategories();
+            } catch (err) {
+                alert('Failed to save task: ' + err.message);
+            }
+        }
+
+        // ========================================
+        // DRAG & DROP: Category reordering (pointer events with threshold)
+        // ========================================
+        let catDragState = {
+            dragging: false,
+            dragItem: null,
+            sourceParent: null,
+            clone: null,
+            offsetX: 0,
+            offsetY: 0,
+            placeholder: null,
+            startX: 0,
+            startY: 0,
+            activated: false  // only true after threshold is exceeded
+        };
+
+        function setupCategoryDragDrop() {
+            document.querySelectorAll('.category').forEach(catDiv => {
+                if (catDiv.classList.contains('ongoing-clipboard')) return;
+                catDiv.style.cursor = 'grab';
+                catDiv.addEventListener('pointerdown', onCategoryPointerDown);
+            });
+            setupCategoryListDrag();
+        }
+
+        function onCategoryPointerDown(e) {
+            const catDiv = e.target.closest('.category');
+            if (!catDiv || catDiv.classList.contains('ongoing-clipboard') || catDiv.classList.contains('dragging')) return;
+            // Only allow drag from the header area when in reorder mode
+            if (!reorderMode) return;
+            if (!e.target.closest('.category-header')) return;
+            // Only allow drag from the header area, not from task items inside
+            const taskItem = e.target.closest('.task-item');
+            if (taskItem) return;
+
+            catDragState.startX = e.clientX;
+            catDragState.startY = e.clientY;
+            catDragState.dragItem = catDiv;
+            catDragState.activated = false;
+
+            // Don't start drag yet -- wait for movement threshold
+            document.addEventListener('pointermove', onCategoryPointerMove, { passive: false });
+            document.addEventListener('pointerup', onCategoryPointerUp, { once: true });
+        }
+
+        function onCategoryPointerMove(e) {
+            if (!catDragState.dragItem) return;
+
+            // If task drag already activated, abort category drag
+            if (taskDragState.activated) {
+                catDragState.activated = false;
+                catDragState.dragItem = null;
+                document.removeEventListener('pointermove', onCategoryPointerMove);
+                return;
+            }
+
+            const dx = e.clientX - catDragState.startX;
+            const dy = e.clientY - catDragState.startY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            // 8px threshold to distinguish tap from drag
+            if (!catDragState.activated && dist < 8) return;
+
+            if (!catDragState.activated) {
+                // Threshold exceeded -- NOW activate drag
+                catDragState.activated = true;
+                catDragState.dragging = true;
+                catDragState.dragItem.setPointerCapture(e.pointerId);
+                catDragState.dragItem.style.cursor = 'grabbing';
+                catDragState.dragItem.classList.add('dragging');
+                catDragState.dragItem.style.opacity = '0.5';
+
+                // Disable CSS transitions to prevent fade-out
+                document.body.classList.add('no-transitions');
+
+                const rect = catDragState.dragItem.getBoundingClientRect();
+                catDragState.offsetX = rect.left;
+                catDragState.offsetY = rect.top;
+                catDragState.sourceParent = catDragState.dragItem.parentNode;
+
+                // Create ghost card clone
+                catDragState.clone = catDragState.dragItem.cloneNode(true);
+                catDragState.clone.className = 'ghost-card ' + catDragState.dragItem.className;
+                catDragState.clone.style.display = 'block';
+                catDragState.clone.style.width = rect.width + 'px';
+                catDragState.clone.style.left = (e.clientX - rect.width / 2) + 'px';
+                catDragState.clone.style.top = (e.clientY - rect.height / 2) + 'px';
+                catDragState.clone.style.zIndex = '10000';
+                document.body.appendChild(catDragState.clone);
+
+                // Create placeholder
+                catDragState.placeholder = document.createElement('div');
+                catDragState.placeholder.className = 'drag-placeholder';
+                catDragState.placeholder.style.height = rect.height + 'px';
+                catDragState.sourceParent.insertBefore(catDragState.placeholder, catDragState.dragItem);
+
+                // Hide original (keep in DOM but invisible)
+                catDragState.dragItem.style.visibility = 'hidden';
+
+                // Remove the initial listeners
+                document.removeEventListener('pointermove', onCategoryPointerMove, { passive: false });
+                document.removeEventListener('pointerup', onCategoryPointerUp);
+
+                // Now switch to active drag listeners
+                document.addEventListener('pointermove', onCategoryPointerMove);
+                document.addEventListener('pointerup', onCategoryPointerUp);
+            }
+
+            if (catDragState.dragging) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (catDragState.clone) {
+                    const rect = catDragState.clone.getBoundingClientRect();
+                    catDragState.clone.style.left = (e.clientX - rect.width / 2) + 'px';
+                    catDragState.clone.style.top = (e.clientY - rect.height / 2) + 'px';
+                }
+
+                // Find target category for drop position
+                if (catDragState.placeholder && catDragState.sourceParent) {
+                    const allCats = Array.from(catDragState.sourceParent.children).filter(
+                        c => c.classList && c.classList.contains('category') && !c.classList.contains('ongoing-clipboard') && !c.classList.contains('drag-placeholder')
+                    );
+                    let insertBefore = null;
+                    for (const cat of allCats) {
+                        if (cat === catDragState.dragItem) continue;
+                        const rect = cat.getBoundingClientRect();
+                        const midY = rect.top + rect.height / 2;
+                        if (e.clientY < midY) {
+                            insertBefore = cat;
+                            break;
+                        }
+                    }
+                    if (insertBefore) {
+                        if (catDragState.placeholder.previousElementSibling !== insertBefore) {
+                            if (catDragState.placeholder.parentNode) catDragState.placeholder.parentNode.removeChild(catDragState.placeholder);
+                            insertBefore.parentNode.insertBefore(catDragState.placeholder, insertBefore);
+                        }
+                    } else {
+                        const lastChild = catDragState.sourceParent.lastElementChild;
+                        if (!lastChild || !lastChild.classList.contains('drag-placeholder')) {
+                            catDragState.sourceParent.appendChild(catDragState.placeholder);
+                        }
+                    }
+
+                    // Highlight target
+                    allCats.forEach(c => c.classList.remove('drag-over'));
+                    if (insertBefore) {
+                        insertBefore.classList.add('drag-over');
+                    }
+                }
+            }
+        }
+
+        function onCategoryPointerUp(e) {
+            if (!catDragState.activated) {
+                // Tap only -- threshold not exceeded, abort drag entirely
+                catDragState.dragItem = null;
+                catDragState.activated = false;
+                return;
+            }
+
+            if (!catDragState.dragging) return;
+
+            document.body.classList.remove('no-transitions');
+
+            // Determine final position
+            const allCats = Array.from(catDragState.sourceParent.children).filter(
+                c => c.classList && c.classList.contains('category') && !c.classList.contains('ongoing-clipboard')
+            );
+            let insertBefore = null;
+            for (const cat of allCats) {
+                if (cat === catDragState.dragItem) continue;
+                const rect = cat.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                if (e.clientY < midY) {
+                    insertBefore = cat;
+                    break;
+                }
+            }
+
+            if (catDragState.placeholder && catDragState.sourceParent) {
+                if (insertBefore) {
+                    catDragState.placeholder.parentNode.removeChild(catDragState.placeholder);
+                    catDragState.sourceParent.insertBefore(catDragState.dragItem, insertBefore);
+                } else {
+                    catDragState.sourceParent.appendChild(catDragState.dragItem);
+                    catDragState.sourceParent.removeChild(catDragState.placeholder);
+                }
+            }
+
+            catDragState.dragItem.style.visibility = '';
+            catDragState.dragItem.style.opacity = '';
+            catDragState.dragItem.style.cursor = 'grab';
+            catDragState.dragItem.classList.remove('dragging');
+
+            // Remove highlight
+            allCats.forEach(c => c.classList.remove('drag-over'));
+
+            // Remove ghost and placeholder
+            if (catDragState.clone) {
+                catDragState.clone.parentNode.removeChild(catDragState.clone);
+            }
+            catDragState.clone = null;
+
+            // Build new order and send to API
+            const newOrder = Array.from(catDragState.sourceParent.querySelectorAll('.category'))
+                .filter(c => !c.classList.contains('ongoing-clipboard'))
+                .map(c => c.dataset.filename);
+
+            if (newOrder.length > 0) {
+                const body = { order: newOrder };
+                if (typeof currentPageId === 'number' && currentPageId !== null) body.page_id = currentPageId;
+                fetch(getApiUrl('/api/reorder-categories'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                }).then(() => loadCategories());
+            }
+
+            // Reset state
+            catDragState.dragging = false;
+            catDragState.dragItem = null;
+            catDragState.sourceParent = null;
+            catDragState.placeholder = null;
+            catDragState.activated = false;
+
+            document.removeEventListener('pointermove', onCategoryPointerMove);
+            document.removeEventListener('pointerup', onCategoryPointerUp);
+        }
+
+        function setupCategoryListDrag() {
+            const list = document.querySelector('#categoryModal .category-list');
+            if (!list) return;
+            list.querySelectorAll('li').forEach(li => {
+                li.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    const handle = e.target.closest('.btn-handle') || e.target;
+                    if (!handle || handle.tagName === 'BUTTON') return;
+                    li.style.cursor = 'grabbing';
+                });
+                li.addEventListener('pointerup', () => {
+                    li.style.cursor = 'grab';
+                });
+            });
+        }
+
+        // ========================================
+        // DRAG & DROP: Task reordering (pointer events with threshold)
+        // ========================================
+        let taskDragState = {
+            dragging: false,
+            dragItem: null,
+            sourceList: null,
+            sourceFileName: '',
+            clone: null,
+            placeholder: null,
+            offsetX: 0,
+            offsetY: 0,
+            startX: 0,
+            startY: 0,
+            activated: false,
+            pendingDrag: false,
+            taskToggleTimeout: null
+        };
+
+        function setupTaskDragDrop() {
+            document.querySelectorAll('.task-item').forEach(taskItem => {
+                if (taskItem._dragInitialized) return;
+                taskItem.addEventListener('pointerdown', onTaskPointerDown);
+                taskItem._dragInitialized = true;
+
+                // Swipe strip click — pin/unpin
+                const strip = taskItem.querySelector('.task-swipe-strip');
+                if (strip) {
+                    const taskFilename = taskItem.dataset.filename;
+                    strip.addEventListener('pointerdown', (e) => {
+                        e.stopPropagation();
+                        const index = parseInt(taskItem.dataset.index);
+                        const isClipboard = taskFilename === 'ongoing_clipboard.txt';
+                        if (isClipboard) {
+                            unpinTask(index);
+                        } else {
+                            moveTaskToClipboard(taskFilename, index);
+                        }
+                    });
+                }
+            });
+        }
+
+        function onTaskPointerDown(e) {
+            const taskItem = e.target.closest('.task-item');
+            if (!taskItem || taskItem.dataset.done === 'true') return;
+            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.closest('.task-swipe-strip')) return;
+
+            taskDragState.startX = e.clientX;
+            taskDragState.startY = e.clientY;
+            taskDragState.dragItem = taskItem;
+            taskDragState.activated = true;
+            taskDragState.dragging = true;
+            taskDragState.pendingDrag = false;
+            taskDragState.dragItem.setPointerCapture(e.pointerId);
+            taskDragState.dragItem.classList.add('dragging');
+            taskDragState.dragItem.style.opacity = '0.5';
+            document.body.classList.add('no-transitions');
+
+            const rect = taskItem.getBoundingClientRect();
+            taskDragState.offsetX = e.clientX - rect.left;
+            taskDragState.offsetY = e.clientY - rect.top;
+            taskDragState.sourceList = taskItem.closest('.task-list');
+            if (!taskDragState.sourceList) {
+                taskDragState.sourceList = taskItem.parentElement;
+            }
+            taskDragState.sourceFileName = taskItem.dataset.filename;
+
+            // Create ghost card
+            taskDragState.clone = taskItem.cloneNode(true);
+            taskDragState.clone.className = 'ghost-card';
+            taskDragState.clone.style.display = 'block';
+            taskDragState.clone.style.width = rect.width + 'px';
+            taskDragState.clone.style.left = (e.clientX - taskDragState.offsetX) + 'px';
+            taskDragState.clone.style.top = (e.clientY - taskDragState.offsetY) + 'px';
+            taskDragState.clone.style.pointerEvents = 'none';
+            taskDragState.clone.style.zIndex = '1000';
+            const mainEl = taskItem.querySelector('.task-main');
+            if (mainEl) {
+                taskDragState.clone.innerHTML = mainEl.outerHTML;
+            } else {
+                taskDragState.clone.innerHTML = taskItem.innerHTML;
+            }
+            document.body.appendChild(taskDragState.clone);
+
+            // Create placeholder
+            taskDragState.placeholder = document.createElement('div');
+            taskDragState.placeholder.className = 'task-item drag-placeholder';
+            taskDragState.placeholder.style.height = rect.height + 'px';
+            taskDragState.placeholder.style.border = '2px dashed #7c4dff';
+            taskDragState.placeholder.style.borderRadius = '6px';
+            taskDragState.placeholder.style.marginBottom = '8px';
+            taskItem.parentNode.insertBefore(taskDragState.placeholder, taskItem);
+
+            taskItem.style.visibility = 'hidden';
+
+            // Track hover position for placeholder
+            const trackMove = (e2) => {
+                // Move the ghost card
+                if (taskDragState.clone) {
+                    taskDragState.clone.style.left = (e2.clientX - taskDragState.offsetX) + 'px';
+                    taskDragState.clone.style.top = (e2.clientY - taskDragState.offsetY) + 'px';
+                }
+
+                // Update placeholder position
+                const parent = taskDragState.placeholder.parentNode;
+                if (parent && taskDragState.sourceList === parent) {
+                    const allItems = Array.from(parent.querySelectorAll('.task-item')).filter(
+                        i => !i.classList.contains('drag-placeholder')
+                    );
+                    for (let i = 0; i < allItems.length; i++) {
+                        const itemRect = allItems[i].getBoundingClientRect();
+                        const midY = itemRect.top + itemRect.height / 2;
+                        if (e2.clientY < midY) {
+                            parent.insertBefore(taskDragState.placeholder, allItems[i]);
+                            return;
+                        }
+                    }
+                    parent.appendChild(taskDragState.placeholder);
+                }
+            };
+
+            document.addEventListener('pointermove', trackMove, { passive: false });
+
+            document.addEventListener('pointerup', (upEvent) => {
+                document.removeEventListener('pointermove', trackMove);
+
+                const dy = Math.abs(upEvent.clientY - taskDragState.startY);
+
+                if (dy < 5) {
+                    // Treat as tap — toggle the task instead of reorder
+                    taskDragState.dragItem.classList.remove('dragging');
+                    taskDragState.dragItem.style.opacity = '';
+                    taskDragState.dragItem.style.visibility = '';
+                    if (taskDragState.clone && taskDragState.clone.parentNode) {
+                        taskDragState.clone.parentNode.removeChild(taskDragState.clone);
+                    }
+                    if (taskDragState.placeholder && taskDragState.placeholder.parentNode) {
+                        taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
+                    }
+                    taskDragState.activated = false;
+                    taskDragState.dragging = false;
+                    taskDragState.dragItem = null;
+                    taskDragState.clone = null;
+                    taskDragState.placeholder = null;
+                    taskDragState.pendingDrag = false;
+                    document.body.classList.remove('no-transitions');
+
+                    // Block toggle for 200ms after drag to prevent accidental toggles
+                    // (but this IS a tap, so don't block — toggle immediately)
+                    taskDragState.dragItem = null;
+
+                    // Actually toggle the task
+                    taskItem.click();
+                } else {
+                    // Actual drag — perform reorder
+                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
+                        i => !i.classList.contains('drag-placeholder')
+                    );
+                    const placeholderIndex = Array.from(taskDragState.sourceList.children).indexOf(taskDragState.placeholder);
+
+                    // Re-insert the original task at the placeholder position
+                    if (taskDragState.placeholder && taskDragState.placeholder.parentNode) {
+                        taskDragState.placeholder.parentNode.insertBefore(taskDragState.dragItem, taskDragState.placeholder);
+                        taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
+                    }
+
+                    taskDragState.dragItem.style.visibility = '';
+                    taskDragState.dragItem.style.opacity = '';
+                    taskDragState.dragItem.style.cursor = 'grab';
+                    taskDragState.dragItem.classList.remove('dragging');
+
+                    allItems.forEach(i => i.classList.remove('drag-over'));
+
+                    if (taskDragState.clone && taskDragState.clone.parentNode) {
+                        taskDragState.clone.parentNode.removeChild(taskDragState.clone);
+                    }
+
+                    const sourceFile = taskDragState.sourceFileName;
+
+                    // Update data-index to reflect new visual order and save original
+                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
+                        i => !i.classList.contains('drag-placeholder')
+                    );
+                    const oldIndexMap = {};
+                    allItems.forEach((item, i) => {
+                        oldIndexMap[i] = parseInt(item.dataset.index);
+                        item.dataset.index = i;  // update to new visual position
+                    });
+
+                    // Update in-memory category data to match new visual order
+                    if (allCategories && sourceFile) {
+                        const cat = allCategories.find(c => c.filename === sourceFile);
+                        if (cat && cat.items && cat.items.length === allItems.length) {
+                            const oldItems = [...cat.items];
+                            const newItems = [];
+                            for (let visualIdx = 0; visualIdx < allItems.length; visualIdx++) {
+                                const origIdx = oldIndexMap[visualIdx];
+                                newItems[visualIdx] = oldItems[origIdx];
+                            }
+                            cat.items = newItems;
+                        }
+                    }
+
+                    // Send reorder to API (async, don't block UI)
+                    const taskIndices = allItems.map((item, i) => i);
+                    if (taskIndices.length > 1) {
+                        fetch(getApiUrl('/api/reorder'), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename: sourceFile, task_indices: taskIndices })
+                        })
+                        .catch(err => console.error('Reorder API failed:', err));
+                    }
+
+                    taskDragState.dragging = false;
+                    taskDragState.dragItem = null;
+                    taskDragState.sourceList = null;
+                    taskDragState.sourceFileName = '';
+                    taskDragState.clone = null;
+                    taskDragState.placeholder = null;
+                    taskDragState.pendingDrag = false;
+                    document.body.classList.remove('no-transitions');
+                    blockTaskToggleForDrag();
+                }
+            }, { once: true });
+        }
+
+
+        // Prevent page scroll during touch drag
+        function onTaskTouchMove(e) {
+            if (taskDragState.activated) {
+                e.preventDefault();
+            }
+        }
+
+        function onTaskPointerMove(e) {
+            if (!taskDragState.dragItem) return;
+
+            // If category drag already activated, abort task drag
+            if (catDragState.activated) {
+                taskDragState.activated = false;
+                taskDragState.dragItem = null;
+                document.removeEventListener('pointermove', onTaskPointerMove);
+                return;
+            }
+
+            const dx = e.clientX - taskDragState.startX;
+            const dy = e.clientY - taskDragState.startY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            // Threshold: 8px before drag activates
+
+            // Activate drag immediately
+            if (!taskDragState.activated) {
+                taskDragState.activated = true;
+                taskDragState.dragging = true;
+                taskDragState.pendingDrag = false;
+                taskDragState.dragItem.setPointerCapture(e.pointerId);
+                taskDragState.dragItem.classList.add('dragging');
+                taskDragState.dragItem.style.opacity = '0.5';
+                document.body.classList.add('no-transitions');
+
+                const rect = taskDragState.dragItem.getBoundingClientRect();
+                taskDragState.offsetX = e.clientX - rect.left;
+                taskDragState.offsetY = e.clientY - rect.top;
+                taskDragState.sourceList = taskDragState.dragItem.closest('.task-list');
+                if (!taskDragState.sourceList) {
+                    taskDragState.sourceList = taskDragState.dragItem.parentElement;
+                }
+                taskDragState.sourceFileName = taskDragState.dragItem.dataset.filename;
+
+                // Create ghost card
+                taskDragState.clone = taskDragState.dragItem.cloneNode(true);
+                taskDragState.clone.className = 'ghost-card';
+                taskDragState.clone.style.display = 'block';
+                taskDragState.clone.style.width = rect.width + 'px';
+                taskDragState.clone.style.left = (e.clientX - taskDragState.offsetX) + 'px';
+                taskDragState.clone.style.top = (e.clientY - taskDragState.offsetY) + 'px';
+                taskDragState.clone.style.pointerEvents = 'none';
+                taskDragState.clone.style.zIndex = '1000';
+                const mainEl = taskDragState.dragItem.querySelector('.task-main');
+                if (mainEl) {
+                    taskDragState.clone.innerHTML = mainEl.outerHTML;
+                } else {
+                    taskDragState.clone.innerHTML = taskDragState.dragItem.innerHTML;
+                }
+                document.body.appendChild(taskDragState.clone);
+
+                // Create placeholder
+                taskDragState.placeholder = document.createElement('div');
+                taskDragState.placeholder.className = 'task-item drag-placeholder';
+                taskDragState.placeholder.style.height = rect.height + 'px';
+                taskDragState.placeholder.style.border = '2px dashed #7c4dff';
+                taskDragState.placeholder.style.borderRadius = '6px';
+                taskDragState.placeholder.style.marginBottom = '8px';
+                taskDragState.sourceList.insertBefore(taskDragState.placeholder, taskDragState.dragItem);
+
+                taskDragState.dragItem.style.visibility = 'hidden';
+
+                document.removeEventListener('pointermove', onTaskPointerMove, { passive: false });
+
+                // Track hover position for placeholder
+                const trackMove = (e2) => {
+                    // Move the ghost card
+                    if (taskDragState.clone) {
+                        taskDragState.clone.style.left = (e2.clientX - taskDragState.offsetX) + 'px';
+                        taskDragState.clone.style.top = (e2.clientY - taskDragState.offsetY) + 'px';
+                    }
+
+                    const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
+                        i => !i.classList.contains('drag-placeholder')
+                    );
+                    let insertBefore = null;
+                    for (const item of allItems) {
+                        if (item === taskDragState.dragItem) continue;
+                        const rect2 = item.getBoundingClientRect();
+                        const midY = rect2.top + rect2.height / 2;
+                        if (e2.clientY < midY) {
+                            if (taskDragState.sourceList.contains(taskDragState.placeholder)) {
+                                taskDragState.sourceList.removeChild(taskDragState.placeholder);
+                                taskDragState.sourceList.insertBefore(taskDragState.placeholder, item);
+                            }
+                            insertBefore = item;
+                        }
+                        if (item !== insertBefore) {
+                            item.classList.remove('drag-over');
+                        }
+                    }
+                    if (insertBefore) {
+                        insertBefore.classList.add('drag-over');
+                    }
+                };
+                document.addEventListener('pointermove', trackMove, { passive: true });
+            }
+        }
+
+        // Wire up task list events
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                const observer = new MutationObserver((mutations) => {
+                    if (taskDragState.dragging || catDragState.dragging) return;
+
+                    mutations.forEach(m => {
+                        if (m.addedNodes.length) {
+                            m.addedNodes.forEach(node => {
+                                if (node.nodeType === 1) {
+                                    const catDiv = node.closest('.category');
+                                    if (catDiv) {
+                                        setupCategoryDragDrop();
+                                    }
+                                    node.querySelectorAll('.task-item').forEach(ti => {
+                                        if (!ti._dragInitialized) {
+                                            ti.addEventListener('pointerdown', onTaskPointerDown);
+                                            ti._dragInitialized = true;
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+
+                observer.observe(document.getElementById('mainContent'), { childList: true });
+            });
+        } else {
+            // Already loaded -- attach NEW pointer-based drag system to existing elements
+            const observer = new MutationObserver((mutations) => {
+                if (taskDragState.dragging || catDragState.dragging) return;
+
+                mutations.forEach(m => {
+                    if (m.addedNodes.length) {
+                        m.addedNodes.forEach(node => {
+                            if (node.nodeType === 1) {
+                                const catDiv = node.closest('.category');
+                                if (catDiv && !catDiv._dragInitialized) {
+                                    setupCategoryDragDrop();
+                                    catDiv._dragInitialized = true;
+                                }
+                                node.querySelectorAll('.task-item').forEach(ti => {
+                                    if (!ti._dragInitialized) {
+                                        ti.addEventListener('pointerdown', onTaskPointerDown);
+                                        ti._dragInitialized = true;
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Initialize existing categories
+            document.querySelectorAll('.category').forEach(cat => {
+                setupCategoryDragDrop();
+                cat._dragInitialized = true;
+            });
+
+            // Initialize existing tasks
+            document.querySelectorAll('.task-item').forEach(ti => {
+                ti.addEventListener('pointerdown', onTaskPointerDown);
+                ti._dragInitialized = true;
+            });
+
+            observer.observe(document.getElementById('mainContent'), { childList: true });
+        }
+
+        function toggleSmartMerge() {
+            smartMergeActive = !smartMergeActive;
+            chronoSortActive = false;
+            clipboardChronoActive = false;
+            const btn = document.getElementById('smartMergeBtn');
+            const chronoBtn = document.getElementById('chronoSortBtn');
+            const controls = document.getElementById('smartMergeControls');
+
+            if (smartMergeActive) {
+                chronoSortActive = false;
+                chronoBtn.classList.remove('active');
+                controls.style.display = 'block';
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+                controls.style.display = 'none';
+                currentGrouping = null;
+                loadCategories();
+            }
+        }
+
+        function toggleDesc(elt) {
+            const descDiv = elt.closest('.task-desc');
+            if (!descDiv) return;
+            const icon = descDiv.querySelector('.desc-chevron i');
+            const isCollapsed = descDiv.classList.toggle('collapsed');
+            if (icon) {
+                icon.classList.toggle('fa-chevron-down', !isCollapsed);
+                icon.classList.toggle('fa-chevron-up', isCollapsed);
+            }
+        }
+
+        function toggleChronoSort() {
+            chronoSortActive = !chronoSortActive;
+            smartMergeActive = false;
+            clipboardChronoActive = false;
+            currentGrouping = null;
+            const btn = document.getElementById('chronoSortBtn');
+            const mergeBtn = document.getElementById('smartMergeBtn');
+            const controls = document.getElementById('smartMergeControls');
+
+            if (chronoSortActive) {
+                mergeBtn.classList.remove('active');
+                controls.style.display = 'none';
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+            loadCategories();
+        }
+
+        function renderChronoSort(categories) {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = '';
+
+            let allTasks = [];
+            categories.forEach(cat => {
+                cat.items.forEach((item, idx) => {
+                    allTasks.push({
+                        ...item,
+                        category: cat.name,
+                        filename: cat.filename,
+                        index: idx
+                    });
+                });
+            });
+
+            const pendingTasks = allTasks.filter(t => !t.done);
+            pendingTasks.sort((a, b) => {
+                const dateA = parseDate(a.added);
+                const dateB = parseDate(b.added);
+                return dateB - dateA;
+            });
+
+            if (pendingTasks.length === 0) {
+                main.innerHTML = '<div class="no-tasks">All tasks are done! 🎉</div>';
+                return;
+            }
+
+            const grouped = {};
+            pendingTasks.forEach(task => {
+                const cat = task.category || 'Uncategorized';
+                if (!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push(task);
+            });
+
+            Object.keys(grouped).forEach(category => {
+                const tasks = grouped[category];
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+
+                const taskRows = tasks.map((item, idx) => {
+                    const textClass = item.done ? 'strikethrough' : '';
+                    const icon = item.done ? '<i class="fas fa-check"></i>' : '○';
+                    const clipboardBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-clipboard-toggle" title="Move to Clipboard" onclick="event.stopPropagation(); moveTaskToClipboard('${escJS(item.filename)}', ${item.index})"><i class="fas fa-thumbtack"></i></button>`;
+                    const editBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(item.filename)}', ${item.index})"><i class="fas fa-pencil-alt"></i></button>`;
+                    const descHtml = item.description ? `<div class="task-desc"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
+
+                    return `<div class="task-item chrono-task-item" data-filename="${escAttr(item.filename)}" data-index="${item.index}" data-done="${item.done}" data-order="${idx}">
+                        <div class="task-main">
+                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                            <span class="checkbox">${icon}</span>
+                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
+                            ${clipboardBtn}${editBtn}
+                        </div>
+                        <div class="task-meta"><small><i class="fas fa-folder"></i> ${escHtml(category)}</small></div>
+                        ${item.added ? `<div class="task-meta"><small><i class="fas fa-calendar"></i> ${escHtml(item.added)}</small></div>` : ''}
+                        ${item.deadline ? `<div class="task-meta"><small><i class="fas fa-flag"></i> ${escHtml(item.deadline)}</small></div>` : ''}
+                        ${descHtml}
+                    </div>`;
+                }).join('');
+
+                categoryDiv.innerHTML = `
+                    <div class="category-header">
+                        <h2><i class="fas fa-clock"></i> ${escHtml(category)} <small>(${tasks.length})</small></h2>
+                        <div class="category-stats"><small>Sorted: Newest first</small></div>
+                    </div>
+                    <div class="task-list">${taskRows}</div>
+                `;
+
+                main.appendChild(categoryDiv);
+            });
+
+            setupTaskDragDrop();
+        }
+
+        function parseDate(dateStr) {
+            if (!dateStr) return new Date(0);
+            const months = {
+                'January': 0, 'February': 1, 'March': 2, 'April': 3,
+                'May': 4, 'June': 5, 'July': 6, 'August': 7,
+                'September': 8, 'October': 9, 'November': 10, 'December': 11
+            };
+            const match = dateStr.match(/(\w+)\s+(\d+),?\s+(\d{4})/);
+            if (match) {
+                const month = months[match[1]];
+                if (month !== undefined) {
+                    return new Date(parseInt(match[3]), month, parseInt(match[2]));
+                }
+            }
+            return new Date(dateStr);
+        }
+
+        async function applySmartMerge() {
+            const n = parseInt(document.getElementById('categoryCount').value);
+            try {
+                const resp = await fetch(getApiUrl('/api/ai-merge'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ numCategories: n })
+                });
+                const data = await resp.json();
+                currentGrouping = data.grouping;
+                renderSmartMerge();
+            } catch (err) {
+                alert('AI merge failed: ' + err.message);
+            }
+        }
+
+        function renderSmartMerge() {
+            if (!currentGrouping || Object.keys(currentGrouping).length === 0) {
+                loadCategories();
+                return;
+            }
+
+            const main = document.getElementById('mainContent');
+            main.innerHTML = '';
+
+            Object.keys(currentGrouping).forEach(category => {
+                const tasks = currentGrouping[category];
+                if (tasks.length === 0) return;
+
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category smart-category';
+
+                const taskRows = tasks.map((item) => {
+                    const done = item.done === true || item.done === 'true';
+                    const textClass = done ? 'strikethrough' : '';
+                    const icon = done ? '<i class="fas fa-check"></i>' : '○';
+                    const editBtn = item.filename === 'ongoing_clipboard.txt' ? '' : `<button class="btn-edit-task" title="Edit" onclick="event.stopPropagation(); openEditModal('${escJS(item.filename)}', ${tasks.indexOf(item)})"><i class="fas fa-pencil-alt"></i></button>`;
+                    const descHtml = item.description ? `<div class="task-desc"><span class="desc-chevron" onclick="event.stopPropagation(); toggleDesc(this)"><i class="fas fa-chevron-down"></i></span> <span class="desc-text">${escHtml(item.description)}</span></div>` : '';
+
+                    return `<div class="task-item smart-task-item" data-filename="${escAttr(item.filename)}" data-index="${tasks.indexOf(item)}" data-done="${done}" data-order="${tasks.indexOf(item)}">
+                        <div class="task-main">
+                            <span class="btn-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                            <span class="checkbox">${icon}</span>
+                            <span class="task-text ${textClass}">${escHtml(item.text)}</span>
+                            ${editBtn}
+                        </div>
+                        ${descHtml}
+                    </div>`;
+                }).join('');
+
+                categoryDiv.innerHTML = `
+                    <div class="category-header">
+                        <h2><i class="fas fa-robot"></i> ${escHtml(category)} <small>(${tasks.length})</small></h2>
+                    </div>
+                    <div class="task-list">${taskRows}</div>
+                `;
+
+                main.appendChild(categoryDiv);
+            });
+
+            setupTaskDragDrop();
+        }
+
+        function navigateToArchive() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('archiveContent').style.display = 'block';
+            document.getElementById('smartMergeControls').style.display = 'none';
+            loadArchive();
+        }
+
+        function navigateToMain() {
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('archiveContent').style.display = 'none';
+            loadCategories();
+        }
+
+        async function loadArchive() {
+            try {
+                const resp = await fetch(getApiUrl('/api/finished'));
+                allFinished = await resp.json();
+                renderArchive();
+            } catch (err) {
+                console.error('Failed to load archive:', err);
+            }
+        }
+
+        function renderArchive() {
+            const sort = document.getElementById('archiveSort').value;
+            const search = document.getElementById('archiveSearch').value.toLowerCase();
+
+            let filtered = [...allFinished];
+
+            if (search) {
+                filtered = filtered.filter(f => f.text.toLowerCase().includes(search) || f.category.toLowerCase().includes(search));
+            }
+
+            if (sort === 'date') {
+                filtered.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
+            } else if (sort === 'category') {
+                filtered.sort((a, b) => a.category.localeCompare(b.category));
+            } else if (sort === 'name') {
+                filtered.sort((a, b) => a.text.localeCompare(b.text));
+            }
+
+            const list = document.getElementById('archiveList');
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="no-tasks">No finished tasks yet</div>';
+                return;
+            }
+
+            const grouped = {};
+            filtered.forEach(f => {
+                const cat = f.category || 'Uncategorized';
+                if (!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push(f);
+            });
+
+            const html = Object.keys(grouped).map(category => {
+                const items = grouped[category];
+                const itemHtml = items.map(f => {
+                    const globalIdx = allFinished.indexOf(f);
+                    return `<div class="archive-item">
+                        <span class="archive-text">${escHtml(f.text)}</span>
+                        <div class="archive-meta">
+                            <small>${f.finished ? '<i class="fas fa-calendar-check"></i> ' + escHtml(f.finished) : ''}</small>
+                            <button class="btn btn-sm btn-restore" data-index="${globalIdx}"><i class="fas fa-undo"></i> Restore</button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                return `<div class="archive-category">
+                    <h3><i class="fas fa-folder-open"></i> ${escHtml(category)} <small>(${items.length})</small></h3>
+                    ${itemHtml}
+                </div>`;
+            }).join('');
+
+            list.innerHTML = html;
+        }
+
+        async function restoreTask(index) {
+            try {
+                const task = allFinished[index];
+                // Always use original_filename from the finished record — never generate a random one
+                const filename = task.original_filename || 'tasks.txt';
+                await fetch(getApiUrl('/api/restore'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filename: filename,
+                        text: task.text,
+                        added: task.added || '',
+                        deadline: task.deadline || '',
+                        description: task.description || ''
+                    })
+                });
+
+                loadArchive();
+                loadCategories();
+            } catch (err) {
+                alert('Failed to restore task: ' + err.message);
+            }
+        }
+
+        async function clearFinished() {
+            if (!confirm('Clear all finished tasks? This cannot be undone.')) return;
+
+            try {
+                await fetch(getApiUrl('/api/clear-finished'));
+                allFinished = [];
+                loadArchive();
+            } catch (err) {
+                alert('Failed to clear: ' + err.message);
+            }
+        }
+
+        function openAddModal() {
+            const modal = document.getElementById('addModal');
+            document.getElementById('taskCategory').value = 'personal_tasks.txt';
+            document.getElementById('taskText').value = '';
+            document.getElementById('taskDeadline').value = '';
+            document.getElementById('taskDescription').value = '';
+            modal.style.display = 'flex';
+        }
+
+        function openAddModalForCategory(filename, name) {
+            const modal = document.getElementById('addModal');
+            populateTaskCategorySelect();
+            document.getElementById('taskCategory').value = filename;
+            document.getElementById('taskText').value = '';
+            document.getElementById('taskDeadline').value = '';
+            document.getElementById('taskDescription').value = '';
+            modal.style.display = 'flex';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        async function submitTask() {
+            const text = document.getElementById('taskText').value;
+            const category = document.getElementById('taskCategory').value;
+            const deadlineInput = document.getElementById('taskDeadline').value;
+            const description = document.getElementById('taskDescription').value;
+
+            // Format deadline: ISO format with time if available, otherwise just date
+            let deadline = '';
+            if (deadlineInput) {
+                if (deadlineInput.includes('T')) {
+                    deadline = deadlineInput;
+                } else {
+                    deadline = deadlineInput;
+                }
+            }
+
+            if (!text) {
+                alert('Please enter a task');
+                return;
+            }
+
+            try {
+                const body = {
+                    text: text,
+                    filename: category,
+                    deadline: deadlineInput ? (deadlineInput.includes('T') ? deadlineInput : deadlineInput + 'T23:59') : '',
+                    description: description
+                };
+
+                let url = getApiUrl('/api/add-task');
+                if (currentPageId) url += '?page_id=' + currentPageId;
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (resp.ok) {
+                    closeAddModal();
+                    loadCategories();
+                    document.getElementById('taskText').value = '';
+                    document.getElementById('taskDeadline').value = '';
+                    document.getElementById('taskDescription').value = '';
+                } else {
+                    const err = await resp.json();
+                    alert('Failed to add task: ' + err.detail);
+                }
+
+                document.getElementById('taskText').value = '';
+                document.getElementById('taskDeadline').value = '';
+                document.getElementById('taskDescription').value = '';
+            } catch (err) {
+                alert('Failed to add task: ' + err.message);
+            }
+        }
+
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addModal');
+            if (event.target === addModal) {
+                closeAddModal();
+            }
+            const editModal = document.getElementById('editModal');
+            if (event.target === editModal) {
+                closeEditModal();
+            }
+            const categoryModal = document.getElementById('categoryModal');
+            if (event.target === categoryModal) {
+                closeCategoryModal();
+            }
+        }
+            function onTaskPointerUp(e) {
+            if (!taskDragState.activated) {
+                // Just a tap — let the click handler toggle the task
+                taskDragState.dragItem = null;
+                taskDragState.activated = false;
+                taskDragState.pendingDrag = false;
+                return;
+            }
+
+            if (!taskDragState.dragging) return;
+
+            document.body.classList.remove('no-transitions');
+
+            if (!taskDragState.sourceList) {
+                taskDragState.dragging = false;
+                taskDragState.dragItem = null;
+                taskDragState.sourceFileName = '';
+                taskDragState.clone = null;
+                taskDragState.placeholder = null;
+                taskDragState.pendingDrag = false;
+                if (taskDragState.clone && taskDragState.clone.parentNode) {
+                    taskDragState.clone.parentNode.removeChild(taskDragState.clone);
+                }
+                taskDragState.dragging = false;
+                taskDragState.dragItem = null;
+                taskDragState.sourceList = null;
+                taskDragState.sourceFileName = '';
+                taskDragState.clone = null;
+                taskDragState.placeholder = null;
+                blockTaskToggleForDrag();
+                return;
+            }
+
+            const allItems = Array.from(taskDragState.sourceList.querySelectorAll('.task-item')).filter(
+                i => !i.classList.contains('drag-placeholder')
+            );
+            let insertBefore = null;
+            for (const item of allItems) {
+                if (item === taskDragState.dragItem) continue;
+                const rect = item.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                if (e.clientY < midY) {
+                    insertBefore = item;
+                    break;
+                }
+            }
+
+            if (taskDragState.placeholder && taskDragState.sourceList) {
+                if (insertBefore) {
+                    taskDragState.placeholder.parentNode.removeChild(taskDragState.placeholder);
+                    taskDragState.sourceList.insertBefore(taskDragState.dragItem, insertBefore);
+                } else {
+                    taskDragState.sourceList.appendChild(taskDragState.dragItem);
+                    taskDragState.sourceList.removeChild(taskDragState.placeholder);
+                }
+            }
+
+            taskDragState.dragItem.style.visibility = '';
+            taskDragState.dragItem.style.opacity = '';
+            taskDragState.dragItem.style.cursor = 'grab';
+            taskDragState.dragItem.classList.remove('dragging');
+
+            allItems.forEach(i => i.classList.remove('drag-over'));
+
+            if (taskDragState.clone && taskDragState.clone.parentNode) {
+                taskDragState.clone.parentNode.removeChild(taskDragState.clone);
+            }
+
+            const validItems = allItems.filter(i =>
+                i.dataset.index !== undefined && i.dataset.index !== '' && !isNaN(parseInt(i.dataset.index))
+            );
+            const taskIndices = validItems.map(t => parseInt(t.dataset.index));
+            // (sourceFile from above)
+
+            if (taskIndices.length > 1) {
+                fetch(getApiUrl('/api/reorder'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: sourceFile, task_indices: taskIndices })
+                })
+                .then(res => res.json())
+                .then(data => console.log('Reorder response:', data))
+                .catch(err => console.error('Reorder failed:', err))
+                .finally(() => loadCategories());
+            }
+
+            taskDragState.dragging = false;
+            taskDragState.dragItem = null;
+            taskDragState.sourceList = null;
+            taskDragState.sourceFileName = '';
+            taskDragState.clone = null;
+            taskDragState.placeholder = null;
+            taskDragState.pendingDrag = false;
+
+            // Block task toggle for 200ms after drag so click doesn't toggle
+            blockTaskToggleForDrag();
+
+            // Remove touchmove listener when drag ends
+            if (taskDragState.touchListenerAdded) {
+                document.removeEventListener('touchmove', onTaskTouchMove);
+                taskDragState.touchListenerAdded = false;
+            }
+        }
+
+        </script>
+        <script>
+            // Final initialization -- called after all functions are defined
+            window.addEventListener('load', function() {
+                if (typeof loadCategories === 'function') {
+                    loadCategories();
+                }
+            });
+        </script>
+
+        <script>
+            // ============================================
+            // PAGE MANAGEMENT FUNCTIONS
+            // ============================================
+            // Start with default page (id=1) — ensures tasks/categories created before loadPages() runs go to the right page
+            let currentTheme = null;
+
+            async function loadPages() {
+                try {
+                    const pages = await apiGet('/api/pages');
+                    if (!pages || pages.length === 0) return;
+                    const navBar = document.getElementById('pageNav');
+                    if (!navBar) return;
+                    navBar.innerHTML = '';
+                    const defaultPage = pages.find(p => p.id === 1) || pages[0];
+                    currentPageId = defaultPage.id;
+                    currentTheme = defaultPage.theme || 'default';
+
+                    pages.forEach(page => {
+                        const btn = document.createElement('button');
+                        btn.className = 'page-tab' + (page.id === currentPageId ? ' active' : '');
+                        btn.textContent = page.name;
+                        btn.dataset.pageId = page.id;
+                        btn.onclick = () => switchPage(page.id);
+                        navBar.appendChild(btn);
+                    });
+
+                    applyTheme(currentTheme);
+                    loadCategories();
+                    renderPageList();
+                    updatePageIndicator();
+                } catch (err) {
+                    console.error('Failed to load pages:', err);
+                }
+            }
+
+            async function switchPage(pageId) {
+                if (currentPageId === pageId) return;
+                currentPageId = pageId;
+                // Find this page's theme
+                const pages = await apiGet('/api/pages');
+                const page = pages.find(p => p.id === pageId);
+                if (page) currentTheme = page.theme || 'default';
+
+                // Update tab classes
+                document.querySelectorAll('.page-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.pageId == pageId);
+                });
+                // Clear and reload
+                document.getElementById('mainContent').innerHTML = '<div class="loading">Loading...</div>';
+                applyTheme(currentTheme);
+                await loadCategories();
+                updatePageIndicator();
+            }
+
+            function updatePageIndicator() {
+                const indicator = document.getElementById('pageIndicator');
+                if (!indicator) return;
+                const currentPage = document.querySelector('.page-tab.active');
+                if (currentPage) {
+                    indicator.textContent = '📄 ' + currentPage.textContent;
+                }
+            }
+
+            async function openManagePagesModal() {
+                const modal = document.getElementById('managePagesModal');
+                if (!modal) return;
+                modal.style.display = 'flex';
+                await renderPageList();
+            }
+
+            function closeManagePagesModal() {
+                const modal = document.getElementById('managePagesModal');
+                if (modal) modal.style.display = 'none';
+            }
+
+            async function renderPageList() {
+                const list = document.getElementById('managePagesList');
+                if (!list) return;
+                try {
+                    const pages = await apiGet('/api/pages');
+                    list.innerHTML = '';
+                    if (!pages || pages.length === 0) {
+                        list.innerHTML = '<p style="color:#8b949e;text-align:center;padding:20px;">No pages yet</p>';
+                        return;
+                    }
+                    pages.forEach(page => {
+                        const item = document.createElement('div');
+                        item.className = 'page-list-item';
+                        item.innerHTML = `
+                            <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                                <input type="text" value="${page.name}" data-page-id="${page.id}" class="page-name-input" style="flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:8px 12px;border-radius:6px;font-size:14px;" />
+                                <select data-page-id="${page.id}" class="page-theme-select" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:8px;border-radius:6px;font-size:14px;">
+                                    <option value="default" ${page.theme === 'default' ? 'selected' : ''}>Default</option>
+                                    <option value="ocean" ${page.theme === 'ocean' ? 'selected' : ''}>Ocean</option>
+                                    <option value="sunset" ${page.theme === 'sunset' ? 'selected' : ''}>Sunset</option>
+                                    <option value="forest" ${page.theme === 'forest' ? 'selected' : ''}>Forest</option>
+                                    <option value="purple" ${page.theme === 'purple' ? 'selected' : ''}>Purple</option>
+                                    <option value="rose" ${page.theme === 'rose' ? 'selected' : ''}>Rose</option>
+                                    <option value="frost" ${page.theme === 'frost' ? 'selected' : ''}>Frost</option>
+                                    <option value="amber" ${page.theme === 'amber' ? 'selected' : ''}>Amber</option>
+                                    <option value="midnight" ${page.theme === 'midnight' ? 'selected' : ''}>Midnight</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="deletePage(${page.id})" style="margin-top:8px;"><i class="fas fa-trash"></i> Delete</button>
+                        `;
+                        list.appendChild(item);
+                    });
+
+                    // Add event listeners for name/theme changes
+                    list.querySelectorAll('.page-name-input').forEach(input => {
+                        input.addEventListener('blur', async (e) => {
+                            const pageId = parseInt(e.target.dataset.pageId);
+                            const newName = e.target.value.trim();
+                            if (newName) {
+                                await apiPut(`/api/page/${pageId}`, { name: newName, theme: e.target.parentElement.querySelector('.page-theme-select').value });
+                                await loadPages();
+                            }
+                        });
+                        input.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                e.target.blur();
+                            }
+                        });
+                    });
+
+                    list.querySelectorAll('.page-theme-select').forEach(select => {
+                        select.addEventListener('change', async (e) => {
+                            const pageId = parseInt(e.target.dataset.pageId);
+                            await apiPut(`/api/page/${pageId}`, { name: e.target.parentElement.querySelector('.page-name-input').value, theme: e.target.value });
+                            loadPages();
+                            if (parseInt(e.target.dataset.pageId) === currentPageId) {
+                                applyTheme(e.target.value);
+                            }
+                        });
+                    });
+                } catch (err) {
+                    list.innerHTML = `<p style="color:#f85149;text-align:center;padding:20px;">Failed to load pages: ${err.message}</p>`;
+                }
+            }
+
+            async function createPage() {
+                try {
+                    const result = await apiPost('/api/pages', { name: 'New Page', theme: 'default' });
+                    if (result && result.message) {
+                        // Re-render the page list so the new page appears with editable fields
+                        await renderPageList();
+                        // Scroll to the bottom of the list where the new page appears
+                        const list = document.getElementById('managePagesList');
+                        if (list) {
+                            const newItems = list.querySelectorAll('.page-list-item');
+                            if (newItems.length > 0) {
+                                newItems[newItems.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        }
+                    }
+                } catch (err) {
+                    alert('Failed to create page: ' + err.message);
+                }
+            }
+
+            async function deletePage(pageId) {
+                if (!confirm('Delete this page and all its categories/tasks? This cannot be undone.')) return;
+                try {
+                    await apiDelete(`/api/page/${pageId}`);
+                    if (currentPageId === pageId) {
+                        // Switch to default page
+                        const pages = await apiGet('/api/pages');
+                        const target = pages.find(p => p.id !== pageId) || pages[0];
+                        if (target) currentPageId = target.id;
+                        await loadCategories();
+                        updatePageIndicator();
+                    }
+                    await loadPages();
+                    closeManagePagesModal();
+                } catch (err) {
+                    alert('Failed to delete page: ' + err.message);
+                }
+            }
+
+            function applyTheme(theme) {
+                // Remove all theme classes from body
+                document.body.classList.remove(
+                    'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-purple',
+                    'theme-rose', 'theme-frost', 'theme-amber', 'theme-midnight'
+                );
+                // Add the selected theme (empty for default)
+                if (theme && theme !== 'default') {
+                    document.body.classList.add('theme-' + theme);
+                }
+                // Update page tab border color
+                document.querySelectorAll('.page-tab').forEach(tab => {
+                    tab.style.borderColor = '';
+                });
+                const currentPage = document.querySelector('.page-tab.active');
+                if (currentPage) {
+                    currentPage.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-primary') || '#58a6ff';
+                }
+            }
+
+            // ============================================
+            // PAGE LOAD INITIALIZATION
+            // ============================================
+            // Override window.onload to also init pages
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    setTimeout(() => {
+                        loadPages();
+                    }, 100);
+                });
+            } else {
+                setTimeout(() => {
+                    loadPages();
+                }, 100);
+            }
+        </script>
 </body>
 </html>

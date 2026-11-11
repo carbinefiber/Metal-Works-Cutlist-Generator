@@ -88,10 +88,10 @@ Page creation was returning "Internal Server Error: 500" because: (1) DB migrati
 
 |### Session: 2026-09-03 06:00 — Deployed WSL todo-app to OMV, cleaned up old deploy|
 
-|#### Background|
+#### Background|
 |Previous task manager deploy on OMV was stale (Aug 29). Needed to replace it with current WSL codebase and merge the latest tasks.db data.|
 
-|#### What was done|
+#### What was done|
 |- Removed old `task-manager-todos-1` container from OMV|
 |- Cleaned up stale files: `/srv/.../compose/task-manager/`, `/opt/omv-quickbox/apps_data/task-manager-todos/`, `/root/todo_lists/tasks.db` (old 57KB)|
 |- Archived current WSL todo-app source (Sep 2, 14 files including scheduler.py)|
@@ -100,11 +100,53 @@ Page creation was returning "Internal Server Error: 500" because: (1) DB migrati
 |- Built Docker image `todo-app-todos` and started container `todo-app-todos-1` on port 8080|
 |- Verified: container healthy, API returns 13 categories + tasks|
 
-|#### Status|
-|- ✅ OMV container: `todo-app-todos-1` Up and healthy on port 8080|
+#### Status|
+|- ✅ OMV container: `todo-app-todos-1` Up and healthy on port 8080 (Task Manager)
+- ✅ OMV container: `verex-todo-app` Up and healthy on port 8091 (original Verex restored)|
 |- ✅ Code: current WSL source deployed (Sep 2)|
 |- ✅ Data: 13 categories, tasks from 86KB tasks.db (Sep 3)|
 |- ✅ API verified: categories endpoint working|
 |- 💾 Backup: ~/todo-app-backup-20260903-0600.tar.gz (49M)|
 
-|--- END OF SESSION LOG ---|
+|### Session: 2026-09-03 21:00 — Fixed clipboard bleeding by scoping API calls by page_id|
+
+|#### Background|
+|User reported that clipboard tasks from page 1 were showing on page 3 and page 4. The root cause was that the `/api/categories` and `/api/move-to-clipboard` endpoints filtered by `filename` only, ignoring `page_id`. This caused the API to always return the first `ongoing_clipboard.txt` (from page 1) regardless of which page was active.|
+
+|#### What was done|
+|- Patched `/api/categories` endpoint in `main.py` to filter clipboard by `page_id`|
+|- Patched `/api/move-to-clipboard` endpoint to filter by `page_id`|
+|- Created JS patch to pass `page_id` in `move-to-clipboard` API calls|
+|- Rebuilt Docker container with `--no-cache` on DeepCool|
+|- Verified: page 1 clipboard has 2 tasks, page 2 clipboard is empty, no bleeding|
+|- Committed to git on DeepCool: "Fix clipboard bleeding: scope clipboard by page_id" (b9e64a6)|
+
+|#### Status|
+|- ✅ Backend: DeepCool `main.py` patched with page_id filtering|
+|- ✅ Frontend: JS patched to pass page_id in clipboard calls|
+|- ✅ Verified: no clipboard bleeding across pages|
+|- ✅ Git: Committed on DeepCool (b9e64a6)|
+|- 💾 Backup: ~/todo-app-backup-20260904-2100.tar.gz (49M)|
+
+|### Session: 2026-10-17 20:15 — Naomi habit tracker integration verification and git checkpoint
+
+#### Background
+User requested verification that Naomi's Sunday voice habit review cron job (`175eb038d8da`) was properly integrated with the habit tracker. Also triggered a live test run.
+
+#### What was done
+- Verified cron job `175eb038d8da` — scheduled Sundays 8 AM, last run Oct 12 at 8:48 PM, status ok
+- Extracted full prompt from job config: fetches habits from `http://localhost:8083/api/habits`, generates voice script (100-150 words, warm tone), calls VoiceBox at `http://100.123.174.17:17493`, delivers OGG audio via Telegram
+- Triggered manual test run — executed successfully
+- Reviewed historical session from Sep 22 (`20260922_210321_8fd3da8a`) documenting initial integration build
+- Clarified distinction between Naomi habit review vs. Otakon Notifier push notifications vs. Task Manager reminders
+- Created git commit `2bad72e` covering habit-tracker, Naomi bot, and Otakon Notifier updates
+
+#### Status
+- ✅ Naomi cron job: active, last ran Oct 12, test run succeeded Oct 17
+- ✅ Habit tracker API: `localhost:8083/api/habits` healthy
+- ✅ VoiceBox: `100.123.174.17:17493` responsive
+- ✅ Git: committed (2bad72e)
+- ✅ Backup: ~/weekly_habit_review.ogg generated
+- 💾 Backup: ~/weekly_habit_review.ogg (226 KB, 26 seconds)
+
+--- END OF SESSION LOG ---|
