@@ -1,6 +1,6 @@
 ---
 name: App Dev Index
-updated: 2026-08-15
+updated: 2026-11-15
 ---
 
 # App Dev Index
@@ -14,20 +14,13 @@ updated: 2026-08-15
 - [06-Time-Tracker](06-Time-Tracker/)
 - [07-Podcast-Generator](07-Podcast-Generator/)
 - [08-LLM-Model-Control-Panel](08-LLM-Model-Control-Panel/)
-|- [01-Task-Manager](01-Task-Manager/)
-|- [02-DeepCool-Task-Manager](02-DeepCool-Task-Manager/)
-|- [09-Whisper-WebUI](09-Whisper-WebUI/)
-- [10-Verex-Todo](10-Verex-Todo/)
+||- [01-Task-Manager](01-Task-Manager/)
+||- [02-DeepCool-Task-Manager](02-DeepCool-Task-Manager/)
+||- [09-Whisper-WebUI](09-Whisper-WebUI/)
+||- [10-Verex-Todo](10-Verex-Todo/)
+||- [11-Duct-Builder](11-Duct-Builder/)
 
 ---
-
-## Whisper WebUI Quick Reference
-
-- **Note:** [[whisper-webui-checkpoint-2026-08-23]] — Hyper-V VM proxy to Windows whisper.cpp (Vulkan/AMD GPU)
-- **WebUI URL:** `http://100.123.174.17:7860`
-- **Container:** `whisper-webui-wrapper` on Deepcolc VM (192.168.1.57)
-- **Windows proxy:** `whisper_proxy.py` port 18700
-- **Related:** [[whisperx-webui-diarization]], [[whisper-falcon-diarization]]
 
 ## Quick References
 
@@ -58,12 +51,19 @@ updated: 2026-08-15
 - **Container URL:** `http://100.76.135.89:8089`
 - **Latest state file:** `~/.obsidian_vault/App-Dev/08-LLM-Model-Control-Panel/08-App-State.md`
 
-|### Task Manager Backup|
-|- **Backup location:** `~/todo-app-backup-20260903-0600.tar.gz` (49M — OMV deploy refreshed, current WSL codebase deployed)|
-|- **Previous backup:** `~/todo-app-backup-20260902-1500.tar.gz` (49 MB — page creation 500 error fixed, filename column restored, composite unique constraint)|
-|- **Restore command:** `tar xzf ~/todo-app-backup-20260903-0600.tar.gz -C /home/carbinefiber47/`|
-|- **Container URL:** `http://192.168.1.34:8080`|
-|- **Latest state file:** `~/.obsidian_vault/App-Dev/01-Task-Manager/08-App-State.md`|
+### Task Manager Backup
+- **Backup location:** `~/todo-app-backup-20260903-0600.tar.gz` (49M — OMV deploy refreshed, current WSL codebase deployed)
+- **Previous backup:** `~/todo-app-backup-20260902-1500.tar.gz` (49 MB — page creation 500 error fixed, filename column restored, composite unique constraint)
+- **Restore command:** `tar xzf ~/todo-app-backup-20260903-0600.tar.gz -C /home/carbinefiber47/`
+- **Container URL:** `http://192.168.1.34:8080`
+- **Latest state file:** `~/.obsidian_vault/App-Dev/01-Task-Manager/08-App-State.md`
+
+### Duct Builder Backup
+- **Backup location:** `/home/carbinefiber47/duct-catalog-backup-20261115-2135.tar.gz` (5.5 KB — save/run tabs, auto-labels A–Z, cut list page)
+- **Previous backup:** N/A (first backup)
+- **Restore command:** `tar xzf ~/duct-catalog-backup-20261115-2135.tar.gz -C /home/carbinefiber47/`
+- **Container URL:** `http://172.26.23.147:9092`
+- **Latest state file:** `~/.obsidian_vault/App-Dev/11-Duct-Builder/08-App-State.md`
 
 ---
 

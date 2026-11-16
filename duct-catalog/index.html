@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Duct Builder</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #e2e8f0; padding: 12px; max-width: 400px; margin: 0 auto; }
+h1 { font-size: 20px; margin-bottom: 4px; color: #f8fafc; }
+p.subtitle { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+
+/* Tabs */
+.tab-bar { display: flex; gap: 0; margin-bottom: 14px; border-bottom: 1px solid #334155; }
+.tab-btn { padding: 8px 16px; border: none; background: none; color: #64748b; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.tab-btn.active { color: #818cf8; border-bottom-color: #818cf8; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Forms */
+fieldset { border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+legend { color: #94a3b8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 2px; margin-top: 8px; }
+label:first-of-type { margin-top: 0; }
+input[type="number"], input[type="text"] { width: 100%; padding: 8px; border: 1px solid #334155; border-radius: 6px; background: #1e293b; color: #f1f5f9; font-size: 14px; }
+input[type="number"]:focus, input[type="text"]:focus { border-color: #818cf8; outline: none; }
+input[type="text"] { margin-bottom: 8px; }
+button { padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; }
+button.primary { background: #6366f1; color: white; }
+button.primary:active { background: #4f46e5; }
+button.secondary { background: #334155; color: #cbd5e1; margin-top: 4px; }
+button.secondary:active { background: #1e293b; }
+button.danger { background: #7f1d1d; color: #fca5a5; margin-top: 4px; }
+button.small { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; }
+
+/* Info & Lists */
+.section-title { font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px; margin-top: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.info-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #94a3b8; }
+.piece-info { font-size: 11px; color: #64748b; margin-top: 4px; text-align: center; }
+svg { width: 100%; height: auto; }
+
+/* Saved lines list */
+.saved-list { list-style: none; padding: 0; }
+.saved-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+.saved-item .name { color: #e2e8f0; font-weight: 600; }
+.saved-item .meta { color: #64748b; font-size: 11px; }
+.saved-item .actions { display: flex; gap: 6px; }
+.saved-item .actions button { width: auto; padding: 4px 8px; font-size: 11px; margin: 0; }
+
+/* Cut list */
+.cut-list { list-style: none; padding: 0; }
+.cut-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
+.cut-label { background: #312c8a; color: #c4b5fd; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 12px; min-width: 24px; text-align: center; }
+.cut-dims { color: #e2e8f0; font-size: 13px; }
+.cut-total { padding: 12px; background: #312c8a; border-radius: 8px; margin-top: 12px; text-align: center; color: #e2e8f0; font-size: 14px; font-weight: 600; }
+.cut-total span { color: #c4b5fd; }
+</style>
+</head>
+<body>
+
+<!-- BUILD TAB -->
+<div class="tab-content active" id="tabBuild">
+<h1>Duct Builder</h1>
+<p class="subtitle">Add straight rectangular duct pieces — see them in plan view</p>
+
+<fieldset>
+<legend>PIECE DIMENSIONS</legend>
+<label>Width (in)</label>
+<input type="number" id="width" min="1" max="240" value="6" step="1">
+<label>Height (in)</label>
+<input type="number" id="height" min="1" max="240" value="8" step="1">
+<label>Length (in)</label>
+<input type="number" id="length" min="1" max="240" value="14" step="1">
+<button class="primary" id="addBtn">+ Add Piece</button>
+<button class="secondary" id="clearBtn">Clear</button>
+</fieldset>
+
+<p class="info-box">Each piece is a straight duct section. Add multiple pieces to build up a run.</p>
+
+<div class="section-title">Assembly</div>
+<div id="assemblyInfo" class="piece-info">No pieces added yet</div>
+
+<div class="section-title">Plan View</div>
+<div id="planView" class="piece-info">Enter dimensions</div>
+
+<div class="section-title">Save This Run</div>
+<label>Run name</label>
+<input type="text" id="runName" placeholder="e.g. Main supply A" style="margin-top:8px;">
+<button class="secondary" id="saveBtn">Save Run</button>
+</div>
+
+<!-- SAVED RUNS TAB -->
+<div class="tab-content" id="tabSaved">
+<h1>Saved Runs</h1>
+<p class="subtitle">Open, view, or delete your saved duct lines</p>
+<ul class="saved-list" id="savedList"></ul>
+<div class="info-box" id="savedEmpty">No saved runs yet</div>
+</div>
+
+<!-- CUT LIST TAB -->
+<div class="tab-content" id="tabCutlist">
+<h1>Cut List</h1>
+<p class="subtitle">Printable cut list for the selected run</p>
+<div id="cutlistContent">
+<div class="info-box">Select a saved run to view its cut list</div>
+</div>
+</div>
+
+<script>
+const doc = document;
+let pieces = [];
+let selIdx = -1;
+let runs = loadRuns();
+
+// --- LocalStorage ---
+function loadRuns() {
+  try { return JSON.parse(localStorage.getItem('ductRuns')) || []; }
+  catch(e) { return []; }
+}
+function saveRuns() {
+  localStorage.setItem('ductRuns', JSON.stringify(runs));
+}
+
+// --- Labels (auto A, B, C...) ---
+function getLabel(idx) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (idx < 26) return chars[idx];
+  // beyond Z: A1, A2... or AA etc — just use A1+
+  return 'A' + (idx - 25);
+}
+
+// --- Piece management ---
+function getInputs() {
+  return {
+    w: parseFloat(doc.getElementById('width').value) || 6,
+    h: parseFloat(doc.getElementById('height').value) || 8,
+    l: parseFloat(doc.getElementById('length').value) || 14
+  };
+}
+
+function addPiece() {
+  const inp = getInputs();
+  pieces.push({ ...inp, id: Date.now() });
+  selIdx = pieces.length - 1;
+  render();
+}
+
+function clearAll() {
+  pieces = [];
+  selIdx = -1;
+  render();
+}
+
+function selectPiece(idx) {
+  selIdx = idx;
+  render();
+}
+
+// --- Render ---
+function render() {
+  const aEl = doc.getElementById('assemblyInfo');
+  const pEl = doc.getElementById('planView');
+
+  if (pieces.length === 0) {
+    aEl.textContent = 'No pieces added yet';
+    pEl.innerHTML = 'Enter dimensions';
+    return;
+  }
+
+  aEl.innerHTML = '<strong>' + pieces.length + '</strong> piece(s) — tap plan view rectangles to select';
+
+  const sel = selIdx >= 0 ? selIdx : 0;
+  const totalLen = pieces.reduce((s, p) => s + p.l, 0);
+  const maxTotalW = Math.max(...pieces.map(p => p.w)) + totalLen + 60;
+  const svgW = Math.min(Math.max(maxTotalW, 240), 380);
+  const svgH = 120;
+  const scale = Math.min((svgW - 40) / totalLen, 2.5);
+
+  let svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<rect width="' + svgW + '" height="' + svgH + '" fill="#1e293b" rx="8"/>';
+
+  let xOff = 20;
+  const offsetY = svgH / 2;
+  const pieceH = 48;
+
+  for (let i = 0; i < pieces.length; i++) {
+    const p = pieces[i];
+    const pw = Math.max(p.l * scale, 12);
+    const isSel = i === sel;
+    const fillColor = isSel ? '#312c8a' : '#1e293b';
+    const strokeColor = isSel ? '#a78bfa' : (i === pieces.length - 1 ? 'rgba(139,92,246,0.6)' : 'rgba(59,130,246,0.4)');
+    const sw = isSel ? 2 : 1;
+
+    const label = getLabel(i);
+
+    svg += '<rect x="' + xOff + '" y="' + (offsetY - pieceH/2) + '" width="' + pw + '" height="' + pieceH + '" rx="3" fill="' + fillColor + '" stroke="' + strokeColor + '" stroke-width="' + sw + '" onclick="selectPiece(' + i + ')" style="cursor:pointer"/>';
+
+    // Label on left of piece
+    const lblX = xOff + pw + 14;
+    const lblY = offsetY;
+    if (xOff + pw + 30 < svgW) {
+      svg += '<text x="' + lblX + '" y="' + (lblY + 3) + '" fill="#818cf8" font-size="10" text-anchor="middle" font-weight="700" font-family="sans-serif">' + label + '</text>';
+      svg += '<line x1="' + (xOff + pw) + '" y1="' + lblY + '" x2="' + (xOff + pw + 8) + '" y2="' + lblY + '" stroke="#818cf8" stroke-width="0.5"/>';
+    }
+
+    // Width label above
+    const labelY = offsetY - pieceH/2 - 8;
+    if (pw > 20) {
+      svg += '<text x="' + (xOff + pw/2) + '" y="' + labelY + '" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="sans-serif">' + p.w + '"</text>';
+    }
+
+    // Length label inside
+    if (pw > 30) {
+      svg += '<text x="' + (xOff + pw/2) + '" y="' + (offsetY + 3) + '" fill="' + (isSel ? '#e2e8f0' : '#64748b') + '" font-size="' + (pw > 50 ? 10 : 8) + '" text-anchor="middle" font-weight="500" font-family="sans-serif">' + p.l + '"</text>';
+    }
+
+    xOff += pw;
+  }
+
+  // Overall length line
+  const totalW = xOff - 20;
+  const baseY = offsetY + pieceH/2 + 16;
+  svg += '<line x1="20" y1="' + baseY + '" x2="' + (20 + totalW) + '" y2="' + baseY + '" stroke="#64748b" stroke-width="0.5"/>';
+  svg += '<line x1="20" y1="' + (baseY - 4) + '" x2="20" y2="' + (baseY + 4) + '" stroke="#64748b" stroke-width="0.5"/>';
+  svg += '<line x1="' + (20 + totalW) + '" y1="' + (baseY - 4) + '" x2="' + (20 + totalW) + '" y2="' + (baseY + 4) + '" stroke="#64748b" stroke-width="0.5"/>';
+  svg += '<text x="' + (20 + totalW/2) + '" y="' + (baseY + 14) + '" fill="#64748b" font-size="9" text-anchor="middle" font-family="sans-serif">Total: ' + totalLen + '"</text>';
+
+  svg += '<text x="20" y="16" fill="#94a3b8" font-size="9" font-weight="600" font-family="sans-serif">PLAN VIEW</text>';
+  svg += '</svg>';
+
+  pEl.innerHTML = svg;
+}
+
+// --- Save / Load runs ---
+function saveRun() {
+  const name = doc.getElementById('runName').value.trim();
+  if (!name) { alert('Please enter a name for this run.'); return; }
+  if (pieces.length === 0) { alert('Add at least one piece first.'); return; }
+
+  const run = {
+    name: name,
+    pieces: JSON.parse(JSON.stringify(pieces)),
+    date: new Date().toISOString()
+  };
+
+  runs.push(run);
+  saveRuns();
+  doc.getElementById('runName').value = '';
+  renderSavedList();
+  alert('Saved: "' + name + '" (' + pieces.length + ' piece(s))');
+}
+
+function openRun(idx) {
+  const run = runs[idx];
+  if (!run) return;
+  pieces = JSON.parse(JSON.stringify(run.pieces));
+  selIdx = -1;
+  // Switch to build tab
+  switchTab('tabBuild');
+  render();
+}
+
+function deleteRun(idx) {
+  if (!confirm('Delete "' + runs[idx].name + '"?')) return;
+  runs.splice(idx, 1);
+  saveRuns();
+  renderSavedList();
+  renderCutList(null);
+}
+
+function renderSavedList() {
+  const list = doc.getElementById('savedList');
+  const empty = doc.getElementById('savedEmpty');
+  list.innerHTML = '';
+
+  if (runs.length === 0) {
+    list.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+
+  list.style.display = 'block';
+  empty.style.display = 'none';
+
+  for (let i = 0; i < runs.length; i++) {
+    const r = runs[i];
+    const d = new Date(r.date);
+    const dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const li = doc.createElement('li');
+    li.className = 'saved-item';
+    li.innerHTML =
+      '<div><div class="name">' + r.name + '</div><div class="meta">' + r.pieces.length + ' piece(s) — ' + dateStr + '</div></div>' +
+      '<div class="actions">' +
+        '<button class="small secondary" onclick="openRun(' + i + ')">Open</button>' +
+        '<button class="small primary" onclick="showCutList(' + i + ')">Cut List</button>' +
+        '<button class="small secondary" style="color:#fca5a5;background:#7f1d1d;" onclick="deleteRun(' + i + ')">Del</button>' +
+      '</div>';
+    list.appendChild(li);
+  }
+}
+
+// --- Cut list ---
+function showCutList(runIdx) {
+  if (runIdx === null || runIdx >= runs.length) return;
+  renderCutList(runs[runIdx]);
+  switchTab('tabCutlist');
+}
+
+function renderCutList(run) {
+  const container = doc.getElementById('cutlistContent');
+
+  if (!run || !run.pieces || run.pieces.length === 0) {
+    container.innerHTML = '<div class="info-box">No run selected</div>';
+    return;
+  }
+
+  const pcs = run.pieces;
+  let html = '<h2 style="font-size:15px;margin-bottom:8px;">' + run.name + '</h2>';
+  html += '<ul class="cut-list">';
+
+  for (let i = 0; i < pcs.length; i++) {
+    const p = pcs[i];
+    const label = getLabel(i);
+    html += '<li class="cut-item">' +
+      '<span class="cut-label">' + label + '</span>' +
+      '<span class="cut-dims">' + p.w + '"/' + p.h + '"-' + p.l + '"</span>' +
+      '</li>';
+  }
+
+  html += '</ul>';
+
+  const totalLen = pcs.reduce((s, p) => s + p.l, 0);
+  html += '<div class="cut-total"><span>' + pcs.length + '</span> piece(s), <span>' + totalLen + '"</span> total length</div>';
+
+  container.innerHTML = html;
+}
+
+// --- Tabs ---
+function switchTab(tabId) {
+  const contents = doc.querySelectorAll('.tab-content');
+  contents.forEach(el => {
+    el.classList.remove('active');
+    if (el.id === tabId) el.classList.add('active');
+  });
+  const bar = doc.querySelector('.tab-bar');
+  if (bar) {
+    const btns = bar.querySelectorAll('.tab-btn');
+    btns.forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-target') === tabId) btn.classList.add('active');
+    });
+  }
+}
+
+// --- Init ---
+doc.getElementById('addBtn').addEventListener('click', addPiece);
+doc.getElementById('clearBtn').addEventListener('click', clearAll);
+doc.getElementById('saveBtn').addEventListener('click', saveRun);
+
+// Build tab bar
+(function() {
+  const tabBar = doc.createElement('div');
+  tabBar.className = 'tab-bar';
+  tabBar.innerHTML =
+    '<button class="tab-btn active" data-target="tabBuild">Build</button>' +
+    '<button class="tab-btn" data-target="tabSaved">Saved Runs (' + runs.length + ')</button>' +
+    '<button class="tab-btn" data-target="tabCutlist">Cut List</button>';
+
+  // Insert tab bar after subtitle
+  const subtitle = doc.querySelector('p.subtitle');
+  subtitle.parentNode.insertBefore(tabBar, subtitle.nextSibling);
+
+  tabBar.addEventListener('click', function(e) {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const target = btn.getAttribute('data-target');
+    switchTab(target);
+    if (target === 'tabSaved') {
+      renderSavedList();
+    }
+  });
+})();
+
+// Update tab count on save
+const origSaveRun = saveRun;
+saveRun = function() {
+  origSaveRun();
+  const btns = doc.querySelectorAll('.tab-btn');
+  for (let i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute('data-target') === 'tabSaved') {
+      btns[i].textContent = 'Saved Runs (' + runs.length + ')';
+      break;
+    }
+  }
+};
+
+render();
+renderSavedList();
+</script>
+</body>
+</html>

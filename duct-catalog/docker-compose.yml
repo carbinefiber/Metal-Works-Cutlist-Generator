@@ -1,0 +1,7 @@
+services:
+  duct-catalog:
+    build: .
+    container_name: duct-catalog
+    ports:
+      - "9092:80"
+    restart: unless-stopped
