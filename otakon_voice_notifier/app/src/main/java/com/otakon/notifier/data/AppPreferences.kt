@@ -26,12 +26,10 @@ class AppPreferences(private val context: Context) {
         private const val KEY_BT_CONNECTED = "is_bt_connected"
         private const val KEY_VOICEBOX_URL = "voicebox_url"
         private const val KEY_OUTPUT_SOURCE = "output_source"
-        private const val KEY_OMV_SERVER = "omv_server"
-        private const val KEY_OMV_PAGE = "omv_page"
-        private const val KEY_OMV_CATEGORY = "omv_category"
+        private const val KEY_DSH_SERVER = "dsh_server"
+        private const val KEY_POLLING_INTERVAL = "polling_interval_minutes"
         private const val NOTIFIED_PREFIX = "notified_"
         private const val NOTIFIED_DATE_PREFIX = "notified_date_"
-        private const val OMV_NOTIFIED_PREFIX = "omv_notified_"
     }
 
     fun isMuted(): Boolean {
@@ -120,48 +118,41 @@ class AppPreferences(private val context: Context) {
         preferences.edit { putBoolean(KEY_BT_CONNECTED, connected) }
     }
 
-    fun getOmvServer(): String {
-        return preferences.getString(KEY_OMV_SERVER, "192.168.1.34") ?: "192.168.1.34"
+    fun getDshServer(): String {
+        return preferences.getString(KEY_DSH_SERVER, "100.123.174.17") ?: "100.123.174.17"
     }
 
-    fun setOmvServer(server: String) {
-        preferences.edit { putString(KEY_OMV_SERVER, server) }
+    fun setDshServer(server: String) {
+        preferences.edit { putString(KEY_DSH_SERVER, server) }
     }
 
-    fun getOmvPage(): Int {
-        return preferences.getInt(KEY_OMV_PAGE, 1)
+    fun getPollingInterval(): Int {
+        return preferences.getInt(KEY_POLLING_INTERVAL, 15) // default 15 minutes
     }
 
-    fun setOmvPage(page: Int) {
-        preferences.edit { putInt(KEY_OMV_PAGE, page) }
+    fun setPollingInterval(minutes: Int) {
+        preferences.edit { putInt(KEY_POLLING_INTERVAL, minutes) }
+        Log.d(TAG, "Polling interval set to ${minutes} minutes")
     }
 
-    fun getOmvCategory(): String {
-        return preferences.getString(KEY_OMV_CATEGORY, "ongoing_clipboard.txt") ?: "ongoing_clipboard.txt"
-    }
-
-    fun setOmvCategory(category: String) {
-        preferences.edit { putString(KEY_OMV_CATEGORY, category) }
-    }
-
-    fun wasNotifiedOmv(taskId: String): Boolean {
+    fun wasNotifiedDsh(taskId: String): Boolean {
         val today = getTodayDateString()
-        val dateKey = OMV_NOTIFIED_PREFIX + taskId
+        val dateKey = "dsh_notified_date_" + taskId.hashCode()
         val lastDate = preferences.getString(dateKey, "")
-        val notifiedKey = "omv_notified_" + taskId.hashCode()
+        val notifiedKey = "dsh_notified_" + taskId.hashCode()
         val isNotified = preferences.getBoolean(notifiedKey, false)
         return isNotified && lastDate == today
     }
 
-    fun markNotifiedOmv(taskId: String) {
+    fun markNotifiedDsh(taskId: String) {
         val today = getTodayDateString()
-        val dateKey = OMV_NOTIFIED_PREFIX + taskId
-        val notifiedKey = "omv_notified_" + taskId.hashCode()
+        val dateKey = "dsh_notified_date_" + taskId.hashCode()
+        val notifiedKey = "dsh_notified_" + taskId.hashCode()
         preferences.edit {
             putBoolean(notifiedKey, true)
             putString(dateKey, today)
         }
-        Log.d(TAG, "Marked OMV task $taskId as notified for today")
+        Log.d(TAG, "Marked Dsh task $taskId as notified for today")
     }
 
     private fun getTodayDateString(): String {

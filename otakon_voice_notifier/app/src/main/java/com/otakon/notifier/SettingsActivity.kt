@@ -5,7 +5,6 @@ import android.content.Intent
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
-import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.View
 import android.widget.AdapterView
@@ -16,7 +15,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.otakon.notifier.data.AppPreferences
-import com.otakon.notifier.service.OMVTaskSync
+import com.otakon.notifier.service.DshTaskSync
 
 private const val TAG = "SettingsActivity"
 
@@ -27,13 +26,11 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var btnBack: Button
     private lateinit var btnSaveUrl: Button
     private lateinit var spinnerOutputSource: Spinner
-    private lateinit var etOmvServer: EditText
-    private lateinit var btnSaveOmvServer: Button
-    private lateinit var etOmvPage: EditText
-    private lateinit var btnSaveOmvPage: Button
-    private lateinit var etOmvCategory: EditText
-    private lateinit var btnSaveOmvCategory: Button
-    private lateinit var btnTestOmvConnection: Button
+    private lateinit var etDshServer: EditText
+    private lateinit var btnSaveDshServer: Button
+    private lateinit var btnTestDshConnection: Button
+    private lateinit var etPollingInterval: EditText
+    private lateinit var btnSavePollingInterval: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,19 +43,16 @@ class SettingsActivity : AppCompatActivity() {
         btnBack = findViewById(R.id.btnBack)
         btnSaveUrl = findViewById(R.id.btnSaveUrl)
         spinnerOutputSource = findViewById(R.id.spinnerOutputSource)
-        etOmvServer = findViewById(R.id.etOmvServer)
-        btnSaveOmvServer = findViewById(R.id.btnSaveOmvServer)
-        etOmvPage = findViewById(R.id.etOmvPage)
-        btnSaveOmvPage = findViewById(R.id.btnSaveOmvPage)
-        etOmvCategory = findViewById(R.id.etOmvCategory)
-        btnSaveOmvCategory = findViewById(R.id.btnSaveOmvCategory)
-        btnTestOmvConnection = findViewById(R.id.btnTestOmvConnection)
+        etDshServer = findViewById(R.id.etDshServer)
+        btnSaveDshServer = findViewById(R.id.btnSaveDshServer)
+        btnTestDshConnection = findViewById(R.id.btnTestDshConnection)
+        etPollingInterval = findViewById(R.id.etPollingInterval)
+        btnSavePollingInterval = findViewById(R.id.btnSavePollingInterval)
 
         // Load current settings
         etVoiceboxUrl.setText(preferences.getVoiceBoxUrl())
-        etOmvServer.setText(preferences.getOmvServer())
-        etOmvPage.setText(preferences.getOmvPage().toString())
-        etOmvCategory.setText(preferences.getOmvCategory())
+        etDshServer.setText(preferences.getDshServer())
+        etPollingInterval.setText(preferences.getPollingInterval().toString())
 
         // Setup output source spinner
         val outputSource = preferences.getOutputSource()
@@ -115,81 +109,72 @@ class SettingsActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // ─── OMV Task Manager Save Buttons ───────────────────────────
-
-        btnSaveOmvServer.setOnClickListener {
-            val server = etOmvServer.text.toString().trim()
+        // Dsh Todo App Save Button
+        btnSaveDshServer.setOnClickListener {
+            val server = etDshServer.text.toString().trim()
             if (server.isNotEmpty()) {
-                preferences.setOmvServer(server)
-                Log.d(TAG, "OMV server saved: $server")
-                etOmvServer.error = null
+                preferences.setDshServer(server)
+                Log.d(TAG, "Dsh server saved: $server")
+                etDshServer.error = null
             } else {
-                etOmvServer.error = "Server address cannot be empty"
+                etDshServer.error = "Server address cannot be empty"
             }
         }
 
-        btnSaveOmvPage.setOnClickListener {
-            val page = etOmvPage.text.toString().trim()
-            if (page.isNotEmpty()) {
-                try {
-                    val pageNum = page.toInt()
-                    preferences.setOmvPage(pageNum)
-                    Log.d(TAG, "OMV page saved: $pageNum")
-                    etOmvPage.error = null
-                } catch (e: NumberFormatException) {
-                    etOmvPage.error = "Must be a number"
-                }
-            } else {
-                etOmvPage.error = "Page cannot be empty"
-            }
-        }
-
-        btnSaveOmvCategory.setOnClickListener {
-            val category = etOmvCategory.text.toString().trim()
-            if (category.isNotEmpty()) {
-                preferences.setOmvCategory(category)
-                Log.d(TAG, "OMV category saved: $category")
-                etOmvCategory.error = null
-            } else {
-                etOmvCategory.error = "Category cannot be empty"
-            }
-        }
-
-        btnTestOmvConnection.setOnClickListener {
-            val server = preferences.getOmvServer()
-            val page = preferences.getOmvPage()
+        btnTestDshConnection.setOnClickListener {
+            val server = preferences.getDshServer()
             if (server.isBlank()) {
-                Log.w(TAG, "OMV server not configured")
+                Log.w(TAG, "Dsh server not configured")
                 return@setOnClickListener
             }
 
-            btnTestOmvConnection.isEnabled = false
-            btnTestOmvConnection.text = "Testing..."
+            btnTestDshConnection.isEnabled = false
+            btnTestDshConnection.text = "Testing..."
 
-            // Run test in background
             Thread({
                 try {
-                    val response = OMVTaskSync.fetchCategoriesForTest(server, page)
+                    val response = DshTaskSync.fetchAllTasks(this@SettingsActivity, server)
                     val isOk = response.startsWith("OK")
                     runOnUiThread {
-                        btnTestOmvConnection.isEnabled = true
-                        btnTestOmvConnection.text = "Test Connection"
+                        btnTestDshConnection.isEnabled = true
+                        btnTestDshConnection.text = "Test Connection"
                         if (isOk) {
-                            Log.d(TAG, "OMV connection successful")
-                            btnTestOmvConnection.setBackgroundColor(0xFFA6E3A1.toInt())
+                            Log.d(TAG, "Dsh connection successful")
+                            btnTestDshConnection.setBackgroundColor(0xFFA6E3A1.toInt())
                         } else {
-                            Log.w(TAG, "OMV connection failed: $response")
-                            btnTestOmvConnection.setBackgroundColor(0xFFFABD2B.toInt())
+                            Log.w(TAG, "Dsh connection failed: $response")
+                            btnTestDshConnection.setBackgroundColor(0xFFFABD2B.toInt())
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "OMV connection error: ${e.message}", e)
+                    Log.e(TAG, "Dsh connection error: ${e.message}", e)
                     runOnUiThread {
-                        btnTestOmvConnection.isEnabled = true
-                        btnTestOmvConnection.text = "Test Connection"
+                        btnTestDshConnection.isEnabled = true
+                        btnTestDshConnection.text = "Test Connection"
                     }
                 }
             }).start()
+        }
+
+        // Polling Interval
+        btnSavePollingInterval.setOnClickListener {
+            val interval = etPollingInterval.text.toString().trim()
+            if (interval.isNotEmpty()) {
+                try {
+                    val minutes = interval.toInt()
+                    if (minutes < 5) {
+                        etPollingInterval.error = "Minimum 5 minutes"
+                        return@setOnClickListener
+                    }
+                    preferences.setPollingInterval(minutes)
+                    Log.d(TAG, "Polling interval saved: $minutes minutes")
+                    etPollingInterval.error = null
+                } catch (e: NumberFormatException) {
+                    etPollingInterval.error = "Must be a number"
+                }
+            } else {
+                etPollingInterval.error = "Interval cannot be empty"
+            }
         }
     }
 

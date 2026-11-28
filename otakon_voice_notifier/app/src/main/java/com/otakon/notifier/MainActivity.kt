@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.otakon.notifier.data.*
 import com.otakon.notifier.service.PollingService
+import com.otakon.notifier.service.PollingWorker
 import com.otakon.notifier.viewmodel.MainViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.launch
@@ -77,8 +78,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lastCheckText: TextView
     private lateinit var btnSettings: Button
     private lateinit var btnTestVoice: Button
-    private lateinit var btnSyncOmv: Button
-    private var tasks: List<Task> = emptyList()
+    private lateinit var btnPoll: Button
+    private lateinit var btnSyncNow: Button
+
+    // Countdown management
+    private val countdownViews = mutableMapOf<Long, TextView>()
+    private val countdownRunnables = mutableMapOf<Long, Runnable>()
 
     private var pollingService: PollingService? = null
 
@@ -112,12 +117,6 @@ class MainActivity : AppCompatActivity() {
         
         setContentView(R.layout.activity_main)
         writeDebugLog("setContentView done")
-        
-        // Force red background for visibility
-        val root = findViewById<View>(android.R.id.content)
-        root.setBackgroundColor(0xFFFF0000.toInt())
-        Log.d(TAG, "onCreate: red bg forced")
-        writeDebugLog("red bg forced")
 
         // ── Initialize dependencies ──
         try {
@@ -207,7 +206,8 @@ class MainActivity : AppCompatActivity() {
         lastCheckText = findViewById(R.id.lastCheckText)
         btnSettings = findViewById(R.id.btnSettings)
         btnTestVoice = findViewById(R.id.btnTestVoicebox)
-        btnSyncOmv = findViewById(R.id.btnSyncOmv)
+        btnPoll = findViewById(R.id.btnPoll)
+        btnSyncNow = findViewById(R.id.btnSyncNow)
         Log.d(TAG, "UI refs bound")
     }
 
@@ -234,23 +234,22 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        btnSyncOmv.setOnClickListener {
-            Log.d(TAG, "Sync OMV button pressed")
-            btnSyncOmv.isEnabled = false
-            btnSyncOmv.text = "⏳ Syncing..."
-            handler.post {
-                btnSyncOmv.setBackgroundColor(0xFF5B7FFF.toInt())
-            }
-            viewModel?.syncOmvTasks { result ->
-                handler.post {
-                    btnSyncOmv.isEnabled = true
-                    btnSyncOmv.text = "🔄 Sync OMV Tasks"
-                    btnSyncOmv.setBackgroundColor(0xFF5B7FFF.toInt())
-                    lastCheckText.text = "Sync: $result"
-                    Log.d(TAG, "Sync result: $result")
-                    Toast.makeText(this, result, Toast.LENGTH_LONG).show()
-                }
-            }
+        btnPoll.setOnClickListener {
+            Log.d(TAG, "Poll button pressed")
+            PollingWorker.triggerPoll(this)
+            btnPoll.text = "⏳ Polling..."
+            btnPoll.isEnabled = false
+            handler.postDelayed({
+                btnPoll.text = "🔔 Poll"
+                btnPoll.isEnabled = true
+            }, 3000)
+            Toast.makeText(this, "Poll triggered", Toast.LENGTH_SHORT).show()
+        }
+
+        btnSyncNow.setOnClickListener {
+            Log.d(TAG, "Sync button pressed")
+            viewModel?.syncNow()
+            Toast.makeText(this, "Syncing tasks...", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -271,6 +270,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        // Cancel all countdowns
+        for (entry in countdownRunnables.entries) {
+            handler.removeCallbacks(entry.value)
+        }
+        countdownViews.clear()
+        countdownRunnables.clear()
+        
         currentPlayer?.stop()
         currentPlayer?.release()
         handler.removeCallbacksAndMessages(null)
@@ -303,7 +309,6 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                     lastCheckText.text = "Last check: ${getCurrentTime()}"
-                    tasks = newTasks
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to fetch tasks", e)
@@ -326,52 +331,149 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun addTaskView(task: Task) {
+        // Cancel any existing countdown for this task
+        countdownRunnables[task.id]?.let {
+            handler.removeCallbacks(it)
+            countdownRunnables.remove(task.id)
+        }
+
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(12, 10, 12, 10)
+            setPadding(12, 12, 12, 12)
             setBackgroundColor(0xFF28283E.toInt())
+            setPadding(16, 16, 16, 16)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = resources.getDimensionPixelSize(android.R.dimen.notification_large_icon_height) / 4
+                topMargin = 8
+                bottomMargin = 8
             }
+            this.tag = task
         }
 
         val title = TextView(this).apply {
             text = task.title
             setTextColor(0xFFCDD6F4.toInt())
-            textSize = 14f
-            setPadding(0, 0, 0, 4)
+            textSize = 16f
+            setPadding(0, 0, 0, 8)
         }
         row.addView(title)
+
+        // Deadline + countdown line (keep reference for live update)
+        var countdownTv: TextView? = null
+        if (!task.dueTime.isNullOrEmpty()) {
+            countdownTv = TextView(this).apply {
+                text = "⏰ ${task.dueTime}  →  ${formatCountdown(task.dueTime)}"
+                setTextColor(0xFFFFFFFF.toInt())
+                textSize = 14f
+                setPadding(0, 4, 0, 4)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+            row.addView(countdownTv)
+        }
 
         if (!task.description.isNullOrEmpty()) {
             val desc = TextView(this).apply {
                 text = task.description
-                setTextColor(0xFF6C7086.toInt())
-                textSize = 12f
+                setTextColor(0xFF89B4FA.toInt())
+                textSize = 13f
                 setPadding(0, 0, 0, 8)
             }
             row.addView(desc)
         }
 
+        // Live countdown updater
+        if (countdownTv != null && !task.dueTime.isNullOrEmpty()) {
+            val updater = object : Runnable {
+                override fun run() {
+                    countdownTv?.text = "⏰ ${task.dueTime}  →  ${formatCountdown(task.dueTime)}"
+                    handler.postDelayed(this, 1000)
+                }
+            }
+            countdownRunnables[task.id] = updater
+            countdownViews[task.id] = countdownTv
+            handler.postDelayed(updater, 0)
+        }
+
         val speakBtn = Button(this).apply {
-            text = "🔊 Speak (disabled)"
-            setTextColor(0xFF6C7086.toInt())
-            setBackgroundColor(0xFF28283E.toInt())
-            textSize = 12f
+            text = "🔊 Speak"
+            setTextColor(0xFFCDD6F4.toInt())
+            setBackgroundColor(0xFF4A4E69.toInt())
+            textSize = 13f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                setMargins(0, 6, 0, 0)
+                setMargins(0, 8, 0, 0)
+            }
+            setOnClickListener {
+                val row = this@apply.parent as? LinearLayout
+                val task = row?.tag as? Task
+                if (task != null) {
+                    speakTask(task, this)
+                }
             }
         }
-        speakBtn.isEnabled = false
         row.addView(speakBtn)
 
         tasksContainer.addView(row)
+    }
+
+    /**
+     * Formats a countdown string from a deadline.
+     * Returns strings like "in 3d 22h", "in 15m", "in 2s", "now", or "expired".
+     */
+    private fun formatCountdown(deadline: String): String {
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.getDefault())
+            val dueDate = sdf.parse(deadline) ?: return "error"
+            val now = Date()
+            
+            if (dueDate.before(now)) {
+                val diff = now.time - dueDate.time
+                val minutesAgo = diff / 60000
+                if (minutesAgo < 60) "expired ${minutesAgo}m ago"
+                else "expired ${minutesAgo / 60}h ago"
+            } else {
+                val diff = dueDate.time - now.time
+                val totalSeconds = diff / 1000
+                val totalMinutes = diff / 60000
+                val totalHours = diff / 3600000
+                val days = totalSeconds / 86400
+                val hours = (totalSeconds % 86400) / 3600
+                val minutes = (totalSeconds % 3600) / 60
+                val seconds = totalSeconds % 60
+                
+                when {
+                    days > 0 -> "in ${days}d ${hours}h"
+                    hours > 0 -> "in ${hours}h ${minutes}m"
+                    minutes > 0 -> "in ${minutes}m"
+                    else -> "in ${seconds}s"
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to format countdown: $deadline", e)
+            "unknown"
+        }
+    }
+
+    private fun speakTask(task: Task, btn: Button) {
+        if (isMuted) {
+            Toast.makeText(this, "Muted", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        val voiceText = "New task: ${task.title}"
+        viewModel?.playVoiceBox(voiceText) { success, msg ->
+            handler.post {
+                if (success) {
+                    Toast.makeText(this, "Speaking: $msg", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Speak failed: $msg", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun playVoiceBox(text: String) {

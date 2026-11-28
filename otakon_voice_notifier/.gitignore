@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+local.properties
+build/
+
+# Android Studio
+app/.gradle/
+app/build/
+app/generated/
+app/captures/
+app/outputs/
+app/debug/app.apk
+app/release/app.apk
+
+# IDE
+.idea/
+*.iml
+
+# Generated KSP
+app/build/generated/
+app/build/kspCaches/
+
+# Build artifacts
+*.apk
+*.aab
+
+# Server
+server/
+
+# Native libs
+**/lib/
+**/*.so
+
+# Temporary
+*.swp
+*.swo
+*~

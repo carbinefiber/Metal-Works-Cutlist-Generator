@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
  * Local Room database for task storage.
  * Single table: tasks (version 1).
  */
-@Database(entities = [TaskEntity::class], version = 1, exportSchema = false)
+@Database(entities = [TaskEntity::class], version = 3, exportSchema = false)
 abstract class OtakonDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
 

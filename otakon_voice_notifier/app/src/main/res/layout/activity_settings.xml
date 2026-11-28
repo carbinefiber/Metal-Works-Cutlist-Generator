@@ -147,12 +147,12 @@
                     android:layout_marginTop="8dp" />
             </LinearLayout>
 
-            <!-- OMV Task Manager Section -->
+            <!-- Dsh Todo App Section -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="OMV TASK MANAGER SYNC"
-                android:textColor="#F9E2AF"
+                android:text="DSH TODO APP SYNC"
+                android:textColor="#F38BA8"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
@@ -173,26 +173,26 @@
                     android:textSize="13sp" />
 
                 <EditText
-                    android:id="@+id/etOmvServer"
+                    android:id="@+id/etDshServer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="192.168.1.34"
+                    android:hint="100.123.174.17"
                     android:textColor="#F5C2E7"
                     android:textSize="14sp"
                     android:inputType="text"
                     android:layout_marginTop="8dp"
-                    android:backgroundTint="#F9E2AF" />
+                    android:backgroundTint="#F38BA8" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Enter the IP address of your OMV NAS (without :8080 port — that's added automatically)."
+                    android:text="Enter the IP address of your Dsh Todo App server (Dsh container port 3471). Default tasks will be synced for voice reminders."
                     android:textColor="#6C7086"
                     android:textSize="11sp"
                     android:layout_marginTop="8dp" />
 
                 <Button
-                    android:id="@+id/btnSaveOmvServer"
+                    android:id="@+id/btnSaveDshServer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="💾 Save Server"
@@ -208,100 +208,10 @@
                 android:orientation="vertical"
                 android:background="#313244"
                 android:padding="16dp"
-                android:layout_marginBottom="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Page ID"
-                    android:textColor="#CDD6F4"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/etOmvPage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="1"
-                    android:textColor="#F5C2E7"
-                    android:textSize="14sp"
-                    android:inputType="number"
-                    android:layout_marginTop="8dp"
-                    android:backgroundTint="#F9E2AF" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="The page number in OMV task manager to read tasks from."
-                    android:textColor="#6C7086"
-                    android:textSize="11sp"
-                    android:layout_marginTop="8dp" />
-
-                <Button
-                    android:id="@+id/btnSaveOmvPage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="💾 Save Page"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#40A02B"
-                    android:layout_marginTop="16dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="#313244"
-                android:padding="16dp"
-                android:layout_marginBottom="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Default Category (filename)"
-                    android:textColor="#CDD6F4"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/etOmvCategory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="ongoing_clipboard.txt"
-                    android:textColor="#F5C2E7"
-                    android:textSize="14sp"
-                    android:inputType="text"
-                    android:layout_marginTop="8dp"
-                    android:backgroundTint="#F9E2AF" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Category filename for new tasks added from this app."
-                    android:textColor="#6C7086"
-                    android:textSize="11sp"
-                    android:layout_marginTop="8dp" />
-
-                <Button
-                    android:id="@+id/btnSaveOmvCategory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="💾 Save Category"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#40A02B"
-                    android:layout_marginTop="16dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="#313244"
-                android:padding="16dp"
                 android:layout_marginBottom="24dp">
 
                 <Button
-                    android:id="@+id/btnTestOmvConnection"
+                    android:id="@+id/btnTestDshConnection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="🔗 Test Connection"
@@ -313,9 +223,55 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="When enabled, Otakon will check for tasks with deadlines on the OMV server every 15 minutes and speak them aloud if they're due."
+                    android:text="When enabled, Otakon will check for Dsh tasks with deadlines every 15 minutes and speak them aloud if they're due."
                     android:textColor="#6C7086"
                     android:textSize="11sp"
+                    android:layout_marginTop="16dp" />
+            </LinearLayout>
+
+            <!-- Polling Interval Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#313244"
+                android:padding="16dp"
+                android:layout_marginBottom="24dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Polling Interval (minutes)"
+                    android:textColor="#CDD6F4"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etPollingInterval"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="15"
+                    android:textColor="#F5C2E7"
+                    android:textSize="14sp"
+                    android:inputType="number"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#94E2D5" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="How often the app checks for new Dsh tasks. Minimum 5 minutes. Requires app restart to take effect."
+                    android:textColor="#6C7086"
+                    android:textSize="11sp"
+                    android:layout_marginTop="8dp" />
+
+                <Button
+                    android:id="@+id/btnSavePollingInterval"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="💾 Save Interval"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#40A02B"
                     android:layout_marginTop="16dp" />
             </LinearLayout>
 
@@ -372,9 +328,36 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="About"
-                android:textColor="#6C7086"
-                android:textSize="12sp" />
+                android:text="ABOUT"
+                android:textColor="#CDD6F4"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#313244"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Otakon Notifier v1.0"
+                    android:textColor="#A6E3A1"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Voice reminders for your Dsh Todo tasks. Built with ❤️ for the Otakon community."
+                    android:textColor="#6C7086"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

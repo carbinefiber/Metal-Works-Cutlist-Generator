@@ -96,44 +96,4 @@ class TaskRepository(private val dao: TaskDao) {
         }
     }
 
-    /**
-     * Sync OMV tasks (with deadlines) into local Room DB pending tasks.
-     * Removes existing OMV-prefixed tasks first, then inserts fresh ones.
-     */
-    suspend fun syncOmvTasks(context: android.content.Context): String {
-        val omvTasks = com.otakon.notifier.service.OMVTaskSync.getDueTasks(context)
-        if (omvTasks.isEmpty()) {
-            return "No OMV tasks with deadlines found"
-        }
-
-        val importPrefix = "OMV: "
-
-        // Clear existing OMV tasks from pending
-        val existingPending = dao.getPendingTasks().first()
-        for (entity in existingPending) {
-            if (entity.text.startsWith(importPrefix)) {
-                dao.deleteTask(entity.id)
-            }
-        }
-
-        // Insert OMV tasks into Room DB as pending
-        for (omvTask in omvTasks) {
-            dao.insertTask(
-                TaskEntity(
-                    id = System.currentTimeMillis() + System.nanoTime().toInt(),
-                    text = importPrefix + omvTask.text,
-                    description = omvTask.description?.let { "Due: ${omvTask.deadline} - $it" }
-                        ?: "Due: ${omvTask.deadline}",
-                    deadline = null,
-                    categoryId = null,
-                    done = false,
-                    notified = false
-                )
-            )
-            Log.d("TaskRepository", "Synced OMV task to pending: ${omvTask.text}")
-        }
-
-        val count = omvTasks.size
-        return "Synced $count OMV task(s) to pending"
-    }
 }

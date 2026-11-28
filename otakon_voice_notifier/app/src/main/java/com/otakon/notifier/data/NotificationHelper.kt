@@ -58,12 +58,13 @@ object NotificationHelperUtils {
         val briefChannel = NotificationChannel(
             CHANNEL_ID_BRIEF,
             "Brief Notifications",
-            android.app.NotificationManager.IMPORTANCE_LOW
+            android.app.NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Brief notifications without sound"
-            setShowBadge(false)
-            setSound(null, null)
-            setVibrationPattern(longArrayOf(0))
+            description = "Task notifications with sound and vibration"
+            setShowBadge(true)
+            enableVibration(true)
+            enableLights(true)
+            vibrationPattern = longArrayOf(0, 500, 500, 500)
         }
 
         notificationManager.createNotificationChannel(remindersChannel)
@@ -139,6 +140,11 @@ object NotificationHelperUtils {
     }
 
     fun showBriefTaskNotification(context: Context, title: String) {
+        if (!isNotificationPermissionGranted(context)) {
+            Log.w(TAG, "NOTIFICATION PERMISSION DENIED — cannot show notification: $title")
+            return
+        }
+
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -151,7 +157,9 @@ object NotificationHelperUtils {
             .setContentTitle("Reminder: $title")
             .setContentText("You have an upcoming task")
             .setSmallIcon(R.drawable.ic_notification)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setSound(Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioManager.STREAM_NOTIFICATION)
+            .setVibrate(longArrayOf(0, 500, 500, 500))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

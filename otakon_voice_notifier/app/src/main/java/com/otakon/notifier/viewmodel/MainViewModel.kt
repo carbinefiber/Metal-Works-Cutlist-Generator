@@ -6,11 +6,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.otakon.notifier.data.*
-import com.otakon.notifier.service.OMVTaskSync
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.update
+import java.io.File
 
 /**
  * Main ViewModel for the merged Otakon Notifier + Task Manager app.
@@ -26,20 +30,9 @@ class MainViewModel(private val context: Context) : ViewModel() {
     private val database: OtakonDatabase = OtakonDatabase.getInstance(context)
     private val taskDao: TaskDao = database.taskDao()
 
-    val pendingTasks: Flow<List<Task>> = taskDao.getPendingTasks()
-        .map { entities ->
-            entities.map { e ->
-                Task(
-                    id = e.id,
-                    title = e.text,
-                    description = e.description.ifBlank { null },
-                    dueTime = e.deadline,
-                    priority = 0,
-                    status = "pending",
-                    categoryId = e.categoryId
-                )
-            }
-        }
+    private val _pendingTasks = MutableSharedFlow<List<Task>>(extraBufferCapacity = 10)
+
+    val pendingTasks: Flow<List<Task>> = _pendingTasks
 
     val doneTasks: Flow<List<Task>> = taskDao.getDoneTasks()
         .map { entities ->
@@ -55,6 +48,51 @@ class MainViewModel(private val context: Context) : ViewModel() {
                 )
             }
         }
+
+    init {
+        // Initial load from Room
+        viewModelScope.launch {
+            try {
+                val entities = taskDao.getPendingTasks().firstOrNull() ?: emptyList()
+                val tasks = entities.map { e ->
+                    Task(
+                        id = e.id,
+                        title = e.text,
+                        description = e.description.ifBlank { null },
+                        dueTime = e.deadline,
+                        priority = 0,
+                        status = "pending",
+                        categoryId = e.categoryId
+                    )
+                }
+                Log.d(TAG, "Initial pending tasks: ${tasks.size}")
+                if (_pendingTasks.tryEmit(tasks)) {
+                    Log.d(TAG, "Emitted initial tasks to Flow")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Initial load failed: ${e.message}", e)
+            }
+        }
+
+        // Watch Room DB for changes
+        viewModelScope.launch {
+            taskDao.getPendingTasks().collect { entities ->
+                val tasks = entities.map { e ->
+                    Task(
+                        id = e.id,
+                        title = e.text,
+                        description = e.description.ifBlank { null },
+                        dueTime = e.deadline,
+                        priority = 0,
+                        status = "pending",
+                        categoryId = e.categoryId
+                    )
+                }
+                Log.d(TAG, "Room change: ${tasks.size} pending tasks")
+                _pendingTasks.tryEmit(tasks)
+            }
+        }
+    }
 
     // ─── Features ──────────────────────────────────────────────────
     private val preferences = AppPreferences(context.applicationContext)
@@ -168,44 +206,68 @@ class MainViewModel(private val context: Context) : ViewModel() {
     }
 
     /**
-     * Sync OMV tasks with deadlines into local pending tasks.
-     * Runs on a background thread, returns result string via callback.
+     * Force re-read Room DB and emit current pending tasks.
+     * Use this after syncing Dsh tasks to refresh the UI.
      */
-    fun syncOmvTasks(onResult: (String) -> Unit) {
+    fun syncNow() {
         viewModelScope.launch {
-            val omvTasks = OMVTaskSync.getDueTasks(context)
-            var result = "No OMV tasks with deadlines found"
-            if (omvTasks.isNotEmpty()) {
-                val importPrefix = "OMV: "
+            try {
+                val entities = taskDao.getPendingTasks().firstOrNull() ?: emptyList()
+                val tasks = entities.map { e ->
+                    Task(
+                        id = e.id,
+                        title = e.text,
+                        description = e.description.ifBlank { null },
+                        dueTime = e.deadline,
+                        priority = 0,
+                        status = "pending",
+                        categoryId = e.categoryId
+                    )
+                }
+                Log.d(TAG, "syncNow: ${tasks.size} pending tasks in Room")
+                _pendingTasks.tryEmit(tasks)
+            } catch (e: Exception) {
+                Log.e(TAG, "syncNow failed: ${e.message}", e)
+            }
+        }
+    }
 
-                // Clear existing OMV tasks from pending
-                val existingPending = taskDao.getPendingTasks().first()
-                for (entity in existingPending) {
-                    if (entity.text.startsWith(importPrefix)) {
-                        taskDao.deleteTask(entity.id)
+    /**
+     * Write Room DB contents to a debug file for inspection.
+     */
+    fun debugTasks() {
+        viewModelScope.launch {
+            try {
+                val all = runBlocking { taskDao.getAllTasks().firstOrNull() ?: emptyList() }
+                val pending = runBlocking { taskDao.getPendingTasks().firstOrNull() ?: emptyList() }
+                val done = runBlocking { taskDao.getDoneTasks().firstOrNull() ?: emptyList() }
+                val msg = buildString {
+                    append("Room DB debug:\n")
+                    append("  All tasks: ${all.size}\n")
+                    append("  Pending: ${pending.size}\n")
+                    append("  Done: ${done.size}\n")
+                    append("  All IDs: ${all.map { it.id }.joinToString(", ")}\n")
+                    append("  Pending IDs: ${pending.map { it.id }.joinToString(", ")}\n")
+                    for (t in all) {
+                        append("    ${t.id} | ${t.text} | done=${t.done} | deadline=${t.deadline}\n")
                     }
                 }
-
-                // Insert OMV tasks into Room DB as pending
-                for (omvTask in omvTasks) {
-                    taskDao.insertTask(
-                        TaskEntity(
-                            id = System.currentTimeMillis() + System.nanoTime().toInt(),
-                            text = importPrefix + omvTask.text,
-                            description = omvTask.description?.let { "Due: ${omvTask.deadline} - $it" }
-                                ?: "Due: ${omvTask.deadline}",
-                            deadline = null,
-                            categoryId = null,
-                            done = false,
-                            notified = false
-                        )
-                    )
-                    Log.d(TAG, "Synced OMV task to pending: ${omvTask.text}")
-                }
-                result = "Synced ${omvTasks.size} OMV task(s) to pending"
+                Log.d(TAG, msg)
+                val file = File(context.filesDir, "debug_tasks.txt")
+                file.writeText(msg)
+            } catch (e: Exception) {
+                Log.e(TAG, "debugTasks failed: ${e.message}", e)
             }
-            Log.d(TAG, "Sync result: $result")
-            onResult(result)
+        }
+    }
+
+    /**
+     * Clear all pending tasks.
+     */
+    fun clearPendingTasks() {
+        viewModelScope.launch {
+            taskDao.clearPendingTasks()
+            Log.d(TAG, "Cleared pending tasks")
         }
     }
 
@@ -260,6 +322,39 @@ class MainViewModel(private val context: Context) : ViewModel() {
 
     fun clearNotificationHistory() {
         preferences.clearNotificationHistory()
+    }
+
+    /**
+     * Check DSH server connectivity by making a test request.
+     */
+    fun fetchDshTasks(onResult: (Boolean, String?) -> Unit) {
+        val server = preferences.getDshServer()
+        if (server.isBlank()) {
+            onResult(false, "No server set")
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val url = "http://$server:3471/api/health"
+                    val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    connection.requestMethod = "GET"
+                    connection.connectTimeout = 5000
+                    connection.readTimeout = 5000
+                    val responseCode = connection.responseCode
+                    connection.disconnect()
+
+                    if (responseCode == 200) {
+                        onResult(true, null)
+                    } else {
+                        onResult(false, "HTTP $responseCode")
+                    }
+                }
+            } catch (e: Exception) {
+                onResult(false, e.message)
+            }
+        }
     }
 
     // ─── Helpers ───────────────────────────────────────────────────
