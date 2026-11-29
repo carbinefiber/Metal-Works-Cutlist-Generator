@@ -13,6 +13,7 @@ const AppState = {
         label: '',
         connectionType: 'flange',
         flangeSize: 1,
+        wallThickness: 0.05, // 16 ga galvanized sheet metal (0.05")
         notes: ''
     },
     cutlist: [],
@@ -236,11 +237,7 @@ const ThreePreview = {
         directionalLight2.position.set(-30, -30, 30);
         scene.add(directionalLight2);
         
-        // Grid helper
-        const gridHelper = new THREE.GridHelper(60, 12, 0xd1d5db, 0xe5e7eb);
-        gridHelper.material.opacity = 0.4;
-        gridHelper.material.transparent = true;
-        scene.add(gridHelper);
+
         
         // Store references
         ThreePreview.scene = scene;
@@ -297,25 +294,68 @@ const ThreePreview = {
         
         try {
             switch (typeId) {
-                case 'rectangular':
-                    // Note: BoxGeometry(x, y, z) = BoxGeometry(width, height, depth)
-                    // dims.W is width (horizontal), dims.H is height (vertical), dims.L is length (depth)
-                    geometry = new THREE.BoxGeometry(dims.W, dims.H, dims.L);
+                case 'rectangular': {
+                    // Hollow rectangular tube — sheet metal duct with thin walls
+                    const wt = dims.wallThickness || 0.05; // wall thickness (0.05" = 16ga)
+                    const outerW = dims.W;
+                    const outerH = dims.H;
+                    const outerL = dims.L;
+
+                    // Inner dimensions (hollow part)
+                    const innerW = Math.max(outerW - 2 * wt, 0);
+                    const innerH = Math.max(outerH - 2 * wt, 0);
+
+                    // Create extruded shape with outer rectangle minus inner rectangle (hole)
+                    const shape = new THREE.Shape();
+                    // Outer rectangle (counter-clockwise = solid)
+                    shape.moveTo(-outerW / 2, -outerH / 2);
+                    shape.lineTo(outerW / 2, -outerH / 2);
+                    shape.lineTo(outerW / 2, outerH / 2);
+                    shape.lineTo(-outerW / 2, outerH / 2);
+                    shape.lineTo(-outerW / 2, -outerH / 2);
+
+                    // Inner rectangle (clockwise = hole)
+                    if (innerW > 0 && innerH > 0) {
+                        const holePath = new THREE.Path();
+                        holePath.moveTo(-innerW / 2, -innerH / 2);
+                        holePath.lineTo(-innerW / 2, innerH / 2);
+                        holePath.lineTo(innerW / 2, innerH / 2);
+                        holePath.lineTo(innerW / 2, -innerH / 2);
+                        holePath.lineTo(-innerW / 2, -innerH / 2);
+                        shape.holes.push(holePath);
+                    }
+
+                    // Extrude along the Length axis (z-axis)
+                    const extrudeSettings = {
+                        steps: 1,
+                        depth: outerL,
+                        bevelEnabled: false
+                    };
+                    const extrudedGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                    geometry = extrudedGeo;
                     geometry.center();
-                    const mat = new THREE.MeshPhongMaterial({ 
-                        color: 0x3b82f6, 
-                        transparent: true, 
-                        opacity: 0.75,
+
+                    const mat = new THREE.MeshPhongMaterial({
+                        color: 0x3b82f6,
+                        transparent: true,
+                        opacity: 0.6,
                         side: THREE.DoubleSide,
-                        shininess: 50
+                        shininess: 50,
+                        depthWrite: false
                     });
                     mesh = new THREE.Mesh(geometry, mat);
+
+                    // Wireframe edges for structural outline
                     const edges = new THREE.EdgesGeometry(geometry);
-                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x1d4ed8, linewidth: 2 }));
+                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
+                        color: 0x1d4ed8,
+                        linewidth: 2
+                    }));
                     mesh.add(line);
                     mesh.castShadow = true;
                     group = mesh;
                     break;
+                }
                 default:
                     geometry = new THREE.BoxGeometry(10, 10, 10);
                     geometry.center();
@@ -549,12 +589,17 @@ const UI = {
         const labelInput = document.getElementById('input-label');
         const connectionSelect = document.getElementById('input-connection');
         const flangeSizeInput = document.getElementById('input-flange-size');
+        const wallThicknessInput = document.getElementById('input-wall-thickness');
         const notesInput = document.getElementById('input-notes');
         
         if (quantityInput) quantityInput.value = d.quantity;
         if (labelInput) labelInput.value = d.label;
         if (connectionSelect) connectionSelect.value = d.connectionType;
         if (flangeSizeInput) flangeSizeInput.value = d.flangeSize;
+        if (wallThicknessInput) {
+            const wt = d.wallThickness || 0.05;
+            wallThicknessInput.value = FractionUtil.formatFraction(wt);
+        }
         if (notesInput) notesInput.value = d.notes;
         
         // Show/hide flange size based on connection type
@@ -622,6 +667,7 @@ const UI = {
         AppState.currentDuct.label = item.label || '';
         AppState.currentDuct.connectionType = item.connectionType;
         AppState.currentDuct.flangeSize = item.flangeSize || 0;
+        AppState.currentDuct.wallThickness = item.wallThickness || 0.05;
         AppState.currentDuct.notes = item.notes || '';
         
         // Update UI
@@ -748,6 +794,14 @@ const Events = {
         if (flangeSizeInput) {
             flangeSizeInput.addEventListener('input', (e) => {
                 AppState.currentDuct.flangeSize = Utils.parseDimension(e.target.value);
+            });
+        }
+        
+        // Wall thickness
+        const wallThicknessInput = document.getElementById('input-wall-thickness');
+        if (wallThicknessInput) {
+            wallThicknessInput.addEventListener('input', (e) => {
+                AppState.currentDuct.wallThickness = Utils.parseDimension(e.target.value);
             });
         }
         

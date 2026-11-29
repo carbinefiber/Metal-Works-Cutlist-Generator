@@ -123,8 +123,7 @@
                             <select id="input-connection" class="form-control">
                                 <option value="flange">Flange</option>
                                 <option value="s-and-d">Slip & Drive</option>
-                                <option value="drive">Drive</option>
-                                <option value="no-connection">No Connection</option>
+                                <option value="raw">Raw</option>
                             </select>
                         </div>
                         <div class="form-group" id="group-flange-size" style="display: none;">
@@ -132,6 +131,16 @@
                             <div style="display: flex; gap: 8px; align-items: center;">
                                 <input type="text" id="input-flange-size" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" value="1">
                                 <button class="fraction-ruler-btn" data-dim="input-flange-size" title="Use Fraction Ruler">📏</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-wall-thickness">Wall Thickness (Gauge)</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="text" id="input-wall-thickness" class="form-control dim-fraction" placeholder="0.05" autocomplete="off" data-fraction="true" value="0.05">
+                                <button class="fraction-ruler-btn" data-dim="input-wall-thickness" title="Use Fraction Ruler">📏</button>
                             </div>
                         </div>
                     </div>
