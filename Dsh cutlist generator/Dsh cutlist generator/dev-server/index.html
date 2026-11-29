@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HVAC Cutlist">
+    <title>HVAC Cutlist Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="root" class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔧 HVAC Cutlist Generator</h1>
+            <div class="header-buttons">
+                <button class="btn btn-outline" id="btn-export-pdf" title="Export PDF">🖨️ Print</button>
+                <button class="btn btn-outline" id="btn-export-csv" title="Export CSV">📊 CSV</button>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-screen="input">
+                📐 Input <span class="tab-badge" id="cutlist-count">0</span>
+            </button>
+            <button class="tab-btn" data-screen="cutlist">
+                📋 Cutlist
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Input Screen -->
+            <div id="screen-input" class="screen active">
+                <!-- Duct Type Selection -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="icon">📦</span> Duct Specifications
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="select-duct-type">Duct Type</label>
+                        <select id="select-duct-type" class="form-control">
+                            <option value="rectangular">Straight Duct</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3D Preview -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <button class="btn btn-outline" style="margin-left: auto; padding: 4px 12px; font-size: 12px;" onclick="ThreePreview.updateMesh();">🔄 Refresh</button>
+                    </div>
+                    <div class="preview-container" id="preview-3d">
+                        <div class="preview-label" id="preview-label" style="display: none;">Loading 3D...</div>
+                        <div class="preview-hint">Drag to rotate • Scroll to zoom</div>
+                    </div>
+                </div>
+
+                <!-- Dimension Inputs -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="icon">📏</span> Dimensions
+                    </div>
+                    
+                    <!-- Global fraction toggle -->
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; user-select: none;">
+                            <input type="checkbox" id="toggle-fraction" checked style="width: 16px; height: 16px; cursor: pointer;">
+                            <span>Show as fractions (16ths)</span>
+                        </label>
+                        <span style="font-size: 11px; color: #6b7280;">Supports input like "1-1/2", "3/4", "12-5/8"</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="label-dim-H" for="dim-H">Height (H)</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="text" id="dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                                <button class="fraction-ruler-btn" data-dim="dim-H" title="Use Fraction Ruler">📏</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="label-dim-W" for="dim-W">Width (W)</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="text" id="dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                                <button class="fraction-ruler-btn" data-dim="dim-W" title="Use Fraction Ruler">📏</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="label-dim-L" for="dim-L">Length (L)</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                                <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Fields -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="icon">✏️</span> Additional Details
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-quantity">Quantity</label>
+                            <input type="number" id="input-quantity" class="form-control" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-label">Custom Label</label>
+                            <input type="text" id="input-label" class="form-control" placeholder="e.g., Zone A-1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-connection">Connection Type</label>
+                            <select id="input-connection" class="form-control">
+                                <option value="flange">Flange</option>
+                                <option value="s-and-d">Slip & Drive</option>
+                                <option value="drive">Drive</option>
+                                <option value="no-connection">No Connection</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="group-flange-size" style="display: none;">
+                            <label for="input-flange-size">Flange Size</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <input type="text" id="input-flange-size" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" value="1">
+                                <button class="fraction-ruler-btn" data-dim="input-flange-size" title="Use Fraction Ruler">📏</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="input-notes">Notes</label>
+                        <textarea id="input-notes" class="form-control" rows="3" placeholder="Special instructions, routing notes, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Validation and Actions -->
+                <div class="form-section">
+                    <div class="status-badge invalid" id="status-badge">
+                        ✗ Invalid - Fill all fields
+                    </div>
+                    
+                    <div class="buttons-row">
+                        <button class="btn btn-success" id="btn-add-to-cutlist" disabled>
+                            ➕ Add to Cutlist
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cutlist Screen -->
+            <div id="screen-cutlist" class="screen">
+                <div class="section-header">
+                    <span class="icon">📋</span> Cutlist Management
+                </div>
+
+                <!-- Search and Actions -->
+                <div class="search-container">
+                    <input type="text" id="cutlist-search" class="search-input" placeholder="Search cutlist items...">
+                </div>
+
+                <div class="buttons-row" style="margin-bottom: 16px;">
+                    <button class="btn btn-danger" id="btn-clear-cutlist">
+                        🗑️ Clear All
+                    </button>
+                    <button class="btn btn-primary" id="btn-export-cutlist">
+                        📤 Export
+                    </button>
+                </div>
+
+                <!-- Cutlist Items -->
+                <div id="cutlist-items"></div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">Your cutlist is empty</div>
+                    <p>Add ductwork items from the Input tab to get started.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div class="app-loading" id="app-loading">
+            <div class="spinner"></div>
+            <p>Loading HVAC Cutlist Generator...</p>
+        </div>
+    </div>
+
+    <!-- Fraction Ruler Modal -->
+    <div class="ruler-backdrop" id="ruler-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:10000; display:none; align-items:center; justify-content:center; padding:20px;">
+        <div class="ruler-card" style="background:#fff; border-radius:16px; padding:24px; max-width:380px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="font-size:28px; font-weight:700; color:#2563eb; font-family:monospace; padding:16px; background:#f9fafb; border-radius:8px;" id="ruler-display">0"</div>
+            </div>
+            <div style="position:relative; width:100%; height:100px; overflow:hidden; border:2px solid #e5e7eb; border-radius:8px; background:#f9fafb; touch-action:none; user-select:none;" id="ruler-container">
+                <!-- Red vertical center line -->
+                <div style="position:absolute; left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); background:#ef4444; z-index:20;"></div>
+                <div style="position:absolute; left:0; bottom:0;" id="ruler-scroll"></div>
+            </div>
+            <div style="text-align:center; margin-top:10px; font-size:12px; color:#6b7280;">
+                Slide the ruler to align the fraction with the red arrow, then tap Apply
+            </div>
+            <div style="display:flex; gap:12px; margin-top:16px;">
+                <button class="btn btn-outline" id="ruler-cancel" style="flex:1;">Cancel</button>
+                <button class="btn btn-success" id="ruler-apply" style="flex:1;">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js for 3D isometric preview -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

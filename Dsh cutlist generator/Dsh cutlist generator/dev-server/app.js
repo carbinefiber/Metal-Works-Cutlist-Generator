@@ -1,0 +1,1150 @@
+/**
+ * HVAC Cutlist Generator
+ * Development Version - Browser-based
+ */
+
+// ===== APP STATE =====
+const AppState = {
+    currentScreen: 'input',
+    currentDuct: {
+        typeId: 'rectangular',
+        dimensions: { H: 0, W: 0, L: 0 },
+        quantity: 1,
+        label: '',
+        connectionType: 'flange',
+        flangeSize: 1,
+        notes: ''
+    },
+    cutlist: [],
+    threeScene: null,
+    threeCamera: null,
+    threeRenderer: null,
+    threeMesh: null,
+    threeControls: null,
+    ductTypes: [
+        { id: 'rectangular', name: 'Straight Duct', params: ['H', 'W', 'L'], labels: ['Height (H)', 'Width (W)', 'Length (L)'] }
+    ]
+};
+
+// ===== DOM REFERENCES =====
+const DOM = {
+    app: document.getElementById('root')
+};
+
+// ===== FRACTION UTILITY =====
+const FractionUtil = {
+    // Parse "1-1/2" or "1.5" or "1/2" into decimal inches
+    parseFraction(str) {
+        if (!str || str.trim() === '') return 0;
+        str = str.trim();
+        
+        // Already a clean decimal (no spaces or fractions)
+        if (/^-?\d+(\.\d+)?$/.test(str)) {
+            return parseFloat(str);
+        }
+        
+        // Whole number followed by fraction: "1-1/2" or "1 1/2"
+        const mixedMatch = str.match(/^(\d+)\s*[-\s]\s*(\d+)\s*\/\s*(\d+)$/);
+        if (mixedMatch) {
+            const whole = parseInt(mixedMatch[1]);
+            const num = parseInt(mixedMatch[2]);
+            const den = parseInt(mixedMatch[3]);
+            if (den === 0) return 0;
+            return whole + num / den;
+        }
+        
+        // Just a fraction: "3/4"
+        const fracMatch = str.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
+        if (fracMatch) {
+            const num = parseInt(fracMatch[1]);
+            const den = parseInt(fracMatch[2]);
+            if (den === 0) return 0;
+            return num / den;
+        }
+        
+        // Fallback
+        return parseFloat(str) || 0;
+    },
+    
+    // Convert decimal inches to "1-1/2" format (16ths)
+    formatFraction(decimal, maxDenom = 16) {
+        if (decimal === 0) return '0';
+        
+        const whole = Math.floor(decimal);
+        const frac = decimal - whole;
+        
+        if (frac === 0) {
+            return whole.toString();
+        }
+        
+        // Find the closest fraction with denominator up to maxDenom
+        let bestNum = 0, bestDen = 1, bestDiff = frac;
+        for (let d = 2; d <= maxDenom; d++) {
+            const n = Math.round(frac * d);
+            const diff = Math.abs(frac - n / d);
+            if (diff < bestDiff) {
+                bestNum = n;
+                bestDen = d;
+                bestDiff = diff;
+            }
+        }
+        
+        // Use the closest common denominations preferred
+        const preferred = [2, 4, 8, 16, 32, 64];
+        let best = { n: bestNum, d: bestDen };
+        for (const d of preferred) {
+            if (d > maxDenom) break;
+            const n = Math.round(frac * d);
+            const diff = Math.abs(frac - n / d);
+            if (diff < Math.abs(frac - best.n / best.d)) {
+                best = { n, d };
+            }
+        }
+        
+        if (best.n === 0) {
+            return whole.toString();
+        }
+        
+        if (whole === 0) {
+            return `${best.n}/${best.d}`;
+        }
+        return `${whole}-${best.n}/${best.d}`;
+    },
+    
+    // Check if a number can be cleanly expressed in 16ths
+    isFractional(decimal) {
+        const frac = decimal % 1;
+        const rounded = Math.round(frac * 16) / 16;
+        return Math.abs(frac - rounded) < 0.001 && frac > 0;
+    }
+};
+
+// ===== UTILITY FUNCTIONS =====
+const Utils = {
+    generateId() {
+        return 'd' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    },
+    
+    parseDimension(str) {
+        return FractionUtil.parseFraction(str);
+    },
+    
+    formatDimension(decimal, useFraction) {
+        return useFraction ? FractionUtil.formatFraction(decimal) : decimal.toString();
+    },
+    
+    formatDimensions(dimensions, typeId, useFraction) {
+        const fmt = (val) => useFraction ? FractionUtil.formatFraction(val) : val.toString();
+        switch (typeId) {
+            case 'rectangular':
+                return `${fmt(dimensions.H)}"×${fmt(dimensions.W)}"×${fmt(dimensions.L)}"`;
+            default:
+                return `${fmt(dimensions.H)}"×${fmt(dimensions.W)}"×${fmt(dimensions.L)}"`;
+        }
+    },
+    
+    validateDuct(typeId, dimensions) {
+        return dimensions.H >= 4 && dimensions.H <= 72 &&
+               dimensions.W >= 4 && dimensions.W <= 72 &&
+               dimensions.L >= 1 && dimensions.L <= 240 &&
+               dimensions.H > 0 && dimensions.W > 0 && dimensions.L > 0;
+    },
+    
+    saveToLocalStorage() {
+        try {
+            localStorage.setItem('hvac_cutlist', JSON.stringify(AppState.cutlist));
+            localStorage.setItem('hvac_cutlist_count', AppState.cutlist.length.toString());
+        } catch (e) {
+            console.warn('localStorage save failed:', e);
+        }
+    },
+    
+    loadFromLocalStorage() {
+        try {
+            const saved = localStorage.getItem('hvac_cutlist');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    AppState.cutlist = parsed;
+                }
+            }
+        } catch (e) {
+            console.warn('localStorage load failed:', e);
+            AppState.cutlist = [];
+        }
+    }
+};
+
+// ===== THREE.JS 3D PREVIEW =====
+const ThreePreview = {
+    dimensionLabels: [],
+    init(container) {
+        if (!container) return;
+        
+        const width = container.clientWidth || 300;
+        const height = container.clientHeight || 250;
+        
+        // Scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+        
+        // Camera (isometric)
+        const aspect = width / height;
+        const frustumSize = 80;
+        const cameraSize = frustumSize / 2;
+        const camera = new THREE.OrthographicCamera(
+            -cameraSize * aspect, cameraSize * aspect,
+            cameraSize, -cameraSize, 0.1, 1000
+        );
+        camera.position.set(50, 50, 50);
+        camera.lookAt(0, 0, 0);
+        
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // CSS2D Renderer for dimension labels
+        const labelRenderer = new THREE.CSS2DRenderer();
+        labelRenderer.setSize(width, height);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        container.appendChild(labelRenderer.domElement);
+        
+        // Store label renderer
+        ThreePreview.labelRenderer = labelRenderer;
+        
+        // Controls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = true;
+        controls.minZoom = 0.5;
+        controls.maxZoom = 3;
+        
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(50, 50, 50);
+        scene.add(directionalLight);
+        
+        const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.3);
+        directionalLight2.position.set(-30, -30, 30);
+        scene.add(directionalLight2);
+        
+        // Grid helper
+        const gridHelper = new THREE.GridHelper(60, 12, 0xd1d5db, 0xe5e7eb);
+        gridHelper.material.opacity = 0.4;
+        gridHelper.material.transparent = true;
+        scene.add(gridHelper);
+        
+        // Store references
+        ThreePreview.scene = scene;
+        ThreePreview.camera = camera;
+        ThreePreview.renderer = renderer;
+        ThreePreview.controls = controls;
+        AppState.threeScene = scene;
+        AppState.threeCamera = camera;
+        AppState.threeRenderer = renderer;
+        AppState.threeControls = controls;
+        
+        // Initial mesh
+        this.updateMesh();
+        
+        // Start render loop
+        const animate = () => {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+            if (ThreePreview.labelRenderer) {
+                ThreePreview.labelRenderer.render(scene, camera);
+            }
+        };
+        animate();
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w > 0 && h > 0) {
+                const aspect2 = w / h;
+                camera.left = -cameraSize * aspect2;
+                camera.right = cameraSize * aspect2;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+                labelRenderer.setSize(w, h);
+            }
+        });
+        
+        console.log('Three.js 3D preview initialized');
+    },
+    
+    updateMesh() {
+        if (!ThreePreview.scene) return;
+        
+        // Remove old mesh
+        if (AppState.threeMesh) {
+            AppState.threeScene.remove(AppState.threeMesh);
+        }
+        
+        const typeId = AppState.currentDuct.typeId;
+        const dims = AppState.currentDuct.dimensions;
+        let geometry, mesh, group;
+        
+        try {
+            switch (typeId) {
+                case 'rectangular':
+                    // Note: BoxGeometry(x, y, z) = BoxGeometry(width, height, depth)
+                    // dims.W is width (horizontal), dims.H is height (vertical), dims.L is length (depth)
+                    geometry = new THREE.BoxGeometry(dims.W, dims.H, dims.L);
+                    geometry.center();
+                    const mat = new THREE.MeshPhongMaterial({ 
+                        color: 0x3b82f6, 
+                        transparent: true, 
+                        opacity: 0.75,
+                        side: THREE.DoubleSide,
+                        shininess: 50
+                    });
+                    mesh = new THREE.Mesh(geometry, mat);
+                    const edges = new THREE.EdgesGeometry(geometry);
+                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x1d4ed8, linewidth: 2 }));
+                    mesh.add(line);
+                    mesh.castShadow = true;
+                    group = mesh;
+                    break;
+                default:
+                    geometry = new THREE.BoxGeometry(10, 10, 10);
+                    geometry.center();
+                    const defMat = new THREE.MeshPhongMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
+                    mesh = new THREE.Mesh(geometry, defMat);
+                    const defEdges = new THREE.EdgesGeometry(geometry);
+                    const defLine = new THREE.LineSegments(defEdges, new THREE.LineBasicMaterial({ color: 0x1d4ed8, linewidth: 2 }));
+                    mesh.add(defLine);
+                    group = mesh;
+            }
+            
+            if (group) {
+                // Calculate bounding box and scale to fit in view
+                if (geometry) {
+                    const box = new THREE.Box3().setFromObject(mesh || group);
+                    const size = box.getSize(new THREE.Vector3());
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scale = 40 / maxDim; // Scale to fit in ~40 unit view
+                    group.scale.set(scale, scale, scale);
+                } else if (group instanceof THREE.Group) {
+                    // For complex groups (transition, tee), scale the whole group
+                    const box = new THREE.Box3().setFromObject(group);
+                    const size = box.getSize(new THREE.Vector3());
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    if (maxDim > 0) {
+                        const scale = 40 / maxDim;
+                        group.scale.set(scale, scale, scale);
+                    }
+                }
+                
+                AppState.threeScene.add(group);
+                AppState.threeMesh = group;
+                
+                // Add CSS2D dimension labels
+                ThreePreview.addDimensionLabelsCSS2D(group, dims, typeId);
+            }
+        } catch (e) {
+            console.warn('Failed to create geometry:', e);
+            // Fallback to simple box
+            const fallbackGeo = new THREE.BoxGeometry(10, 10, 10);
+            fallbackGeo.center();
+            const fallbackMat = new THREE.MeshPhongMaterial({ color: 0xef4444, transparent: true, opacity: 0.5 });
+            const fallbackMesh = new THREE.Mesh(fallbackGeo, fallbackMat);
+            AppState.threeScene.add(fallbackMesh);
+            AppState.threeMesh = fallbackMesh;
+        }
+    },
+    
+    addDimensionLabels(mesh, dims, typeId) {
+        // Add small spheres at corners for reference
+        const sphereGeo = new THREE.SphereGeometry(0.3, 8, 8);
+        const sphereMat = new THREE.MeshPhongMaterial({ color: 0x10b981 });
+        
+        // Add spheres at key points
+        const points = [
+            new THREE.Vector3(0, 0, 0)
+        ];
+        
+        points.forEach(point => {
+            const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+            sphere.position.copy(point);
+            mesh.add(sphere);
+        });
+    },
+    
+    addDimensionLabelsCSS2D(group, dims, typeId) {
+        if (!ThreePreview.labelRenderer || !ThreePreview.scene) return;
+        
+        // Remove ALL previously created dimension labels from the scene
+        ThreePreview.dimensionLabels.forEach(label => {
+            if (label.parent) {
+                label.parent.remove(label);
+            }
+        });
+        ThreePreview.dimensionLabels = [];
+        
+        // Helper to create a label element
+        const createLabel = (text, position) => {
+            const labelDiv = document.createElement('div');
+            labelDiv.className = 'dimension-label';
+            labelDiv.style.cssText = `
+                background: rgba(37, 99, 235, 0.9);
+                color: #ffffff;
+                padding: 3px 8px;
+                border-radius: 4px;
+                font-size: 11px;
+                font-weight: 600;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                white-space: nowrap;
+                pointer-events: none;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+                user-select: none;
+            `;
+            labelDiv.textContent = text;
+            
+            const label = new THREE.CSS2DObject(labelDiv);
+            label.position.copy(position);
+            ThreePreview.dimensionLabels.push(label);
+            return label;
+        };
+        
+        const box = new THREE.Box3().setFromObject(group);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        
+        switch (typeId) {
+            case 'rectangular':
+                // H label on the left edge, right at the duct opening face
+                group.add(createLabel(`${dims.H}"`, new THREE.Vector3(
+                    center.x - size.x / 2 - 1,
+                    center.y,
+                    center.z + size.z / 2 + 1
+                )));
+                // W label on the bottom edge, right at the duct opening face
+                group.add(createLabel(`${dims.W}"`, new THREE.Vector3(
+                    center.x,
+                    center.y - size.y / 2 - 1,
+                    center.z + size.z / 2 + 1
+                )));
+                // L label along the length (center of the duct)
+                group.add(createLabel(`${dims.L}"`, new THREE.Vector3(
+                    center.x,
+                    center.y + size.y / 2 + 8,
+                    center.z
+                )));
+        }
+    }
+};
+
+// ===== UI RENDERER =====
+const UI = {
+    getActiveScreen() {
+        const screenEl = document.querySelector('.screen.active');
+        return screenEl ? screenEl.id.replace('screen-', '') : 'input';
+    },
+    
+    showScreen(screenName) {
+        AppState.currentScreen = screenName;
+        
+        // Update screen visibility
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const screenEl = document.getElementById(`screen-${screenName}`);
+        if (screenEl) {
+            screenEl.classList.add('active');
+        }
+        
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.screen === screenName) {
+                btn.classList.add('active');
+            }
+        });
+        
+        if (screenName === 'input') {
+            this.updatePreview();
+        } else if (screenName === 'cutlist') {
+            this.renderCutlist();
+        }
+    },
+    
+    updatePreview() {
+        const typeId = AppState.currentDuct.typeId;
+        const dims = AppState.currentDuct.dimensions;
+        const isValid = Utils.validateDuct(typeId, dims);
+        
+        // Update 3D preview
+        if (ThreePreview.threeScene) {
+            ThreePreview.updateMesh();
+        }
+        
+        // Update preview label
+        const previewLabel = document.getElementById('preview-label');
+        if (previewLabel) {
+            const ductType = AppState.ductTypes.find(dt => dt.id === typeId);
+            previewLabel.textContent = ductType ? ductType.name : '3D Preview';
+        }
+        
+        // Update status badge
+        const statusBadge = document.getElementById('status-badge');
+        if (statusBadge) {
+            statusBadge.className = `status-badge ${isValid ? 'valid' : 'invalid'}`;
+            statusBadge.textContent = isValid ? '✓ Valid - Ready to add' : '✗ Invalid - Check dimensions';
+        }
+        
+        // Update button states
+        const addBtn = document.getElementById('btn-add-to-cutlist');
+        if (addBtn) {
+            addBtn.disabled = !isValid;
+            if (isValid) {
+                addBtn.classList.add('ready');
+            } else {
+                addBtn.classList.remove('ready');
+            }
+        }
+    },
+    
+    updateFields() {
+        const d = AppState.currentDuct;
+        const typeId = d.typeId;
+        
+        // Update dimension fields based on duct type
+        const dimensionFields = document.querySelectorAll('[id^="dim-"]');
+        dimensionFields.forEach(field => {
+            const param = field.id.replace('dim-', '');
+            if (d.dimensions[param] !== undefined) {
+                const val = d.dimensions[param];
+                // Show empty for 0, otherwise show the fraction
+                field.value = val === 0 ? '' : (FractionUtil.isFractional(val) ? FractionUtil.formatFraction(val) : val.toString());
+                field.style.display = 'block';
+                // Also show the parent container (which holds the ruler button)
+                const container = field.closest('div[style*="flex"]');
+                if (container) container.style.display = 'flex';
+            } else {
+                field.style.display = 'none';
+                // Also hide the parent container to remove the orphaned ruler button
+                const container = field.closest('div[style*="flex"]');
+                if (container) container.style.display = 'none';
+            }
+        });
+        
+        // Show/hide dimension labels
+        document.querySelectorAll('[id^="label-dim-"]').forEach(label => {
+            const param = label.id.replace('label-dim-', '');
+            label.style.display = d.dimensions[param] !== undefined ? 'block' : 'none';
+        });
+
+        // Update other fields
+        const quantityInput = document.getElementById('input-quantity');
+        const labelInput = document.getElementById('input-label');
+        const connectionSelect = document.getElementById('input-connection');
+        const flangeSizeInput = document.getElementById('input-flange-size');
+        const notesInput = document.getElementById('input-notes');
+        
+        if (quantityInput) quantityInput.value = d.quantity;
+        if (labelInput) labelInput.value = d.label;
+        if (connectionSelect) connectionSelect.value = d.connectionType;
+        if (flangeSizeInput) flangeSizeInput.value = d.flangeSize;
+        if (notesInput) notesInput.value = d.notes;
+        
+        // Show/hide flange size based on connection type
+        const flangeGroup = document.getElementById('group-flange-size');
+        if (flangeGroup) {
+            flangeGroup.style.display = d.connectionType === 'flange' ? 'flex' : 'none';
+        }
+        
+        // Update preview
+        UI.updatePreview();
+    },
+    
+    renderCutlist() {
+        const container = document.getElementById('cutlist-items');
+        const emptyState = document.getElementById('empty-state');
+        const cutlistCount = document.getElementById('cutlist-count');
+        
+        if (cutlistCount) {
+            cutlistCount.textContent = AppState.cutlist.length;
+        }
+        
+        if (AppState.cutlist.length === 0) {
+            container.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        const html = AppState.cutlist.map((item, index) => `
+            <div class="cutlist-item" data-id="${item.id}" draggable="true" data-index="${index}">
+                <div class="cutlist-item-header">
+                    <div>
+                        <span class="cutlist-item-type">${item.typeName}</span>
+                        ${item.label ? `<span class="cutlist-item-label">"${item.label}"</span>` : ''}
+                    </div>
+                    <div class="cutlist-item-actions">
+                        <button class="btn-icon move-up" onclick="UI.moveItem('${item.id}', -1)" title="Move Up">↑</button>
+                        <button class="btn-icon move-down" onclick="UI.moveItem('${item.id}', 1)" title="Move Down">↓</button>
+                        <button class="btn-icon edit" onclick="UI.editItem('${item.id}')" title="Edit">✏️</button>
+                        <button class="btn-icon delete" onclick="UI.deleteItem('${item.id}')" title="Delete">🗑️</button>
+                    </div>
+                </div>
+                <div class="cutlist-item-details">
+                    <span class="dimensions">${item.dimensions}</span>
+                    <span class="quantity">Qty: ${item.quantity}</span>
+                    ${item.flangeSize ? `<span class="flange">Flange: ${FractionUtil.formatFraction(item.flangeSize)}"</span>` : ''}
+                    <span class="connection">Connection: ${item.connectionType}</span>
+                    ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
+                </div>
+            </div>
+        `).join('');
+        
+        container.innerHTML = html;
+    },
+    
+    editItem(id) {
+        const item = AppState.cutlist.find(i => i.id === id);
+        if (!item) return;
+        
+        // Load item into current duct form
+        AppState.currentDuct.typeId = item.typeId;
+        AppState.currentDuct.dimensions = {...item.dimensions};
+        AppState.currentDuct.quantity = item.quantity;
+        AppState.currentDuct.label = item.label || '';
+        AppState.currentDuct.connectionType = item.connectionType;
+        AppState.currentDuct.flangeSize = item.flangeSize || 0;
+        AppState.currentDuct.notes = item.notes || '';
+        
+        // Update UI
+        UI.updateFields();
+        UI.showScreen('input');
+    },
+    
+    deleteItem(id) {
+        if (confirm('Delete this item from the cutlist?')) {
+            AppState.cutlist = AppState.cutlist.filter(i => i.id !== id);
+            Utils.saveToLocalStorage();
+            UI.renderCutlist();
+        }
+    },
+    
+    moveItem(id, direction) {
+        const index = AppState.cutlist.findIndex(i => i.id === id);
+        if (index === -1) return;
+        
+        const newIndex = index + direction;
+        if (newIndex < 0 || newIndex >= AppState.cutlist.length) return;
+        
+        // Swap items
+        const temp = AppState.cutlist[index];
+        AppState.cutlist[index] = AppState.cutlist[newIndex];
+        AppState.cutlist[newIndex] = temp;
+        
+        Utils.saveToLocalStorage();
+        UI.renderCutlist();
+    },
+    
+    addCutlistItem() {
+        const d = AppState.currentDuct;
+        const typeId = d.typeId;
+        const dims = d.dimensions;
+        
+        if (!Utils.validateDuct(typeId, dims)) {
+            alert('Please fill in all dimensions correctly.');
+            return;
+        }
+        
+        const ductType = AppState.ductTypes.find(dt => dt.id === typeId);
+        const item = {
+            id: Utils.generateId(),
+            typeId: typeId,
+            typeName: ductType ? ductType.name : 'Unknown',
+            dimensions: Utils.formatDimensions(dims, typeId, true),
+            dimensionsObj: {...dims},
+            quantity: d.quantity,
+            label: d.label,
+            connectionType: d.connectionType,
+            flangeSize: d.flangeSize,
+            notes: d.notes
+        };
+        
+        AppState.cutlist.push(item);
+        Utils.saveToLocalStorage();
+        UI.renderCutlist();
+        
+        // Show success feedback
+        const btn = document.getElementById('btn-add-to-cutlist');
+        if (btn) {
+            btn.classList.add('added');
+            setTimeout(() => btn.classList.remove('added'), 1000);
+        }
+    }
+};
+
+// ===== EVENT HANDLERS =====
+const Events = {
+    init() {
+        // Duct type selector
+        const ductTypeSelect = document.getElementById('select-duct-type');
+        if (ductTypeSelect) {
+            ductTypeSelect.addEventListener('change', (e) => {
+                const newTypeId = e.target.value;
+                // Save current dimensions before switching
+                if (AppState.currentDuct.typeId !== newTypeId) {
+                    AppState.currentDuct.typeId = newTypeId;
+                    AppState.currentDuct.dimensions = {};
+                    UI.updateFields();
+                }
+            });
+        }
+        
+        // Dimension inputs
+        ['H', 'W', 'L'].forEach(param => {
+            const input = document.getElementById(`dim-${param}`);
+            if (input) {
+                input.addEventListener('input', (e) => {
+                    AppState.currentDuct.dimensions[param] = Utils.parseDimension(e.target.value);
+                    UI.updatePreview();
+                });
+            }
+        });
+        
+        // Quantity
+        const quantityInput = document.getElementById('input-quantity');
+        if (quantityInput) {
+            quantityInput.addEventListener('input', (e) => {
+                AppState.currentDuct.quantity = parseInt(e.target.value) || 1;
+            });
+        }
+        
+        // Label
+        const labelInput = document.getElementById('input-label');
+        if (labelInput) {
+            labelInput.addEventListener('input', (e) => {
+                AppState.currentDuct.label = e.target.value;
+            });
+        }
+        
+        // Connection type
+        const connectionSelect = document.getElementById('input-connection');
+        if (connectionSelect) {
+            connectionSelect.addEventListener('change', (e) => {
+                AppState.currentDuct.connectionType = e.target.value;
+                UI.updateFields();
+            });
+        }
+        
+        // Flange size
+        const flangeSizeInput = document.getElementById('input-flange-size');
+        if (flangeSizeInput) {
+            flangeSizeInput.addEventListener('input', (e) => {
+                AppState.currentDuct.flangeSize = Utils.parseDimension(e.target.value);
+            });
+        }
+        
+        // Notes
+        const notesInput = document.getElementById('input-notes');
+        if (notesInput) {
+            notesInput.addEventListener('input', (e) => {
+                AppState.currentDuct.notes = e.target.value;
+            });
+        }
+        
+        // Add to cutlist button
+        const addBtn = document.getElementById('btn-add-to-cutlist');
+        if (addBtn) {
+            addBtn.addEventListener('click', () => {
+                UI.addCutlistItem();
+            });
+        }
+        
+        // Screen navigation buttons (tabs)
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const screenName = btn.dataset.screen;
+                if (screenName) {
+                    UI.showScreen(screenName);
+                }
+            });
+        });
+        
+        // Export PDF
+        const exportPdfBtn = document.getElementById('btn-export-pdf');
+        if (exportPdfBtn) {
+            exportPdfBtn.addEventListener('click', () => {
+                window.print();
+            });
+        }
+        
+        // Export CSV
+        const exportCsvBtn = document.getElementById('btn-export-csv');
+        if (exportCsvBtn) {
+            exportCsvBtn.addEventListener('click', () => {
+                Events.exportCSV();
+            });
+        }
+        
+        // Clear cutlist
+        const clearBtn = document.getElementById('btn-clear-cutlist');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear the entire cutlist?')) {
+                    AppState.cutlist = [];
+                    Utils.saveToLocalStorage();
+                    UI.renderCutlist();
+                }
+            });
+        }
+        
+        // Search/filter
+        const searchInput = document.getElementById('cutlist-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                Events.filterCutlist(e.target.value);
+            });
+        }
+    },
+    
+    filterCutlist(query) {
+        const filtered = AppState.cutlist.filter(item => {
+            const searchStr = (
+                item.typeName.toLowerCase() +
+                ' ' + item.dimensions.toLowerCase() +
+                ' ' + (item.label || '').toLowerCase() +
+                ' ' + item.connectionType.toLowerCase() +
+                ' ' + (item.notes || '').toLowerCase()
+            ).toLowerCase();
+            return searchStr.includes(query.toLowerCase());
+        });
+        
+        // Temporarily replace cutlist with filtered view
+        const original = AppState.cutlist;
+        AppState.cutlist = filtered;
+        UI.renderCutlist();
+        AppState.cutlist = original;
+    },
+    
+    exportCSV() {
+        if (AppState.cutlist.length === 0) {
+            alert('Cutlist is empty - nothing to export.');
+            return;
+        }
+        
+        const headers = ['Type', 'Dimensions', 'Quantity', 'Label', 'Connection', 'Flange', 'Notes'];
+        const rows = AppState.cutlist.map(item => [
+            item.typeName,
+            item.dimensions,
+            item.quantity,
+            item.label || '',
+            item.connectionType,
+            item.flangeSize || '',
+            item.notes || ''
+        ]);
+        
+        const csvContent = [
+            headers.join(','),
+            ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+        ].join('\n');
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `hvac_cutlist_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        alert('CSV exported successfully!');
+    }
+};
+
+// ===== FRACTION RULER =====
+const FractionRuler = {
+    activeInput: null,
+    wholeNumber: 0,
+    pixelsPerInch: 160,
+    isDragging: false,
+    startX: 0,
+    startScroll: 0,
+
+    init() {
+        // Open ruler on button click
+        document.querySelectorAll('.fraction-ruler-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const dimId = btn.dataset.dim;
+                this.openRuler(dimId);
+            });
+        });
+
+        // Cancel button
+        document.getElementById('ruler-cancel').addEventListener('click', () => this.closeRuler());
+
+        // Apply button
+        document.getElementById('ruler-apply').addEventListener('click', () => this.applyFraction());
+
+        // Close on backdrop click
+        document.getElementById('ruler-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'ruler-modal') this.closeRuler();
+        });
+
+        // Build ruler ticks
+        this.buildRuler();
+
+        // Mouse/touch events for dragging
+        const container = document.getElementById('ruler-container');
+        container.addEventListener('mousedown', (e) => this.startDrag(e));
+        container.addEventListener('mousemove', (e) => this.drag(e));
+        container.addEventListener('mouseup', () => this.endDrag());
+        container.addEventListener('mouseleave', () => this.endDrag());
+
+        container.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.startDrag(e.touches[0]);
+        }, { passive: false });
+        container.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            this.drag(e.touches[0]);
+        }, { passive: false });
+        container.addEventListener('touchend', () => this.endDrag());
+        container.addEventListener('touchcancel', () => this.endDrag());
+
+        // Keyboard close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('ruler-modal');
+                if (modal.style.display === 'flex') this.closeRuler();
+            }
+        });
+    },
+
+    buildRuler() {
+        const scroll = document.getElementById('ruler-scroll');
+        if (!scroll) return;
+
+        scroll.innerHTML = '';
+        const totalInches = 1;
+        const totalPx = totalInches * this.pixelsPerInch;
+        scroll.style.width = totalPx + 'px';
+
+        // Tick heights (like a real ruler: inch > half > quarter > eighth > sixteenth)
+        const tickHeights = {
+            0: 28,    // 0" / 1" — longest (full inch marks)
+            8: 22,    // 1/2" — second longest
+            4: 17,    // 1/4"
+            12: 17,   // 3/4"
+            2: 13,    // 1/8"
+            6: 13,    // 3/8"
+            10: 13,   // 5/8"
+            14: 13,   // 7/8"
+            1: 10,    // 1/16" — shortest
+            3: 10,    // 3/16"
+            5: 10,    // 5/16"
+            7: 10,    // 7/16"
+            9: 10,    // 9/16"
+            11: 10,   // 11/16"
+            13: 10,   // 13/16"
+            15: 10,   // 15/16"
+        };
+
+        // Draw ticks every 1/16 inch
+        for (let i = 0; i <= totalInches * 16; i++) {
+            const sixteenths = i % 16;
+            const inch = Math.floor(i / 16);
+            const px = i * this.pixelsPerInch / 16;
+
+            // Tick line — branches upward from the baseline
+            const tickLine = document.createElement('div');
+            tickLine.style.position = 'absolute';
+            tickLine.style.bottom = '18px';   // sit on the baseline
+            tickLine.style.left = (px - 1) + 'px';
+            tickLine.style.width = '2px';
+            tickLine.style.height = (tickHeights[sixteenths] || 10) + 'px';
+            tickLine.style.background = '#374151';
+            scroll.appendChild(tickLine);
+
+
+        }
+
+        this.setScrollPosition(0);
+    },
+
+    setScrollPosition(inches) {
+        const scroll = document.getElementById('ruler-scroll');
+        if (!scroll) return;
+        const container = document.getElementById('ruler-container');
+        if (!container) return;
+        const containerWidth = container.clientWidth;
+        const rulerPx = inches * this.pixelsPerInch;
+        const center = containerWidth / 2;
+        scroll.style.transform = `translateX(${center - rulerPx}px)`;
+    },
+
+    updateDisplay(whole, frac) {
+        const display = document.getElementById('ruler-display');
+        if (!display) return;
+        if (frac === 0 || frac === undefined) {
+            display.textContent = (whole || 0) + '"';
+        } else {
+            display.textContent = (whole || 0) + '-' + FractionUtil.formatFraction(frac) + '"';
+        }
+    },
+
+    openRuler(dimId) {
+        this.activeInput = dimId;
+        const modal = document.getElementById('ruler-modal');
+        if (!modal) return;
+
+        const input = document.getElementById(dimId);
+        if (input) {
+            const currentVal = Utils.parseDimension(input.value);
+            this.wholeNumber = Math.floor(currentVal);
+            const fracPart = currentVal - this.wholeNumber;
+            const snappedFrac = Math.max(0, Math.min(1, Math.round(fracPart * 16) / 16));
+            this.setScrollPosition(snappedFrac);
+            this.updateDisplay(this.wholeNumber, snappedFrac);
+        }
+
+        modal.style.display = 'flex';
+    },
+
+    closeRuler() {
+        this.activeInput = null;
+        this.wholeNumber = 0;
+        this.currentFrac = 0;
+        const modal = document.getElementById('ruler-modal');
+        if (modal) modal.style.display = 'none';
+    },
+
+    applyFraction() {
+        if (!this.activeInput) return;
+
+        const input = document.getElementById(this.activeInput);
+        if (input) {
+            // Combine the stored whole number with the selected fraction
+            const decimal = this.wholeNumber + this.currentFrac;
+            const formatted = this.wholeNumber === 0
+                ? FractionUtil.formatFraction(this.currentFrac)
+                : FractionUtil.formatFraction(decimal);
+            input.value = formatted;
+            input.dispatchEvent(new Event('input'));
+        }
+
+        this.closeRuler();
+    },
+
+    startDrag(e) {
+        this.isDragging = true;
+        this.startX = e.clientX;
+        const scroll = document.getElementById('ruler-scroll');
+        if (scroll) {
+            const t = scroll.style.transform;
+            const m = t.match(/translateX\(([-\d.]+)px\)/);
+            this.startScroll = m ? parseFloat(m[1]) : 0;
+        }
+    },
+
+    drag(e) {
+        if (!this.isDragging) return;
+        const dx = this.startX - e.clientX;
+        const scroll = document.getElementById('ruler-scroll');
+        if (!scroll) return;
+
+        const t = scroll.style.transform;
+        const m = t.match(/translateX\(([-\d.]+)px\)/);
+        const current = m ? parseFloat(m[1]) : 0;
+        scroll.style.transform = `translateX(${current + dx}px)`;
+
+        const container = document.getElementById('ruler-container');
+        if (container) {
+            const center = container.clientWidth / 2;
+            const rulerPx = center - (current + dx);
+            const fraction = rulerPx / this.pixelsPerInch;
+            const snapped = Math.max(0, Math.min(1, Math.round(fraction * 16) / 16));
+            this.currentFrac = snapped;
+            this.updateDisplay(this.wholeNumber, snapped);
+        }
+
+        this.startX = e.clientX;
+    },
+
+    endDrag() {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        const scroll = document.getElementById('ruler-scroll');
+        const container = document.getElementById('ruler-container');
+        if (!scroll || !container) return;
+
+        const t = scroll.style.transform;
+        const m = t.match(/translateX\(([-\d.]+)px\)/);
+        const current = m ? parseFloat(m[1]) : 0;
+        const center = container.clientWidth / 2;
+        const rulerPx = center - current;
+        const fraction = rulerPx / this.pixelsPerInch;
+        const snapped = Math.max(0, Math.min(1, Math.round(fraction * 16) / 16));
+
+        this.currentFrac = snapped;
+        this.setScrollPosition(snapped);
+        this.updateDisplay(this.wholeNumber, snapped);
+    }
+};
+
+// ===== APP INITIALIZATION =====
+const App = {
+    init() {
+        console.log('Initializing HVAC Cutlist Generator...');
+        
+        // Load saved data
+        Utils.loadFromLocalStorage();
+        console.log(`Loaded ${AppState.cutlist.length} items from storage`);
+        
+        // Initialize Three.js 3D preview
+        setTimeout(() => {
+            const previewContainer = document.getElementById('preview-3d');
+            if (previewContainer) {
+                ThreePreview.init(previewContainer);
+            }
+        }, 200);
+        
+        // Set initial screen
+        UI.showScreen('input');
+        
+        // Initialize fields
+        UI.updateFields();
+        
+        // Set up event listeners
+        Events.init();
+        
+        // Initialize fraction ruler
+        FractionRuler.init();
+        
+        // Hide loading screen
+        const loading = document.getElementById('app-loading');
+        if (loading) {
+            setTimeout(() => loading.remove(), 1000);
+        }
+        
+        console.log('✅ HVAC Cutlist Generator initialized successfully');
+    }
+};
+
+// Make functions globally accessible for inline onclick handlers
+window.UI = UI;
+window.ThreePreview = ThreePreview;
+window.AppState = AppState;
+
+// Start app when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    App.init();
+});
