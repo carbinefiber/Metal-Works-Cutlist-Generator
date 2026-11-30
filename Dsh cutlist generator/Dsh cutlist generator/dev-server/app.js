@@ -973,6 +973,12 @@ const UI = {
                 btn.classList.add('active');
             }
         });
+
+        // Always show badge
+        const badge = document.getElementById('cutlist-count');
+        if (badge && badge.style.display === 'none') {
+            badge.style.display = '';
+        }
         
         if (screenName === 'input') {
             this.updatePreview();

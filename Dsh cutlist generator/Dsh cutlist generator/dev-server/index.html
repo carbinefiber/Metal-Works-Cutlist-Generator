@@ -24,12 +24,6 @@
 
         <!-- Project Info Bar (shared, above tabs) -->
         <div id="project-info-bar" class="project-info-bar" style="display:none;">
-            <div class="section-header" style="justify-content:space-between;">
-                <span style="display:flex; align-items:center; gap:8px;">
-                    <span class="icon">📁</span> Active Project
-                </span>
-                <button class="btn btn-outline" onclick="ProjectUI.openManageModal()" style="padding:4px 12px; font-size:12px;">Manage</button>
-            </div>
             <div style="background:#dbeafe; border:1px solid #bfdbfe; border-radius:10px; padding:12px 16px;">
                 <div style="font-size:15px; font-weight:600; color:#1d4ed8;" id="project-title-bar"></div>
                 <div style="font-size:13px; color:#3b82f6; margin-top:4px;">
@@ -42,11 +36,11 @@
 
         <!-- Tab Navigation -->
         <nav class="tab-nav">
-            <button class="tab-btn active" data-screen="input">
-                📐 Input <span class="tab-badge" id="cutlist-count">0</span>
+            <button class="tab-btn" data-screen="input">
+                📐 Input
             </button>
             <button class="tab-btn" data-screen="cutlist">
-                📋 Cutlist
+                📋 Cutlist <span class="tab-badge" id="cutlist-count">0</span>
             </button>
         </nav>
 
@@ -96,6 +90,7 @@
                         <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
                         <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
                     </div>
+                </div>
                 </div>
 
                 <!-- Additional Fields -->
