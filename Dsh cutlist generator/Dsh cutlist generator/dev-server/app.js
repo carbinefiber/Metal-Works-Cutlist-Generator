@@ -17,6 +17,16 @@ const AppState = {
         notes: ''
     },
     cutlist: [],
+    // Current project metadata
+    currentProject: {
+        id: '',
+        title: '',
+        material: 'Galvanized Steel',
+        gauge: 0.05, // 16 ga = 0.05"
+        jobNumber: '',
+        createdAt: '',
+        updatedAt: ''
+    },
     threeScene: null,
     threeCamera: null,
     threeRenderer: null,
@@ -155,6 +165,14 @@ const Utils = {
         try {
             localStorage.setItem('hvac_cutlist', JSON.stringify(AppState.cutlist));
             localStorage.setItem('hvac_cutlist_count', AppState.cutlist.length.toString());
+            // Also save to current project if active
+            if (AppState.currentProject.id) {
+                const projectData = { ...AppState.currentProject };
+                projectData.cutlist = AppState.cutlist;
+                projectData.currentDuct = { ...AppState.currentDuct };
+                projectData.updatedAt = new Date().toISOString();
+                ProjectManager.saveProject(projectData);
+            }
         } catch (e) {
             console.warn('localStorage save failed:', e);
         }
@@ -173,6 +191,412 @@ const Utils = {
             console.warn('localStorage load failed:', e);
             AppState.cutlist = [];
         }
+    }
+};
+
+// ===== PROJECT MANAGEMENT =====
+const ProjectManager = {
+    STORAGE_KEY_PREFIX: 'hvac_project_',
+    ACTIVE_PROJECT_KEY: 'hvac_active_project_id',
+
+    // Get all projects from localStorage
+    listProjects() {
+        const projects = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(this.STORAGE_KEY_PREFIX)) {
+                try {
+                    const projectData = JSON.parse(localStorage.getItem(key));
+                    if (projectData && projectData.title) {
+                        projects.push({
+                            id: projectData.id,
+                            title: projectData.title,
+                            material: projectData.material || 'Galvanized Steel',
+                            gauge: projectData.gauge || 0.05,
+                            jobNumber: projectData.jobNumber || '',
+                            createdAt: projectData.createdAt,
+                            updatedAt: projectData.updatedAt,
+                            cutlistCount: (projectData.cutlist || []).length,
+                            item: projectData // full data for saving
+                        });
+                    }
+                } catch (e) {
+                    console.warn('Failed to parse project:', key, e);
+                }
+            }
+        }
+        // Sort by updatedAt descending
+        projects.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+        return projects;
+    },
+
+    // Get project ID from localStorage key
+    _getKey(projectId) {
+        return this.STORAGE_KEY_PREFIX + projectId;
+    },
+
+    // Save a project
+    saveProject(projectData) {
+        const key = this._getKey(projectData.id);
+        projectData.updatedAt = new Date().toISOString();
+        localStorage.setItem(key, JSON.stringify(projectData));
+        // Set as active project
+        localStorage.setItem(this.ACTIVE_PROJECT_KEY, projectData.id);
+    },
+
+    // Load a project by ID
+    loadProject(projectId) {
+        const key = this._getKey(projectId);
+        try {
+            const data = localStorage.getItem(key);
+            if (!data) return null;
+            return JSON.parse(data);
+        } catch (e) {
+            console.warn('Failed to load project:', projectId, e);
+            return null;
+        }
+    },
+
+    // Delete a project
+    deleteProject(projectId) {
+        const key = this._getKey(projectId);
+        localStorage.removeItem(key);
+        // If this was the active project, clear it
+        const activeId = localStorage.getItem(this.ACTIVE_PROJECT_KEY);
+        if (activeId === projectId) {
+            localStorage.removeItem(this.ACTIVE_PROJECT_KEY);
+        }
+    },
+
+    // Export project as JSON file
+    exportProject(projectData) {
+        const json = JSON.stringify(projectData, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${projectData.title.replace(/[^a-zA-Z0-9]/g, '_')}_project.json`;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    },
+
+    // Import project from JSON file
+    importProject(jsonText) {
+        try {
+            const projectData = JSON.parse(jsonText);
+            // Generate new ID to avoid conflicts
+            projectData.id = Utils.generateId();
+            projectData.title = projectData.title || 'Imported Project';
+            projectData.createdAt = new Date().toISOString();
+            projectData.updatedAt = new Date().toISOString();
+            this.saveProject(projectData);
+            return true;
+        } catch (e) {
+            console.warn('Failed to import project:', e);
+            return false;
+        }
+    },
+
+    // Get active project ID
+    getActiveProjectId() {
+        return localStorage.getItem(this.ACTIVE_PROJECT_KEY);
+    }
+};
+
+// ===== PROJECT UI =====
+const ProjectUI = {
+    currentNewProjectData: null,
+
+    // Open the project management modal
+    openManageModal() {
+        const modal = document.getElementById('project-modal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        this.refreshProjectList();
+    },
+
+    // Close the project management modal
+    closeModal() {
+        const modal = document.getElementById('project-modal');
+        if (modal) modal.style.display = 'none';
+    },
+
+    // Close the new project modal
+    closeNewProjectModal() {
+        const modal = document.getElementById('new-project-modal');
+        if (modal) modal.style.display = 'none';
+        this.currentNewProjectData = null;
+    },
+
+    // Open the new project modal
+    newProject() {
+        this.closeManageModal();
+        const modal = document.getElementById('new-project-modal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        document.getElementById('new-project-title').textContent = '➕ New Project';
+        document.getElementById('new-project-title-input').value = '';
+        document.getElementById('new-project-job').value = '';
+        document.getElementById('new-project-material').value = 'Galvanized Steel';
+        // Default to 16 ga (0.058")
+        document.getElementById('new-project-gauge').value = '0.058';
+        this.currentNewProjectData = null;
+    },
+
+    closeManageModal() {
+        this.closeModal();
+    },
+
+    // Create a new project and load it
+    createProject() {
+        const title = document.getElementById('new-project-title-input').value.trim();
+        const jobNumber = document.getElementById('new-project-job').value.trim();
+        const material = document.getElementById('new-project-material').value;
+        const gauge = parseFloat(document.getElementById('new-project-gauge').value);
+
+        if (!title) {
+            alert('Please enter a project title.');
+            return;
+        }
+
+        const projectData = {
+            id: Utils.generateId(),
+            title: title,
+            material: material,
+            gauge: gauge || 0.058,
+            jobNumber: jobNumber,
+            cutlist: [],
+            currentDuct: {
+                typeId: 'rectangular',
+                dimensions: { H: 0, W: 0, L: 0 },
+                quantity: 1,
+                label: '',
+                connectionType: 'flange',
+                flangeSize: 1,
+                wallThickness: gauge || 0.05,
+                notes: ''
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        // Save the project
+        ProjectManager.saveProject(projectData);
+
+        // Load the project into the app
+        this.loadProjectIntoApp(projectData);
+
+        // Close the modal
+        this.closeNewProjectModal();
+    },
+
+    // Load a project into the app
+    loadProjectIntoApp(projectData) {
+        // Restore project metadata
+        AppState.currentProject = { ...projectData };
+
+        // Restore cutlist
+        AppState.cutlist = projectData.cutlist || [];
+
+        // Restore current duct state
+        if (projectData.currentDuct) {
+            AppState.currentDuct = { ...projectData.currentDuct };
+        }
+
+        // Update the UI
+        this.showProjectInfoBar();
+        UI.updateFields();
+        UI.renderCutlist();
+        Utils.saveToLocalStorage();
+
+        // Update wall thickness input with project gauge
+        const wallThicknessInput = document.getElementById('input-wall-thickness');
+        if (wallThicknessInput) {
+            wallThicknessInput.value = FractionUtil.formatFraction(projectData.gauge || 0.05);
+        }
+    },
+
+    // Save current project (merge current app state into project)
+    saveCurrentProject() {
+        if (!AppState.currentProject.id) {
+            alert('No active project. Create a new project first.');
+            return;
+        }
+
+        const projectData = { ...AppState.currentProject };
+        projectData.cutlist = AppState.cutlist;
+        projectData.currentDuct = { ...AppState.currentDuct };
+        projectData.updatedAt = new Date().toISOString();
+
+        ProjectManager.saveProject(projectData);
+
+        // Show success feedback
+        const btn = event.target;
+        if (btn) {
+            btn.classList.add('added');
+            setTimeout(() => btn.classList.remove('added'), 1000);
+        }
+    },
+
+    // Delete current project
+    deleteCurrentProject() {
+        if (!AppState.currentProject.id) {
+            alert('No active project.');
+            return;
+        }
+
+        if (confirm(`Are you sure you want to delete "${AppState.currentProject.title}"? This cannot be undone.`)) {
+            ProjectManager.deleteProject(AppState.currentProject.id);
+
+            // Clear current project
+            AppState.currentProject = {
+                id: '',
+                title: '',
+                material: 'Galvanized Steel',
+                gauge: 0.05,
+                jobNumber: '',
+                createdAt: '',
+                updatedAt: ''
+            };
+
+            // Reset UI
+            this.hideProjectInfoBar();
+            UI.updateFields();
+        }
+    },
+
+    // Export current project as JSON
+    exportCurrentProject() {
+        if (!AppState.currentProject.id) {
+            alert('No active project.');
+            return;
+        }
+
+        const projectData = { ...AppState.currentProject };
+        projectData.cutlist = AppState.cutlist;
+        projectData.currentDuct = { ...AppState.currentDuct };
+        ProjectManager.exportProject(projectData);
+    },
+
+    // Refresh the project list in the modal
+    refreshProjectList() {
+        const container = document.getElementById('project-list-container');
+        const projects = ProjectManager.listProjects();
+
+        if (projects.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:24px; color:#6b7280;">No projects yet. Create one to get started.</div>';
+            return;
+        }
+
+        container.innerHTML = projects.map(project => `
+            <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-weight:600; color:#1f2937; font-size:14px;">${project.title}</div>
+                    <div style="font-size:12px; color:#6b7280; margin-top:2px;">
+                        ${project.jobNumber ? 'Job #' + project.jobNumber + ' • ' : ''}${project.material} • ${project.cutlistCount} items
+                    </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn btn-primary" onclick="ProjectUI.loadProject('${project.id}')" style="padding:6px 12px; font-size:12px; min-height:auto;">Load</button>
+                    <button class="btn btn-outline" onclick="ProjectUI.exportProjectItem('${project.id}')" style="padding:6px 12px; font-size:12px; min-height:auto;">📤</button>
+                    <button class="btn btn-outline" onclick="ProjectUI.deleteProjectItem('${project.id}')" style="padding:6px 12px; font-size:12px; min-height:auto; color:#ef4444;">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    // Load a project from the list
+    loadProject(projectId) {
+        const projectData = ProjectManager.loadProject(projectId);
+        if (!projectData) {
+            alert('Failed to load project.');
+            return;
+        }
+
+        if (AppState.cutlist.length > 0 && !confirm('This will replace your current cutlist. Continue?')) {
+            return;
+        }
+
+        this.loadProjectIntoApp(projectData);
+        this.closeModal();
+    },
+
+    // Export a specific project from the list
+    exportProjectItem(projectId) {
+        const projectData = ProjectManager.loadProject(projectId);
+        if (!projectData) {
+            alert('Failed to load project for export.');
+            return;
+        }
+        ProjectManager.exportProject(projectData);
+    },
+
+    // Delete a specific project from the list
+    deleteProjectItem(projectId) {
+        const projectData = ProjectManager.loadProject(projectId);
+        if (!projectData) {
+            alert('Failed to load project.');
+            return;
+        }
+
+        if (confirm(`Delete "${projectData.title}"?`)) {
+            ProjectManager.deleteProject(projectId);
+
+            // If this was the active project, clear it
+            if (AppState.currentProject.id === projectId) {
+                AppState.currentProject = {
+                    id: '',
+                    title: '',
+                    material: 'Galvanized Steel',
+                    gauge: 0.05,
+                    jobNumber: '',
+                    createdAt: '',
+                    updatedAt: ''
+                };
+                this.hideProjectInfoBar();
+            }
+
+            this.refreshProjectList();
+        }
+    },
+
+    // Show the project info bar
+    showProjectInfoBar() {
+        const bar = document.getElementById('project-info-bar');
+        if (!bar) return;
+
+        bar.style.display = 'block';
+        document.getElementById('project-title-bar').textContent = AppState.currentProject.title;
+        document.getElementById('project-job-bar').textContent = 'Job #' + (AppState.currentProject.jobNumber || '—');
+        document.getElementById('project-material-bar').textContent = AppState.currentProject.material;
+        document.getElementById('project-gauge-bar').textContent = 'Gauge: ' + FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
+    },
+
+    // Hide the project info bar
+    hideProjectInfoBar() {
+        const bar = document.getElementById('project-info-bar');
+        if (bar) bar.style.display = 'none';
+    },
+
+    // Update project info in the modal
+    updateModalProjectInfo() {
+        if (!AppState.currentProject.id) {
+            document.getElementById('project-info-panel').style.display = 'none';
+            return;
+        }
+
+        document.getElementById('project-info-panel').style.display = 'block';
+        document.getElementById('project-title-display').textContent = AppState.currentProject.title;
+        document.getElementById('project-job-display').textContent = AppState.currentProject.jobNumber || '—';
+        document.getElementById('project-material-display').textContent = AppState.currentProject.material;
+        document.getElementById('project-gauge-display').textContent = FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
+        document.getElementById('project-cutlist-count').textContent = AppState.cutlist.length;
+
+        const updated = new Date(AppState.currentProject.updatedAt);
+        document.getElementById('project-updated-display').textContent = updated.toLocaleDateString() + ' ' + updated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 };
 
@@ -204,6 +628,8 @@ const ThreePreview = {
         const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0xf8fafc); // match scene background
+        renderer.domElement.style.zIndex = '1';
         container.appendChild(renderer.domElement);
         
         // CSS2D Renderer for dimension labels
@@ -211,8 +637,21 @@ const ThreePreview = {
         labelRenderer.setSize(width, height);
         labelRenderer.domElement.style.position = 'absolute';
         labelRenderer.domElement.style.top = '0';
+        labelRenderer.domElement.style.left = '0';
+        labelRenderer.domElement.style.zIndex = '3'; // on top of WebGL canvas
         labelRenderer.domElement.style.pointerEvents = 'none';
+        labelRenderer.domElement.style.background = 'transparent';
         container.appendChild(labelRenderer.domElement);
+        
+        // Ensure the WebGL canvas fills the container properly
+        renderer.domElement.style.position = 'absolute';
+        renderer.domElement.style.top = '0';
+        renderer.domElement.style.left = '0';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        
+        // Ensure the container itself has no background that would hide the canvas
+        container.style.background = 'transparent';
         
         // Store label renderer
         ThreePreview.labelRenderer = labelRenderer;
@@ -293,6 +732,11 @@ const ThreePreview = {
         let geometry, mesh, group;
         
         try {
+            // Check for valid dimensions before creating geometry
+            const hasValidH = dims.H > 0;
+            const hasValidW = dims.W > 0;
+            const hasValidL = dims.L > 0;
+
             switch (typeId) {
                 case 'rectangular': {
                     // Hollow rectangular tube — sheet metal duct with thin walls
@@ -300,6 +744,26 @@ const ThreePreview = {
                     const outerW = dims.W;
                     const outerH = dims.H;
                     const outerL = dims.L;
+
+                    // If any dimension is zero, show a placeholder wireframe box
+                    if (!hasValidH || !hasValidW || !hasValidL) {
+                        // Create a simple wireframe box as placeholder
+                        const placeholderGeo = new THREE.BoxGeometry(8, 12, 24);
+                        const placeholderEdges = new THREE.EdgesGeometry(placeholderGeo);
+                        const placeholderLine = new THREE.LineSegments(placeholderEdges, new THREE.LineBasicMaterial({
+                            color: 0x9ca3af,
+                            linewidth: 1
+                        }));
+                        group = placeholderLine;
+                        AppState.threeScene.add(group);
+                        AppState.threeMesh = group;
+                        // Clear dimension labels
+                        ThreePreview.dimensionLabels.forEach(label => {
+                            if (label.parent) label.parent.remove(label);
+                        });
+                        ThreePreview.dimensionLabels = [];
+                        return;
+                    }
 
                     // Inner dimensions (hollow part)
                     const innerW = Math.max(outerW - 2 * wt, 0);
@@ -338,10 +802,9 @@ const ThreePreview = {
                     const mat = new THREE.MeshPhongMaterial({
                         color: 0x3b82f6,
                         transparent: true,
-                        opacity: 0.6,
+                        opacity: 0.85,
                         side: THREE.DoubleSide,
-                        shininess: 50,
-                        depthWrite: false
+                        shininess: 50
                     });
                     mesh = new THREE.Mesh(geometry, mat);
 
@@ -524,15 +987,20 @@ const UI = {
         const isValid = Utils.validateDuct(typeId, dims);
         
         // Update 3D preview
-        if (ThreePreview.threeScene) {
+        if (ThreePreview.scene) {
             ThreePreview.updateMesh();
         }
         
         // Update preview label
         const previewLabel = document.getElementById('preview-label');
         if (previewLabel) {
-            const ductType = AppState.ductTypes.find(dt => dt.id === typeId);
-            previewLabel.textContent = ductType ? ductType.name : '3D Preview';
+            if (!isValid && (dims.H === 0 || dims.W === 0 || dims.L === 0)) {
+                previewLabel.textContent = 'Enter dimensions to see the 3D model';
+            } else {
+                const ductType = AppState.ductTypes.find(dt => dt.id === typeId);
+                previewLabel.textContent = ductType ? ductType.name : '3D Preview';
+            }
+            previewLabel.style.display = 'block';
         }
         
         // Update status badge
@@ -607,6 +1075,28 @@ const UI = {
         if (flangeGroup) {
             flangeGroup.style.display = d.connectionType === 'flange' ? 'flex' : 'none';
         }
+
+        // Show/hide project metadata fields
+        const projectMetaGroup = document.getElementById('group-project-meta');
+        const projectMaterialGroup = document.getElementById('group-project-material');
+        if (projectMetaGroup && AppState.currentProject.id) {
+            projectMetaGroup.style.display = 'flex';
+            document.getElementById('input-project-title').value = AppState.currentProject.title;
+            document.getElementById('input-project-job').value = AppState.currentProject.jobNumber || '';
+            document.getElementById('input-project-gauge').value = FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
+        } else {
+            projectMetaGroup.style.display = 'none';
+        }
+
+        if (projectMaterialGroup && AppState.currentProject.id) {
+            projectMaterialGroup.style.display = 'block';
+            const materialSelect = document.getElementById('input-project-material');
+            if (materialSelect) {
+                materialSelect.value = AppState.currentProject.material || 'Galvanized Steel';
+            }
+        } else if (projectMaterialGroup) {
+            projectMaterialGroup.style.display = 'none';
+        }
         
         // Update preview
         UI.updatePreview();
@@ -654,6 +1144,11 @@ const UI = {
         `).join('');
         
         container.innerHTML = html;
+        
+        // Update project modal info if active
+        if (AppState.currentProject.id) {
+            ProjectUI.updateModalProjectInfo();
+        }
     },
     
     editItem(id) {
@@ -720,7 +1215,9 @@ const UI = {
             label: d.label,
             connectionType: d.connectionType,
             flangeSize: d.flangeSize,
-            notes: d.notes
+            wallThickness: d.wallThickness,
+            notes: d.notes,
+            projectId: AppState.currentProject.id || ''
         };
         
         AppState.cutlist.push(item);
@@ -753,13 +1250,19 @@ const Events = {
             });
         }
         
-        // Dimension inputs
+        // Dimension inputs — real-time update on every keystroke
         ['H', 'W', 'L'].forEach(param => {
             const input = document.getElementById(`dim-${param}`);
             if (input) {
-                input.addEventListener('input', (e) => {
-                    AppState.currentDuct.dimensions[param] = Utils.parseDimension(e.target.value);
-                    UI.updatePreview();
+                // Use both input and change events for maximum compatibility
+                ['input', 'change', 'blur'].forEach(evt => {
+                    input.addEventListener(evt, (e) => {
+                        const val = Utils.parseDimension(e.target.value);
+                        if (AppState.currentDuct.dimensions[param] !== val) {
+                            AppState.currentDuct.dimensions[param] = val;
+                            UI.updatePreview();
+                        }
+                    });
                 });
             }
         });
@@ -801,7 +1304,22 @@ const Events = {
         const wallThicknessInput = document.getElementById('input-wall-thickness');
         if (wallThicknessInput) {
             wallThicknessInput.addEventListener('input', (e) => {
-                AppState.currentDuct.wallThickness = Utils.parseDimension(e.target.value);
+                const wt = Utils.parseDimension(e.target.value);
+                AppState.currentDuct.wallThickness = wt;
+                // Also update project gauge if we have an active project
+                if (AppState.currentProject.id) {
+                    AppState.currentProject.gauge = wt;
+                }
+            });
+        }
+
+        // Material select (in project mode)
+        const projectMaterialSelect = document.getElementById('input-project-material');
+        if (projectMaterialSelect) {
+            projectMaterialSelect.addEventListener('change', (e) => {
+                if (AppState.currentProject.id) {
+                    AppState.currentProject.material = e.target.value;
+                }
             });
         }
         
@@ -864,6 +1382,36 @@ const Events = {
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
                 Events.filterCutlist(e.target.value);
+            });
+        }
+
+        // Project manage button
+        const btnProject = document.getElementById('btn-project-manage');
+        if (btnProject) {
+            btnProject.addEventListener('click', () => {
+                ProjectUI.openManageModal();
+            });
+        }
+
+        // Import project file
+        const importFile = document.getElementById('import-project-file');
+        if (importFile) {
+            importFile.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const success = ProjectManager.importProject(ev.target.result);
+                    if (success) {
+                        ProjectUI.refreshProjectList();
+                        alert('Project imported successfully!');
+                    } else {
+                        alert('Failed to import project. Check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+                // Reset input
+                importFile.value = '';
             });
         }
     },
@@ -1163,6 +1711,16 @@ const App = {
         Utils.loadFromLocalStorage();
         console.log(`Loaded ${AppState.cutlist.length} items from storage`);
         
+        // Check if there's an active project and try to restore it
+        const activeProjectId = ProjectManager.getActiveProjectId();
+        if (activeProjectId) {
+            const projectData = ProjectManager.loadProject(activeProjectId);
+            if (projectData) {
+                console.log(`Restoring active project: ${projectData.title}`);
+                ProjectUI.loadProjectIntoApp(projectData);
+            }
+        }
+        
         // Initialize Three.js 3D preview
         setTimeout(() => {
             const previewContainer = document.getElementById('preview-3d');
@@ -1188,6 +1746,17 @@ const App = {
         if (loading) {
             setTimeout(() => loading.remove(), 1000);
         }
+
+        // Auto-save on page close when project is active
+        window.addEventListener('beforeunload', () => {
+            if (AppState.currentProject.id) {
+                const projectData = { ...AppState.currentProject };
+                projectData.cutlist = AppState.cutlist;
+                projectData.currentDuct = { ...AppState.currentDuct };
+                projectData.updatedAt = new Date().toISOString();
+                ProjectManager.saveProject(projectData);
+            }
+        });
         
         console.log('✅ HVAC Cutlist Generator initialized successfully');
     }
@@ -1197,6 +1766,7 @@ const App = {
 window.UI = UI;
 window.ThreePreview = ThreePreview;
 window.AppState = AppState;
+window.ProjectUI = ProjectUI;
 
 // Start app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {

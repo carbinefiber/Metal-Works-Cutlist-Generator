@@ -16,8 +16,27 @@
         <div class="header">
             <h1>🔧 HVAC Cutlist Generator</h1>
             <div class="header-buttons">
+                <button class="btn btn-outline" id="btn-project-manage" title="Manage Projects">📁 Projects</button>
                 <button class="btn btn-outline" id="btn-export-pdf" title="Export PDF">🖨️ Print</button>
                 <button class="btn btn-outline" id="btn-export-csv" title="Export CSV">📊 CSV</button>
+            </div>
+        </div>
+
+        <!-- Project Info Bar (shared, above tabs) -->
+        <div id="project-info-bar" class="project-info-bar" style="display:none;">
+            <div class="section-header" style="justify-content:space-between;">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <span class="icon">📁</span> Active Project
+                </span>
+                <button class="btn btn-outline" onclick="ProjectUI.openManageModal()" style="padding:4px 12px; font-size:12px;">Manage</button>
+            </div>
+            <div style="background:#dbeafe; border:1px solid #bfdbfe; border-radius:10px; padding:12px 16px;">
+                <div style="font-size:15px; font-weight:600; color:#1d4ed8;" id="project-title-bar"></div>
+                <div style="font-size:13px; color:#3b82f6; margin-top:4px;">
+                    <span id="project-job-bar"></span> • 
+                    <span id="project-material-bar"></span> • 
+                    <span id="project-gauge-bar"></span>
+                </div>
             </div>
         </div>
 
@@ -36,67 +55,46 @@
             <!-- Input Screen -->
             <div id="screen-input" class="screen active">
                 <!-- Duct Type Selection -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <span class="icon">📦</span> Duct Specifications
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="select-duct-type">Duct Type</label>
-                        <select id="select-duct-type" class="form-control">
-                            <option value="rectangular">Straight Duct</option>
-                        </select>
-                    </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="select-duct-type">Duct Type</label>
+                    <select id="select-duct-type" class="form-control">
+                        <option value="rectangular">Straight Duct</option>
+                    </select>
                 </div>
 
                 <!-- 3D Preview -->
                 <div class="form-section">
                     <div class="section-header">
-                        <button class="btn btn-outline" style="margin-left: auto; padding: 4px 12px; font-size: 12px;" onclick="ThreePreview.updateMesh();">🔄 Refresh</button>
+                        <span>🧊 3D Preview</span>
+                        <button class="btn btn-outline" style="padding: 4px 12px; font-size: 12px;" onclick="ThreePreview.updateMesh();">🔄 Refresh</button>
                     </div>
                     <div class="preview-container" id="preview-3d">
-                        <div class="preview-label" id="preview-label" style="display: none;">Loading 3D...</div>
+                        <div class="preview-label" id="preview-label">Loading 3D...</div>
                         <div class="preview-hint">Drag to rotate • Scroll to zoom</div>
                     </div>
                 </div>
 
                 <!-- Dimension Inputs -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <span class="icon">📏</span> Dimensions
+                <div style="margin-bottom: 16px;">
+                <div class="form-group">
+                    <label id="label-dim-H" for="dim-H">Height (H)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                        <button class="fraction-ruler-btn" data-dim="dim-H" title="Use Fraction Ruler">📏</button>
                     </div>
-                    
-                    <!-- Global fraction toggle -->
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
-                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; user-select: none;">
-                            <input type="checkbox" id="toggle-fraction" checked style="width: 16px; height: 16px; cursor: pointer;">
-                            <span>Show as fractions (16ths)</span>
-                        </label>
-                        <span style="font-size: 11px; color: #6b7280;">Supports input like "1-1/2", "3/4", "12-5/8"</span>
+                </div>
+                <div class="form-group">
+                    <label id="label-dim-W" for="dim-W">Width (W)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                        <button class="fraction-ruler-btn" data-dim="dim-W" title="Use Fraction Ruler">📏</button>
                     </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label id="label-dim-H" for="dim-H">Height (H)</label>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                                <button class="fraction-ruler-btn" data-dim="dim-H" title="Use Fraction Ruler">📏</button>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label id="label-dim-W" for="dim-W">Width (W)</label>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                                <button class="fraction-ruler-btn" data-dim="dim-W" title="Use Fraction Ruler">📏</button>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label id="label-dim-L" for="dim-L">Length (L)</label>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                                <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
-                            </div>
-                        </div>
+                </div>
+                <div class="form-group">
+                    <label id="label-dim-L" for="dim-L">Length (L)</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                        <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
                     </div>
                 </div>
 
@@ -142,6 +140,34 @@
                                 <input type="text" id="input-wall-thickness" class="form-control dim-fraction" placeholder="0.05" autocomplete="off" data-fraction="true" value="0.05">
                                 <button class="fraction-ruler-btn" data-dim="input-wall-thickness" title="Use Fraction Ruler">📏</button>
                             </div>
+                        </div>
+                        <div class="form-group" id="group-project-material" style="display: none;">
+                            <label for="input-project-material">Material</label>
+                            <select id="input-project-material" class="form-control">
+                                <option value="Galvanized Steel">Galvanized Steel</option>
+                                <option value="Stainless Steel">Stainless Steel</option>
+                                <option value="Black Iron">Black Iron</option>
+                                <option value="Aluminum">Aluminum</option>
+                                <option value="Copper">Copper</option>
+                                <option value="TPO">TPO</option>
+                                <option value="PVC">PVC</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="group-project-meta" style="display:none;">
+                        <div class="form-group">
+                            <label for="input-project-title">Project Title</label>
+                            <input type="text" id="input-project-title" class="form-control" placeholder="Read-only in project" readonly style="background:#f3f4f6;">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-project-job">Job Number</label>
+                            <input type="text" id="input-project-job" class="form-control" placeholder="Read-only in project" readonly style="background:#f3f4f6;">
+                        </div>
+                        <div class="form-group" id="group-project-gauge">
+                            <label for="input-project-gauge">Gauge</label>
+                            <input type="text" id="input-project-gauge" class="form-control dim-fraction" placeholder="Read-only" readonly style="background:#f3f4f6;">
                         </div>
                     </div>
                     
@@ -221,6 +247,98 @@
             <div style="display:flex; gap:12px; margin-top:16px;">
                 <button class="btn btn-outline" id="ruler-cancel" style="flex:1;">Cancel</button>
                 <button class="btn btn-success" id="ruler-apply" style="flex:1;">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Management Modal -->
+    <div class="project-modal-backdrop" id="project-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:10001; align-items:center; justify-content:center; padding:20px;">
+        <div class="project-modal-card" style="background:#fff; border-radius:16px; padding:24px; max-width:500px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-size:18px; font-weight:700; color:#1f2937; margin:0;">📁 Project Management</h3>
+                <button class="btn btn-outline" onclick="ProjectUI.closeModal()" style="padding:8px 16px; font-size:14px;">✕ Close</button>
+            </div>
+
+            <!-- Project Info Panel (shows when a project is active) -->
+            <div id="project-info-panel" style="display:none;">
+                <div style="background:#f9fafb; border-radius:12px; padding:16px; margin-bottom:16px; border:1px solid #e5e7eb;">
+                    <div style="font-size:14px; font-weight:600; color:#374151; margin-bottom:8px;">Current Project</div>
+                    <div style="font-size:16px; font-weight:700; color:#2563eb;" id="project-title-display"></div>
+                    <div style="font-size:13px; color:#6b7280; margin-top:4px;">
+                        Job #: <span id="project-job-display"></span> • 
+                        Material: <span id="project-material-display"></span> • 
+                        Gauge: <span id="project-gauge-display"></span>
+                    </div>
+                    <div style="font-size:12px; color:#9ca3af; margin-top:4px;">
+                        <span id="project-cutlist-count"></span> items • Updated: <span id="project-updated-display"></span>
+                    </div>
+                </div>
+                <div class="buttons-row" style="margin-bottom:16px;">
+                    <button class="btn btn-primary" onclick="ProjectUI.saveCurrentProject()" style="flex:1;">💾 Save Changes</button>
+                    <button class="btn btn-outline" onclick="ProjectUI.exportCurrentProject()" style="flex:1;">📤 Export</button>
+                </div>
+                <div class="buttons-row" style="margin-bottom:16px;">
+                    <button class="btn btn-outline" onclick="ProjectUI.newProject()" style="flex:1;">➕ New Project</button>
+                    <button class="btn btn-danger" onclick="ProjectUI.deleteCurrentProject()" style="flex:1;">🗑️ Delete Project</button>
+                </div>
+            </div>
+
+            <!-- Project List -->
+            <div id="project-list-section">
+                <div style="display:flex; gap:8px; margin-bottom:16px;">
+                    <input type="file" id="import-project-file" accept=".json" style="display:none;">
+                    <button class="btn btn-outline" onclick="document.getElementById('import-project-file').click()" style="flex:1; font-size:13px;">📥 Import JSON</button>
+                    <button class="btn btn-success" onclick="ProjectUI.newProject()" style="flex:1; font-size:13px;">➕ New Project</button>
+                </div>
+                <div id="project-list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="project-modal-backdrop" id="new-project-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:10002; align-items:center; justify-content:center; padding:20px;">
+        <div class="project-modal-card" style="background:#fff; border-radius:16px; padding:24px; max-width:400px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-size:18px; font-weight:700; color:#1f2937; margin:0;" id="new-project-title">➕ New Project</h3>
+                <button class="btn btn-outline" onclick="ProjectUI.closeNewProjectModal()" style="padding:8px 16px; font-size:14px;">✕ Close</button>
+            </div>
+            <div class="form-group">
+                <label for="new-project-title-input">Project Title</label>
+                <input type="text" id="new-project-title-input" class="form-control" placeholder="e.g., Building A - Phase 2">
+            </div>
+            <div class="form-group">
+                <label for="new-project-job">Job Number</label>
+                <input type="text" id="new-project-job" class="form-control" placeholder="e.g., JB-2024-001">
+            </div>
+            <div class="form-group">
+                <label for="new-project-material">Material</label>
+                <select id="new-project-material" class="form-control">
+                    <option value="Galvanized Steel">Galvanized Steel</option>
+                    <option value="Stainless Steel">Stainless Steel</option>
+                    <option value="Black Iron">Black Iron</option>
+                    <option value="Aluminum">Aluminum</option>
+                    <option value="Copper">Copper</option>
+                    <option value="TPO">TPO</option>
+                    <option value="PVC">PVC</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="new-project-gauge">Gauge (Wall Thickness)</label>
+                <select id="new-project-gauge" class="form-control">
+                    <option value="0.014">26 ga</option>
+                    <option value="0.018">24 ga</option>
+                    <option value="0.027">22 ga</option>
+                    <option value="0.035">20 ga</option>
+                    <option value="0.047">18 ga</option>
+                    <option value="0.058">16 ga</option>
+                    <option value="0.074">14 ga</option>
+                    <option value="0.134">10 ga</option>
+                </select>
+            </div>
+            <div class="buttons-row">
+                <button class="btn btn-outline" onclick="ProjectUI.closeNewProjectModal()" style="flex:1;">Cancel</button>
+                <button class="btn btn-success" onclick="ProjectUI.createProject()" style="flex:1;">Create Project</button>
             </div>
         </div>
     </div>
