@@ -58,10 +58,6 @@
 
                 <!-- 3D Preview -->
                 <div class="form-section">
-                    <div class="section-header">
-                        <span>🧊 3D Preview</span>
-                        <button class="btn btn-outline" style="padding: 4px 12px; font-size: 12px;" onclick="ThreePreview.updateMesh();">🔄 Refresh</button>
-                    </div>
                     <div class="preview-container" id="preview-3d">
                         <div class="preview-label" id="preview-label">Loading 3D...</div>
                         <div class="preview-hint">Drag to rotate • Scroll to zoom</div>
@@ -105,9 +101,16 @@
                             <input type="number" id="input-quantity" class="form-control" value="1" min="1">
                         </div>
                         <div class="form-group">
-                            <label for="input-label">Custom Label</label>
-                            <input type="text" id="input-label" class="form-control" placeholder="e.g., Zone A-1">
+                            <label for="input-label-mode">Label</label>
+                            <select id="input-label-mode" class="form-control">
+                                <option value="auto">Auto (#1, #2...)</option>
+                                <option value="custom">Custom</option>
+                            </select>
                         </div>
+                    </div>
+                    <div class="form-group" id="group-custom-label" style="display:none;">
+                        <label for="input-label">Label</label>
+                        <input type="text" id="input-label" class="form-control" placeholder="e.g., Zone A-1">
                     </div>
                     
                     <div class="form-row">
@@ -128,44 +131,6 @@
                         </div>
                     </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="input-wall-thickness">Wall Thickness (Gauge)</label>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="input-wall-thickness" class="form-control dim-fraction" placeholder="0.05" autocomplete="off" data-fraction="true" value="0.05">
-                                <button class="fraction-ruler-btn" data-dim="input-wall-thickness" title="Use Fraction Ruler">📏</button>
-                            </div>
-                        </div>
-                        <div class="form-group" id="group-project-material" style="display: none;">
-                            <label for="input-project-material">Material</label>
-                            <select id="input-project-material" class="form-control">
-                                <option value="Galvanized Steel">Galvanized Steel</option>
-                                <option value="Stainless Steel">Stainless Steel</option>
-                                <option value="Black Iron">Black Iron</option>
-                                <option value="Aluminum">Aluminum</option>
-                                <option value="Copper">Copper</option>
-                                <option value="TPO">TPO</option>
-                                <option value="PVC">PVC</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-row" id="group-project-meta" style="display:none;">
-                        <div class="form-group">
-                            <label for="input-project-title">Project Title</label>
-                            <input type="text" id="input-project-title" class="form-control" placeholder="Read-only in project" readonly style="background:#f3f4f6;">
-                        </div>
-                        <div class="form-group">
-                            <label for="input-project-job">Job Number</label>
-                            <input type="text" id="input-project-job" class="form-control" placeholder="Read-only in project" readonly style="background:#f3f4f6;">
-                        </div>
-                        <div class="form-group" id="group-project-gauge">
-                            <label for="input-project-gauge">Gauge</label>
-                            <input type="text" id="input-project-gauge" class="form-control dim-fraction" placeholder="Read-only" readonly style="background:#f3f4f6;">
-                        </div>
-                    </div>
-                    
                     <div class="form-group">
                         <label for="input-notes">Notes</label>
                         <textarea id="input-notes" class="form-control" rows="3" placeholder="Special instructions, routing notes, etc."></textarea>
@@ -262,6 +227,7 @@
                     <div style="font-size:13px; color:#6b7280; margin-top:4px;">
                         Job #: <span id="project-job-display"></span> • 
                         Material: <span id="project-material-display"></span> • 
+                        Seam: <span id="project-seam-display"></span> •
                         Gauge: <span id="project-gauge-display"></span>
                     </div>
                     <div style="font-size:12px; color:#9ca3af; margin-top:4px;">
@@ -316,6 +282,13 @@
                     <option value="TPO">TPO</option>
                     <option value="PVC">PVC</option>
                     <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="new-project-seam">Duct Seam Type</label>
+                <select id="new-project-seam" class="form-control">
+                    <option value="Pittsburgh Lock">Pittsburgh Lock</option>
+                    <option value="Snap-Lock">Snap-Lock</option>
                 </select>
             </div>
             <div class="form-group">

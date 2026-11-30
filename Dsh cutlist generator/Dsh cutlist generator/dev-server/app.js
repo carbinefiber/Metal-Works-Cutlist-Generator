@@ -10,6 +10,7 @@ const AppState = {
         typeId: 'rectangular',
         dimensions: { H: 0, W: 0, L: 0 },
         quantity: 1,
+        labelMode: 'auto',
         label: '',
         connectionType: 'flange',
         flangeSize: 1,
@@ -341,6 +342,7 @@ const ProjectUI = {
         document.getElementById('new-project-title-input').value = '';
         document.getElementById('new-project-job').value = '';
         document.getElementById('new-project-material').value = 'Galvanized Steel';
+        document.getElementById('new-project-seam').value = 'Pittsburgh Lock';
         // Default to 16 ga (0.058")
         document.getElementById('new-project-gauge').value = '0.058';
         this.currentNewProjectData = null;
@@ -355,6 +357,7 @@ const ProjectUI = {
         const title = document.getElementById('new-project-title-input').value.trim();
         const jobNumber = document.getElementById('new-project-job').value.trim();
         const material = document.getElementById('new-project-material').value;
+        const seamType = document.getElementById('new-project-seam').value;
         const gauge = parseFloat(document.getElementById('new-project-gauge').value);
 
         if (!title) {
@@ -366,6 +369,7 @@ const ProjectUI = {
             id: Utils.generateId(),
             title: title,
             material: material,
+            seamType: seamType,
             gauge: gauge || 0.058,
             jobNumber: jobNumber,
             cutlist: [],
@@ -373,6 +377,7 @@ const ProjectUI = {
                 typeId: 'rectangular',
                 dimensions: { H: 0, W: 0, L: 0 },
                 quantity: 1,
+                labelMode: 'auto',
                 label: '',
                 connectionType: 'flange',
                 flangeSize: 1,
@@ -411,12 +416,6 @@ const ProjectUI = {
         UI.updateFields();
         UI.renderCutlist();
         Utils.saveToLocalStorage();
-
-        // Update wall thickness input with project gauge
-        const wallThicknessInput = document.getElementById('input-wall-thickness');
-        if (wallThicknessInput) {
-            wallThicknessInput.value = FractionUtil.formatFraction(projectData.gauge || 0.05);
-        }
     },
 
     // Save current project (merge current app state into project)
@@ -572,7 +571,7 @@ const ProjectUI = {
         document.getElementById('project-title-bar').textContent = AppState.currentProject.title;
         document.getElementById('project-job-bar').textContent = 'Job #' + (AppState.currentProject.jobNumber || '—');
         document.getElementById('project-material-bar').textContent = AppState.currentProject.material;
-        document.getElementById('project-gauge-bar').textContent = 'Gauge: ' + FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
+        document.getElementById('project-gauge-bar').textContent = 'Seam: ' + (AppState.currentProject.seamType || '—') + ' • Gauge: ' + FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
     },
 
     // Hide the project info bar
@@ -592,6 +591,7 @@ const ProjectUI = {
         document.getElementById('project-title-display').textContent = AppState.currentProject.title;
         document.getElementById('project-job-display').textContent = AppState.currentProject.jobNumber || '—';
         document.getElementById('project-material-display').textContent = AppState.currentProject.material;
+        document.getElementById('project-seam-display').textContent = AppState.currentProject.seamType || '—';
         document.getElementById('project-gauge-display').textContent = FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
         document.getElementById('project-cutlist-count').textContent = AppState.cutlist.length;
 
@@ -1063,17 +1063,20 @@ const UI = {
         const labelInput = document.getElementById('input-label');
         const connectionSelect = document.getElementById('input-connection');
         const flangeSizeInput = document.getElementById('input-flange-size');
-        const wallThicknessInput = document.getElementById('input-wall-thickness');
         const notesInput = document.getElementById('input-notes');
         
         if (quantityInput) quantityInput.value = d.quantity;
-        if (labelInput) labelInput.value = d.label;
         if (connectionSelect) connectionSelect.value = d.connectionType;
-        if (flangeSizeInput) flangeSizeInput.value = d.flangeSize;
-        if (wallThicknessInput) {
-            const wt = d.wallThickness || 0.05;
-            wallThicknessInput.value = FractionUtil.formatFraction(wt);
+        
+        // Update label mode select and custom label group
+        const labelModeSelect = document.getElementById('input-label-mode');
+        const customLabelGroup = document.getElementById('group-custom-label');
+        if (labelModeSelect) labelModeSelect.value = d.labelMode || 'auto';
+        if (customLabelGroup) {
+            customLabelGroup.style.display = (d.labelMode || 'auto') === 'custom' ? 'block' : 'none';
         }
+        if (labelInput) labelInput.value = d.label;
+        if (flangeSizeInput) flangeSizeInput.value = d.flangeSize;
         if (notesInput) notesInput.value = d.notes;
         
         // Show/hide flange size based on connection type
@@ -1082,27 +1085,7 @@ const UI = {
             flangeGroup.style.display = d.connectionType === 'flange' ? 'flex' : 'none';
         }
 
-        // Show/hide project metadata fields
-        const projectMetaGroup = document.getElementById('group-project-meta');
-        const projectMaterialGroup = document.getElementById('group-project-material');
-        if (projectMetaGroup && AppState.currentProject.id) {
-            projectMetaGroup.style.display = 'flex';
-            document.getElementById('input-project-title').value = AppState.currentProject.title;
-            document.getElementById('input-project-job').value = AppState.currentProject.jobNumber || '';
-            document.getElementById('input-project-gauge').value = FractionUtil.formatFraction(AppState.currentProject.gauge || 0.05);
-        } else {
-            projectMetaGroup.style.display = 'none';
-        }
-
-        if (projectMaterialGroup && AppState.currentProject.id) {
-            projectMaterialGroup.style.display = 'block';
-            const materialSelect = document.getElementById('input-project-material');
-            if (materialSelect) {
-                materialSelect.value = AppState.currentProject.material || 'Galvanized Steel';
-            }
-        } else if (projectMaterialGroup) {
-            projectMaterialGroup.style.display = 'none';
-        }
+        // Project metadata fields removed from main UI — only used in project modal
         
         // Update preview
         UI.updatePreview();
@@ -1165,6 +1148,7 @@ const UI = {
         AppState.currentDuct.typeId = item.typeId;
         AppState.currentDuct.dimensions = {...item.dimensions};
         AppState.currentDuct.quantity = item.quantity;
+        AppState.currentDuct.labelMode = item.labelMode || 'auto';
         AppState.currentDuct.label = item.label || '';
         AppState.currentDuct.connectionType = item.connectionType;
         AppState.currentDuct.flangeSize = item.flangeSize || 0;
@@ -1211,6 +1195,16 @@ const UI = {
         }
         
         const ductType = AppState.ductTypes.find(dt => dt.id === typeId);
+        
+        // Determine the label for this item
+        let itemLabel = d.label;
+        if (d.labelMode === 'auto') {
+            // Count existing items and assign the next number
+            const existingLabels = AppState.cutlist.filter(i => i.label && /^#\d+$/.test(i.label));
+            const nextNum = existingLabels.length + 1;
+            itemLabel = '#' + nextNum;
+        }
+        
         const item = {
             id: Utils.generateId(),
             typeId: typeId,
@@ -1218,7 +1212,8 @@ const UI = {
             dimensions: Utils.formatDimensions(dims, typeId, true),
             dimensionsObj: {...dims},
             quantity: d.quantity,
-            label: d.label,
+            label: itemLabel,
+            labelMode: d.labelMode,
             connectionType: d.connectionType,
             flangeSize: d.flangeSize,
             wallThickness: d.wallThickness,
@@ -1281,7 +1276,19 @@ const Events = {
             });
         }
         
-        // Label
+        // Label mode
+        const labelModeSelect = document.getElementById('input-label-mode');
+        if (labelModeSelect) {
+            labelModeSelect.addEventListener('change', (e) => {
+                AppState.currentDuct.labelMode = e.target.value;
+                const customLabelGroup = document.getElementById('group-custom-label');
+                if (customLabelGroup) {
+                    customLabelGroup.style.display = e.target.value === 'custom' ? 'block' : 'none';
+                }
+            });
+        }
+        
+        // Custom label input
         const labelInput = document.getElementById('input-label');
         if (labelInput) {
             labelInput.addEventListener('input', (e) => {
@@ -1306,28 +1313,7 @@ const Events = {
             });
         }
         
-        // Wall thickness
-        const wallThicknessInput = document.getElementById('input-wall-thickness');
-        if (wallThicknessInput) {
-            wallThicknessInput.addEventListener('input', (e) => {
-                const wt = Utils.parseDimension(e.target.value);
-                AppState.currentDuct.wallThickness = wt;
-                // Also update project gauge if we have an active project
-                if (AppState.currentProject.id) {
-                    AppState.currentProject.gauge = wt;
-                }
-            });
-        }
-
-        // Material select (in project mode)
-        const projectMaterialSelect = document.getElementById('input-project-material');
-        if (projectMaterialSelect) {
-            projectMaterialSelect.addEventListener('change', (e) => {
-                if (AppState.currentProject.id) {
-                    AppState.currentProject.material = e.target.value;
-                }
-            });
-        }
+        // Wall thickness and material inputs removed from main UI
         
         // Notes
         const notesInput = document.getElementById('input-notes');
