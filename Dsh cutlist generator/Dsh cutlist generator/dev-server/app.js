@@ -925,12 +925,13 @@ const ThreePreview = {
             return label;
         };
         
-        // Helper to create a red S/D label
-        const createSDLabel = (letter, position) => {
+        // Helper to create a colored S/D label
+        const createSDLabel = (letter, position, color) => {
             const labelDiv = document.createElement('div');
             labelDiv.className = 'dimension-label';
+            const bgColor = color || 'rgba(239, 68, 68, 0.95)'; // red default
             labelDiv.style.cssText = `
-                background: rgba(239, 68, 68, 0.95);
+                background: ${bgColor};
                 color: #ffffff;
                 padding: 4px 10px;
                 border-radius: 6px;
@@ -972,13 +973,32 @@ const ThreePreview = {
                     center.z + size.z / 2 + 1
                 )));
 
-                // Red S label next to H when Side A is S&D
+                // Side A = S&D: Red S next to H, Red D next to W
                 if (sideA === 'sd') {
                     group.add(createSDLabel('S', new THREE.Vector3(
-                        center.x - size.x / 2 - 1,
+                        center.x - size.x / 2 - 1 + 5,
                         center.y,
-                        center.z + size.z / 2 + 16
-                    )));
+                        center.z + size.z / 2 + 1
+                    ), 'rgba(239, 68, 68, 0.95)'));
+                    group.add(createSDLabel('D', new THREE.Vector3(
+                        center.x + 5,
+                        center.y - size.y / 2 - 1,
+                        center.z + size.z / 2 + 1
+                    ), 'rgba(239, 68, 68, 0.95)'));
+                }
+
+                // Side A = D&S: Purple D next to H, Purple S next to W (swapped)
+                if (sideA === 'ds') {
+                    group.add(createSDLabel('D', new THREE.Vector3(
+                        center.x - size.x / 2 - 1 + 5,
+                        center.y,
+                        center.z + size.z / 2 + 1
+                    ), 'rgba(168, 85, 247, 0.95)'));
+                    group.add(createSDLabel('S', new THREE.Vector3(
+                        center.x + 5,
+                        center.y - size.y / 2 - 1,
+                        center.z + size.z / 2 + 1
+                    ), 'rgba(168, 85, 247, 0.95)'));
                 }
 
                 // W label (Width dimension) — always show dimension value
@@ -987,15 +1007,6 @@ const ThreePreview = {
                     center.y - size.y / 2 - 1,
                     center.z + size.z / 2 + 1
                 )));
-
-                // Red D label next to W when Side A is S&D
-                if (sideA === 'sd') {
-                    group.add(createSDLabel('D', new THREE.Vector3(
-                        center.x,
-                        center.y - size.y / 2 - 1,
-                        center.z + size.z / 2 + 16
-                    )));
-                }
 
                 // L label along the length (center of the duct)
                 group.add(createLabel(`${dims.L}"`, new THREE.Vector3(
