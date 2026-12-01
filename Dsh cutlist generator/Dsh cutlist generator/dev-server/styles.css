@@ -68,9 +68,56 @@ body {
     gap: 8px;
 }
 
-.header-buttons {
+.header-menu-wrapper {
+    position: relative;
+}
+
+.hamburger-btn {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    color: white;
+    font-size: 20px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.hamburger-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: white;
+}
+
+.hamburger-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    min-width: 180px;
+    padding: 6px 0;
+    z-index: 200;
+}
+
+.hamburger-menu.open {
+    display: block;
+}
+
+.menu-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    color: var(--gray-800);
+    font-size: 14px;
+    transition: background 0.15s;
     display: flex;
+    align-items: center;
     gap: 8px;
+}
+
+.menu-item:hover {
+    background: var(--gray-100);
 }
 
 /* Tab Navigation */
@@ -229,7 +276,7 @@ select.form-control {
     border-radius: 12px;
     margin-bottom: 16px;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: var(--shadow);
 }
 

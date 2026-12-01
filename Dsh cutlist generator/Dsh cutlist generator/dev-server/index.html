@@ -15,10 +15,16 @@
         <!-- Header -->
         <div class="header">
             <h1>🔧 HVAC Cutlist Generator</h1>
-            <div class="header-buttons">
-                <button class="btn btn-outline" id="btn-project-manage" title="Manage Projects">📁 Projects</button>
-                <button class="btn btn-outline" id="btn-export-pdf" title="Export PDF">🖨️ Print</button>
-                <button class="btn btn-outline" id="btn-export-csv" title="Export CSV">📊 CSV</button>
+            <div class="header-menu-wrapper">
+                <button class="hamburger-btn" id="hamburger-btn" title="Menu">☰</button>
+                <div class="hamburger-menu" id="hamburger-menu">
+                    <div class="menu-item" id="btn-project-manage">
+                        📁 Projects
+                    </div>
+                    <div class="menu-item" id="btn-export-pdf">
+                        🖨️ Print
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -66,25 +72,27 @@
 
                 <!-- Dimension Inputs -->
                 <div style="margin-bottom: 16px;">
-                <div class="form-group">
-                    <label id="label-dim-H" for="dim-H">Height (H)</label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="text" id="dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                        <button class="fraction-ruler-btn" data-dim="dim-H" title="Use Fraction Ruler">📏</button>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="label-dim-H" for="dim-H">Height (H)</label>
+                        <div style="display: flex; gap: 4px; align-items: center;">
+                            <input type="text" id="dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                            <button class="fraction-ruler-btn" data-dim="dim-H" title="Use Fraction Ruler">📏</button>
+                        </div>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label id="label-dim-W" for="dim-W">Width (W)</label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="text" id="dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                        <button class="fraction-ruler-btn" data-dim="dim-W" title="Use Fraction Ruler">📏</button>
+                    <div class="form-group">
+                        <label id="label-dim-W" for="dim-W">Width (W)</label>
+                        <div style="display: flex; gap: 4px; align-items: center;">
+                            <input type="text" id="dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                            <button class="fraction-ruler-btn" data-dim="dim-W" title="Use Fraction Ruler">📏</button>
+                        </div>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label id="label-dim-L" for="dim-L">Length (L)</label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
-                        <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
+                    <div class="form-group">
+                        <label id="label-dim-L" for="dim-L">Length (L)</label>
+                        <div style="display: flex; gap: 4px; align-items: center;">
+                            <input type="text" id="dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true">
+                            <button class="fraction-ruler-btn" data-dim="dim-L" title="Use Fraction Ruler">📏</button>
+                        </div>
                     </div>
                 </div>
                 </div>
@@ -113,21 +121,38 @@
                         <input type="text" id="input-label" class="form-control" placeholder="e.g., Zone A-1">
                     </div>
                     
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="input-connection">Connection Type</label>
-                            <select id="input-connection" class="form-control">
-                                <option value="flange">Flange</option>
-                                <option value="s-and-d">Slip & Drive</option>
-                                <option value="raw">Raw</option>
-                            </select>
+                    <div class="form-group">
+                        <label for="input-side-a">Side A Connection</label>
+                        <select id="input-side-a" class="form-control">
+                            <option value="none">None</option>
+                            <option value="flange">Flange</option>
+                            <option value="sd">S&D</option>
+                            <option value="ds">D&S</option>
+                            <option value="raw">Raw</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-flange-size-a" style="display:none;">
+                        <label for="input-flange-size-a">Flange Size</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="text" id="input-flange-size-a" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" value="1">
+                            <button class="fraction-ruler-btn" data-dim="input-flange-size-a" title="Use Fraction Ruler">📏</button>
                         </div>
-                        <div class="form-group" id="group-flange-size" style="display: none;">
-                            <label for="input-flange-size">Flange Size</label>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="input-flange-size" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" value="1">
-                                <button class="fraction-ruler-btn" data-dim="input-flange-size" title="Use Fraction Ruler">📏</button>
-                            </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-side-b">Side B Connection</label>
+                        <select id="input-side-b" class="form-control">
+                            <option value="none">None</option>
+                            <option value="flange">Flange</option>
+                            <option value="sd">S&D</option>
+                            <option value="ds">D&S</option>
+                            <option value="raw">Raw</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-flange-size-b" style="display:none;">
+                        <label for="input-flange-size-b">Flange Size</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="text" id="input-flange-size-b" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" value="1">
+                            <button class="fraction-ruler-btn" data-dim="input-flange-size-b" title="Use Fraction Ruler">📏</button>
                         </div>
                     </div>
 

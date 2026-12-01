@@ -12,8 +12,10 @@ const AppState = {
         quantity: 1,
         labelMode: 'auto',
         label: '',
-        connectionType: 'flange',
-        flangeSize: 1,
+        sideA: 'none',
+        flangeSizeA: 1,
+        sideB: 'none',
+        flangeSizeB: 1,
         wallThickness: 0.05, // 16 ga galvanized sheet metal (0.05")
         notes: ''
     },
@@ -379,8 +381,10 @@ const ProjectUI = {
                 quantity: 1,
                 labelMode: 'auto',
                 label: '',
-                connectionType: 'flange',
-                flangeSize: 1,
+                sideA: 'none',
+                flangeSizeA: 1,
+                sideB: 'none',
+                flangeSizeB: 1,
                 wallThickness: gauge || 0.05,
                 notes: ''
             },
@@ -730,7 +734,7 @@ const ThreePreview = {
         const typeId = AppState.currentDuct.typeId;
         const dims = AppState.currentDuct.dimensions;
         let geometry, mesh, group;
-        
+
         try {
             // Check for valid dimensions before creating geometry
             const hasValidH = dims.H > 0;
@@ -921,30 +925,143 @@ const ThreePreview = {
             return label;
         };
         
+        // Helper to create a red S/D label
+        const createSDLabel = (letter, position) => {
+            const labelDiv = document.createElement('div');
+            labelDiv.className = 'dimension-label';
+            labelDiv.style.cssText = `
+                background: rgba(239, 68, 68, 0.95);
+                color: #ffffff;
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-size: 14px;
+                font-weight: 700;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                white-space: nowrap;
+                pointer-events: none;
+                border: 2px solid rgba(255, 255, 255, 0.4);
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+                user-select: none;
+            `;
+            labelDiv.textContent = letter;
+
+            const label = new THREE.CSS2DObject(labelDiv);
+            label.position.copy(position);
+            ThreePreview.dimensionLabels.push(label);
+            return label;
+        };
+        
         const box = new THREE.Box3().setFromObject(group);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         
         switch (typeId) {
-            case 'rectangular':
-                // H label on the left edge, right at the duct opening face
+            case 'rectangular': {
+                const d = AppState.currentDuct;
+                const sideA = d.sideA || 'none';
+                const sideB = d.sideB || 'none';
+
+                // Determine which dimension is S and which is D
+                const heightIsS = (sideA === 'sd' || sideB === 'ds');
+                const widthIsS = (sideA === 'ds' || sideB === 'sd');
+
+                // H label (Height dimension) — always show dimension value
                 group.add(createLabel(`${dims.H}"`, new THREE.Vector3(
                     center.x - size.x / 2 - 1,
                     center.y,
                     center.z + size.z / 2 + 1
                 )));
-                // W label on the bottom edge, right at the duct opening face
+
+                // Red S label next to H when Side A is S&D
+                if (sideA === 'sd') {
+                    group.add(createSDLabel('S', new THREE.Vector3(
+                        center.x - size.x / 2 - 1,
+                        center.y,
+                        center.z + size.z / 2 + 16
+                    )));
+                }
+
+                // W label (Width dimension) — always show dimension value
                 group.add(createLabel(`${dims.W}"`, new THREE.Vector3(
                     center.x,
                     center.y - size.y / 2 - 1,
                     center.z + size.z / 2 + 1
                 )));
+
+                // Red D label next to W when Side A is S&D
+                if (sideA === 'sd') {
+                    group.add(createSDLabel('D', new THREE.Vector3(
+                        center.x,
+                        center.y - size.y / 2 - 1,
+                        center.z + size.z / 2 + 16
+                    )));
+                }
+
                 // L label along the length (center of the duct)
                 group.add(createLabel(`${dims.L}"`, new THREE.Vector3(
                     center.x,
                     center.y + size.y / 2 + 8,
                     center.z
                 )));
+
+                // Side A and B connection labels on the duct faces
+                const flangeA = d.flangeSizeA || 1;
+                const flangeB = d.flangeSizeB || 1;
+
+                const connLabel = (side, flangeSize) => {
+                    if (!side || side === 'none') return null;
+                    let text = side.charAt(0).toUpperCase() + side.slice(1);
+                    if (side === 'flange' && flangeSize && flangeSize > 0) {
+                        text += ` (${FractionUtil.formatFraction(flangeSize)}")`;
+                    }
+                    return text;
+                };
+
+                // Green A/B labels on the duct openings (above each end)
+                const createOpeningLabel = (letter, position) => {
+                    const labelDiv = document.createElement('div');
+                    labelDiv.className = 'dimension-label';
+                    labelDiv.style.cssText = `
+                        background: rgba(34, 197, 94, 0.95);
+                        color: #ffffff;
+                        padding: 5px 12px;
+                        border-radius: 8px;
+                        font-size: 16px;
+                        font-weight: 700;
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                        white-space: nowrap;
+                        pointer-events: none;
+                        border: 2px solid rgba(255, 255, 255, 0.4);
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+                        user-select: none;
+                    `;
+                    labelDiv.textContent = letter;
+
+                    const label = new THREE.CSS2DObject(labelDiv);
+                    label.position.copy(position);
+                    ThreePreview.dimensionLabels.push(label);
+                    return label;
+                };
+
+                // Side A label — above the opening on the same end as the H/W dimensions (positive z face)
+                if (sideA === 'sd' || sideA === 'ds') {
+                    group.add(createOpeningLabel('A', new THREE.Vector3(
+                        0,
+                        size.y / 2 + 8,
+                        size.z / 2
+                    )));
+                }
+
+                // Side B label — above the opening on the opposite end (negative z face)
+                if (sideB === 'sd' || sideB === 'ds') {
+                    group.add(createOpeningLabel('B', new THREE.Vector3(
+                        0,
+                        size.y / 2 + 8,
+                        -size.z / 2
+                    )));
+                }
+                break;
+            }
         }
     }
 };
@@ -981,6 +1098,7 @@ const UI = {
         }
         
         if (screenName === 'input') {
+            this.updateFields();
             this.updatePreview();
         } else if (screenName === 'cutlist') {
             this.renderCutlist();
@@ -1061,12 +1179,13 @@ const UI = {
         // Update other fields
         const quantityInput = document.getElementById('input-quantity');
         const labelInput = document.getElementById('input-label');
-        const connectionSelect = document.getElementById('input-connection');
-        const flangeSizeInput = document.getElementById('input-flange-size');
+        const sideASelect = document.getElementById('input-side-a');
+        const sideBSelect = document.getElementById('input-side-b');
+        const flangeSizeAInput = document.getElementById('input-flange-size-a');
+        const flangeSizeBInput = document.getElementById('input-flange-size-b');
         const notesInput = document.getElementById('input-notes');
         
         if (quantityInput) quantityInput.value = d.quantity;
-        if (connectionSelect) connectionSelect.value = d.connectionType;
         
         // Update label mode select and custom label group
         const labelModeSelect = document.getElementById('input-label-mode');
@@ -1076,14 +1195,24 @@ const UI = {
             customLabelGroup.style.display = (d.labelMode || 'auto') === 'custom' ? 'block' : 'none';
         }
         if (labelInput) labelInput.value = d.label;
-        if (flangeSizeInput) flangeSizeInput.value = d.flangeSize;
-        if (notesInput) notesInput.value = d.notes;
         
-        // Show/hide flange size based on connection type
-        const flangeGroup = document.getElementById('group-flange-size');
-        if (flangeGroup) {
-            flangeGroup.style.display = d.connectionType === 'flange' ? 'flex' : 'none';
+        // Side A connection
+        if (sideASelect) sideASelect.value = d.sideA || 'none';
+        const flangeGroupA = document.getElementById('group-flange-size-a');
+        if (flangeGroupA) {
+            flangeGroupA.style.display = (d.sideA || 'none') === 'flange' ? 'block' : 'none';
         }
+        if (flangeSizeAInput) flangeSizeAInput.value = d.flangeSizeA || 1;
+        
+        // Side B connection
+        if (sideBSelect) sideBSelect.value = d.sideB || 'none';
+        const flangeGroupB = document.getElementById('group-flange-size-b');
+        if (flangeGroupB) {
+            flangeGroupB.style.display = (d.sideB || 'none') === 'flange' ? 'block' : 'none';
+        }
+        if (flangeSizeBInput) flangeSizeBInput.value = d.flangeSizeB || 1;
+        
+        if (notesInput) notesInput.value = d.notes;
 
         // Project metadata fields removed from main UI — only used in project modal
         
@@ -1125,8 +1254,8 @@ const UI = {
                 <div class="cutlist-item-details">
                     <span class="dimensions">${item.dimensions}</span>
                     <span class="quantity">Qty: ${item.quantity}</span>
-                    ${item.flangeSize ? `<span class="flange">Flange: ${FractionUtil.formatFraction(item.flangeSize)}"</span>` : ''}
-                    <span class="connection">Connection: ${item.connectionType}</span>
+                    ${item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : ''}
+                    ${item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''}
                     ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
                 </div>
             </div>
@@ -1150,8 +1279,10 @@ const UI = {
         AppState.currentDuct.quantity = item.quantity;
         AppState.currentDuct.labelMode = item.labelMode || 'auto';
         AppState.currentDuct.label = item.label || '';
-        AppState.currentDuct.connectionType = item.connectionType;
-        AppState.currentDuct.flangeSize = item.flangeSize || 0;
+        AppState.currentDuct.sideA = item.sideA || 'none';
+        AppState.currentDuct.flangeSizeA = item.flangeSizeA || 1;
+        AppState.currentDuct.sideB = item.sideB || 'none';
+        AppState.currentDuct.flangeSizeB = item.flangeSizeB || 1;
         AppState.currentDuct.wallThickness = item.wallThickness || 0.05;
         AppState.currentDuct.notes = item.notes || '';
         
@@ -1214,8 +1345,10 @@ const UI = {
             quantity: d.quantity,
             label: itemLabel,
             labelMode: d.labelMode,
-            connectionType: d.connectionType,
-            flangeSize: d.flangeSize,
+            sideA: d.sideA || 'none',
+            flangeSizeA: d.flangeSizeA || 1,
+            sideB: d.sideB || 'none',
+            flangeSizeB: d.flangeSizeB || 1,
             wallThickness: d.wallThickness,
             notes: d.notes,
             projectId: AppState.currentProject.id || ''
@@ -1298,22 +1431,59 @@ const Events = {
         
         // Connection type
         const connectionSelect = document.getElementById('input-connection');
-        if (connectionSelect) {
-            connectionSelect.addEventListener('change', (e) => {
-                AppState.currentDuct.connectionType = e.target.value;
-                UI.updateFields();
+        // Side A connection
+        const sideASelect = document.getElementById('input-side-a');
+        if (sideASelect) {
+            sideASelect.addEventListener('change', (e) => {
+                AppState.currentDuct.sideA = e.target.value;
+                const flangeGroupA = document.getElementById('group-flange-size-a');
+                if (flangeGroupA) {
+                    flangeGroupA.style.display = e.target.value === 'flange' ? 'block' : 'none';
+                }
+                // Refresh 3D labels
+                if (ThreePreview.scene) {
+                    ThreePreview.updateMesh();
+                }
             });
         }
         
-        // Flange size
-        const flangeSizeInput = document.getElementById('input-flange-size');
-        if (flangeSizeInput) {
-            flangeSizeInput.addEventListener('input', (e) => {
-                AppState.currentDuct.flangeSize = Utils.parseDimension(e.target.value);
+        // Side A flange size
+        const flangeSizeAInput = document.getElementById('input-flange-size-a');
+        if (flangeSizeAInput) {
+            flangeSizeAInput.addEventListener('input', (e) => {
+                AppState.currentDuct.flangeSizeA = Utils.parseDimension(e.target.value);
+                if (ThreePreview.scene) {
+                    ThreePreview.updateMesh();
+                }
             });
         }
         
-        // Wall thickness and material inputs removed from main UI
+        // Side B connection
+        const sideBSelect = document.getElementById('input-side-b');
+        if (sideBSelect) {
+            sideBSelect.addEventListener('change', (e) => {
+                AppState.currentDuct.sideB = e.target.value;
+                const flangeGroupB = document.getElementById('group-flange-size-b');
+                if (flangeGroupB) {
+                    flangeGroupB.style.display = e.target.value === 'flange' ? 'block' : 'none';
+                }
+                // Refresh 3D labels
+                if (ThreePreview.scene) {
+                    ThreePreview.updateMesh();
+                }
+            });
+        }
+        
+        // Side B flange size
+        const flangeSizeBInput = document.getElementById('input-flange-size-b');
+        if (flangeSizeBInput) {
+            flangeSizeBInput.addEventListener('input', (e) => {
+                AppState.currentDuct.flangeSizeB = Utils.parseDimension(e.target.value);
+                if (ThreePreview.scene) {
+                    ThreePreview.updateMesh();
+                }
+            });
+        }
         
         // Notes
         const notesInput = document.getElementById('input-notes');
@@ -1341,21 +1511,30 @@ const Events = {
             });
         });
         
-        // Export PDF
-        const exportPdfBtn = document.getElementById('btn-export-pdf');
-        if (exportPdfBtn) {
-            exportPdfBtn.addEventListener('click', () => {
-                window.print();
+        // Hamburger menu
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const hamburgerMenu = document.getElementById('hamburger-menu');
+        if (hamburgerBtn && hamburgerMenu) {
+            hamburgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hamburgerMenu.classList.toggle('open');
+            });
+            document.addEventListener('click', () => {
+                hamburgerMenu.classList.remove('open');
             });
         }
         
-        // Export CSV
-        const exportCsvBtn = document.getElementById('btn-export-csv');
-        if (exportCsvBtn) {
-            exportCsvBtn.addEventListener('click', () => {
-                Events.exportCSV();
+        // Export PDF (inside hamburger menu)
+        const exportPdfBtn = document.getElementById('btn-export-pdf');
+        if (exportPdfBtn) {
+            exportPdfBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                window.print();
+                if (hamburgerMenu) hamburgerMenu.classList.remove('open');
             });
         }
+        
+        // Export CSV (removed)
         
         // Clear cutlist
         const clearBtn = document.getElementById('btn-clear-cutlist');
