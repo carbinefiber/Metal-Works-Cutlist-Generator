@@ -163,7 +163,40 @@ const Utils = {
                dimensions.L >= 1 && dimensions.L <= 240 &&
                dimensions.H > 0 && dimensions.W > 0 && dimensions.L > 0;
     },
-    
+
+    // Check that Side A and Side B both have a valid connection (not "none")
+    validateSideConnections(sideA, sideB) {
+        const validConnections = ['flange', 'sd', 'ds', 'raw'];
+        return (sideA && validConnections.includes(sideA)) &&
+               (sideB && validConnections.includes(sideB));
+    },
+
+    // Returns an array of error identifiers for display purposes
+    getValidationErrors() {
+        const d = AppState.currentDuct;
+        const errors = [];
+        const dims = d.dimensions;
+
+        // Dimension validation
+        if (!Utils.validateDuct(d.typeId, dims)) {
+            if (dims.H === 0 || dims.W === 0 || dims.L === 0 || dims.H < 4 || dims.W < 4 || dims.L < 1) {
+                errors.push('dimensions');
+            }
+        }
+
+        // Side connection validation
+        if (!Utils.validateSideConnections(d.sideA, d.sideB)) {
+            if (!d.sideA || d.sideA === 'none') {
+                errors.push('sideA');
+            }
+            if (!d.sideB || d.sideB === 'none') {
+                errors.push('sideB');
+            }
+        }
+
+        return errors;
+    },
+
     saveToLocalStorage() {
         try {
             localStorage.setItem('hvac_cutlist', JSON.stringify(AppState.cutlist));
@@ -821,6 +854,104 @@ const ThreePreview = {
                     mesh.add(line);
                     mesh.castShadow = true;
                     group = mesh;
+
+                    // ── Side A flange-out — outward-pointing flange at positive z end ──
+                    const sideA = AppState.currentDuct.sideA || 'none';
+                    const flangeA = AppState.currentDuct.flangeSizeA || 1;
+                    const sideB = AppState.currentDuct.sideB || 'none';
+                    const flangeB = AppState.currentDuct.flangeSizeB || 1;
+
+                    // Shared material for flange pieces
+                    const flangeMat = new THREE.MeshPhongMaterial({
+                        color: 0x3b82f6,
+                        transparent: true,
+                        opacity: 0.85,
+                        side: THREE.DoubleSide,
+                        shininess: 50
+                    });
+                    const edgeMat = new THREE.LineBasicMaterial({
+                        color: 0x1d4ed8,
+                        linewidth: 2
+                    });
+
+                    // Side A flange-out — 90° outward fold at positive z end
+                    if (sideA === 'flange' && flangeA > 0 && dims.H > 0 && dims.W > 0) {
+                        const f = Math.min(flangeA, 10); // flap extends outward by this amount
+                        const t = 0.05; // flap thickness (sheet metal gauge)
+                        const fz = outerL / 2; // hinge line at the positive z end
+
+                        // TOP flap (hinged at y=+H/2, folds UP 90° along +y)
+                        const topGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const topMesh = new THREE.Mesh(topGeo, flangeMat);
+                        topMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), edgeMat));
+                        topMesh.position.set(0, outerH / 2 + f / 2, fz);
+                        topMesh.castShadow = true;
+                        group.add(topMesh);
+
+                        // BOTTOM flap (hinged at y=-H/2, folds DOWN 90° along -y)
+                        const botGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const botMesh = new THREE.Mesh(botGeo, flangeMat);
+                        botMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(botGeo), edgeMat));
+                        botMesh.position.set(0, -outerH / 2 - f / 2, fz);
+                        botMesh.castShadow = true;
+                        group.add(botMesh);
+
+                        // LEFT flap (hinged at x=-W/2, folds LEFT 90° along -x)
+                        const leftGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const leftMesh = new THREE.Mesh(leftGeo, flangeMat);
+                        leftMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(leftGeo), edgeMat));
+                        leftMesh.position.set(-outerW / 2 - f / 2, 0, fz);
+                        leftMesh.castShadow = true;
+                        group.add(leftMesh);
+
+                        // RIGHT flap (hinged at x=+W/2, folds RIGHT 90° along +x)
+                        const rightGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const rightMesh = new THREE.Mesh(rightGeo, flangeMat);
+                        rightMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(rightGeo), edgeMat));
+                        rightMesh.position.set(outerW / 2 + f / 2, 0, fz);
+                        rightMesh.castShadow = true;
+                        group.add(rightMesh);
+                    }
+
+                    // Side B flange-out — 90° outward fold at negative z end
+                    if (sideB === 'flange' && flangeB > 0 && dims.H > 0 && dims.W > 0) {
+                        const f = Math.min(flangeB, 10);
+                        const t = 0.05;
+                        const fz = -outerL / 2; // hinge line at the negative z end
+
+                        // TOP flap (hinged at y=+H/2, folds UP 90°)
+                        const topGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const topMesh = new THREE.Mesh(topGeo, flangeMat);
+                        topMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), edgeMat));
+                        topMesh.position.set(0, outerH / 2 + f / 2, fz);
+                        topMesh.castShadow = true;
+                        group.add(topMesh);
+
+                        // BOTTOM flap (hinged at y=-H/2, folds DOWN 90°)
+                        const botGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const botMesh = new THREE.Mesh(botGeo, flangeMat);
+                        botMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(botGeo), edgeMat));
+                        botMesh.position.set(0, -outerH / 2 - f / 2, fz);
+                        botMesh.castShadow = true;
+                        group.add(botMesh);
+
+                        // LEFT flap (hinged at x=-W/2, folds LEFT 90°)
+                        const leftGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const leftMesh = new THREE.Mesh(leftGeo, flangeMat);
+                        leftMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(leftGeo), edgeMat));
+                        leftMesh.position.set(-outerW / 2 - f / 2, 0, fz);
+                        leftMesh.castShadow = true;
+                        group.add(leftMesh);
+
+                        // RIGHT flap (hinged at x=+W/2, folds RIGHT 90°)
+                        const rightGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const rightMesh = new THREE.Mesh(rightGeo, flangeMat);
+                        rightMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(rightGeo), edgeMat));
+                        rightMesh.position.set(outerW / 2 + f / 2, 0, fz);
+                        rightMesh.castShadow = true;
+                        group.add(rightMesh);
+                    }
+
                     break;
                 }
                 default:
@@ -1119,7 +1250,10 @@ const UI = {
     updatePreview() {
         const typeId = AppState.currentDuct.typeId;
         const dims = AppState.currentDuct.dimensions;
-        const isValid = Utils.validateDuct(typeId, dims);
+        const d = AppState.currentDuct;
+        const dimsValid = Utils.validateDuct(typeId, dims);
+        const sidesValid = Utils.validateSideConnections(d.sideA, d.sideB);
+        const isValid = dimsValid && sidesValid;
         
         // Update 3D preview
         if (ThreePreview.scene) {
@@ -1138,11 +1272,24 @@ const UI = {
             previewLabel.style.display = 'block';
         }
         
-        // Update status badge
+        // Update status badge with specific error messages
         const statusBadge = document.getElementById('status-badge');
         if (statusBadge) {
             statusBadge.className = `status-badge ${isValid ? 'valid' : 'invalid'}`;
-            statusBadge.textContent = isValid ? '✓ Valid - Ready to add' : '✗ Invalid - Check dimensions';
+            if (isValid) {
+                statusBadge.textContent = '✓ Valid - Ready to add';
+            } else {
+                const errors = Utils.getValidationErrors();
+                if (errors.includes('sideA') && !errors.includes('sideB')) {
+                    statusBadge.textContent = '✗ Missing — Choose Side B connection';
+                } else if (errors.includes('sideB') && !errors.includes('sideA')) {
+                    statusBadge.textContent = '✗ Missing — Choose Side A connection';
+                } else if (errors.includes('sideA') && errors.includes('sideB')) {
+                    statusBadge.textContent = '✗ Missing — Choose both Side A and Side B connections';
+                } else {
+                    statusBadge.textContent = '✗ Invalid - Check dimensions';
+                }
+            }
         }
         
         // Update button states
@@ -1333,6 +1480,15 @@ const UI = {
         
         if (!Utils.validateDuct(typeId, dims)) {
             alert('Please fill in all dimensions correctly.');
+            return;
+        }
+        
+        if (!Utils.validateSideConnections(d.sideA, d.sideB)) {
+            const errors = Utils.getValidationErrors();
+            let message = 'Please complete all required fields before adding:\n';
+            if (errors.includes('sideA')) message += '• Side A connection is not set (cannot be "None")\n';
+            if (errors.includes('sideB')) message += '• Side B connection is not set (cannot be "None")';
+            alert(message);
             return;
         }
         
