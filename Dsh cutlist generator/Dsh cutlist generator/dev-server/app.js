@@ -175,16 +175,13 @@ const Utils = {
     getValidationErrors() {
         const d = AppState.currentDuct;
         const errors = [];
-        const dims = d.dimensions;
 
-        // Dimension validation
-        if (!Utils.validateDuct(d.typeId, dims)) {
-            if (dims.H === 0 || dims.W === 0 || dims.L === 0 || dims.H < 4 || dims.W < 4 || dims.L < 1) {
-                errors.push('dimensions');
-            }
+        // Dimension validation — all 3 must be non-zero and within range
+        if (!Utils.validateDuct(d.typeId, d.dimensions)) {
+            errors.push('dimensions');
         }
 
-        // Side connection validation
+        // Side connection validation — both must be active (not "none")
         if (!Utils.validateSideConnections(d.sideA, d.sideB)) {
             if (!d.sideA || d.sideA === 'none') {
                 errors.push('sideA');
@@ -192,6 +189,21 @@ const Utils = {
             if (!d.sideB || d.sideB === 'none') {
                 errors.push('sideB');
             }
+        }
+
+        // Quantity must be a positive integer
+        if (!d.quantity || d.quantity < 1) {
+            errors.push('quantity');
+        }
+
+        // Label — required when using custom label mode
+        if ((d.labelMode === 'custom') && !d.label || d.label === '') {
+            errors.push('label');
+        }
+
+        // Notes required
+        if (!d.notes || d.notes === '') {
+            errors.push('notes');
         }
 
         return errors;
@@ -1164,7 +1176,12 @@ const ThreePreview = {
         const box = new THREE.Box3().setFromObject(group);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
-        
+
+        // Label offset scales proportionally with the smallest duct dimension (in inches)
+        // so labels stay close to the duct regardless of size
+        const minDim = Math.min(dims.H || 1, dims.W || 1, dims.L || 1);
+        const labelScale = Math.max(2, Math.min(12, Math.round(minDim * 0.25)));
+
         switch (typeId) {
             case 'rectangular': {
                 const d = AppState.currentDuct;
@@ -1177,50 +1194,78 @@ const ThreePreview = {
 
                 // H label (Height dimension) — always show dimension value
                 group.add(createLabel(`${dims.H}"`, new THREE.Vector3(
-                    center.x - size.x / 2 - 1,
+                    center.x - size.x / 2 - labelScale,
                     center.y,
-                    center.z + size.z / 2 + 1
+                    center.z + size.z / 2 + labelScale
                 )));
 
-                // Side A = S&D: Red S next to H, Red D next to W
+                // Side A = S&D: Red S next to H, Red D next to W (on positive z face)
                 if (sideA === 'sd') {
                     group.add(createSDLabel('S', new THREE.Vector3(
-                        center.x - size.x / 2 - 1 + 5,
+                        center.x - size.x / 2 - labelScale + labelScale,
                         center.y,
-                        center.z + size.z / 2 + 1
+                        center.z + size.z / 2 + labelScale
                     ), 'rgba(239, 68, 68, 0.95)'));
                     group.add(createSDLabel('D', new THREE.Vector3(
-                        center.x + 5,
-                        center.y - size.y / 2 - 1,
-                        center.z + size.z / 2 + 1
+                        center.x + labelScale,
+                        center.y - size.y / 2 - labelScale,
+                        center.z + size.z / 2 + labelScale
                     ), 'rgba(239, 68, 68, 0.95)'));
                 }
 
-                // Side A = D&S: Purple D next to H, Purple S next to W (swapped)
+                // Side B = S&D: Red S next to H, Red D next to W (on negative z face)
+                if (sideB === 'sd') {
+                    group.add(createSDLabel('S', new THREE.Vector3(
+                        center.x - size.x / 2 - labelScale + labelScale,
+                        center.y,
+                        center.z - size.z / 2 - labelScale
+                    ), 'rgba(239, 68, 68, 0.95)'));
+                    group.add(createSDLabel('D', new THREE.Vector3(
+                        center.x + labelScale,
+                        center.y - size.y / 2 - labelScale,
+                        center.z - size.z / 2 - labelScale
+                    ), 'rgba(239, 68, 68, 0.95)'));
+                }
+
+                // Side A = D&S: Purple D next to H, Purple S next to W (swapped, on positive z face)
                 if (sideA === 'ds') {
                     group.add(createSDLabel('D', new THREE.Vector3(
-                        center.x - size.x / 2 - 1 + 5,
+                        center.x - size.x / 2 - labelScale + labelScale,
                         center.y,
-                        center.z + size.z / 2 + 1
+                        center.z + size.z / 2 + labelScale
                     ), 'rgba(168, 85, 247, 0.95)'));
                     group.add(createSDLabel('S', new THREE.Vector3(
-                        center.x + 5,
-                        center.y - size.y / 2 - 1,
-                        center.z + size.z / 2 + 1
+                        center.x + labelScale,
+                        center.y - size.y / 2 - labelScale,
+                        center.z + size.z / 2 + labelScale
+                    ), 'rgba(168, 85, 247, 0.95)'));
+                }
+
+                // Side B = D&S: Purple D next to H, Purple S next to W (swapped, on negative z face)
+                if (sideB === 'ds') {
+                    group.add(createSDLabel('D', new THREE.Vector3(
+                        center.x - size.x / 2 - labelScale + labelScale,
+                        center.y,
+                        center.z - size.z / 2 - labelScale
+                    ), 'rgba(168, 85, 247, 0.95)'));
+                    group.add(createSDLabel('S', new THREE.Vector3(
+                        center.x + labelScale,
+                        center.y - size.y / 2 - labelScale,
+                        center.z - size.z / 2 - labelScale
                     ), 'rgba(168, 85, 247, 0.95)'));
                 }
 
                 // W label (Width dimension) — always show dimension value
                 group.add(createLabel(`${dims.W}"`, new THREE.Vector3(
                     center.x,
-                    center.y - size.y / 2 - 1,
-                    center.z + size.z / 2 + 1
+                    center.y - size.y / 2 - labelScale,
+                    center.z + size.z / 2 + labelScale
                 )));
 
-                // L label along the length (center of the duct)
+                // L label along the length (top right corner of the duct)
                 group.add(createLabel(`${dims.L}"`, new THREE.Vector3(
-                    center.x,
-                    center.y + size.y / 2 + 8,
+                    center.x + size.x / 2 + labelScale,
+                    center.y + size.y / 2 + labelScale,
                     center.z
                 )));
 
@@ -1268,7 +1313,7 @@ const ThreePreview = {
                 if (sideA && sideA !== 'none') {
                     group.add(createOpeningLabel('A', new THREE.Vector3(
                         0,
-                        size.y / 2 + 8,
+                        size.y / 2 + labelScale,
                         size.z / 2
                     )));
                 }
@@ -1278,10 +1323,57 @@ const ThreePreview = {
                 if (sideB && sideB !== 'none') {
                     group.add(createOpeningLabel('B', new THREE.Vector3(
                         0,
-                        size.y / 2 + 8,
+                        size.y / 2 + labelScale,
                         -size.z / 2
                     )));
                 }
+
+                // White "Raw" label on the top flap of the opening when Raw is selected
+                const createRawLabel = (position) => {
+                    const labelDiv = document.createElement('div');
+                    labelDiv.className = 'dimension-label';
+                    labelDiv.style.cssText = `
+                        background: rgba(255, 255, 255, 0.95);
+                        color: #1a1a1a;
+                        padding: 3px 10px;
+                        border-radius: 6px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                        white-space: nowrap;
+                        pointer-events: none;
+                        border: 1px solid rgba(0, 0, 0, 0.15);
+                        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+                        user-select: none;
+                    `;
+                    labelDiv.textContent = 'Raw';
+
+                    const label = new THREE.CSS2DObject(labelDiv);
+                    label.position.copy(position);
+                    ThreePreview.dimensionLabels.push(label);
+                    return label;
+                };
+
+                // Raw label at top edge of opening on the positive z face (Side A end)
+                if (sideA === 'raw') {
+                    group.add(createRawLabel(new THREE.Vector3(
+                        0,
+                        size.y / 2,
+                        size.z / 2
+                    )));
+                }
+
+                // Raw label at top edge of opening on the negative z face (Side B end)
+                if (sideB === 'raw') {
+                    group.add(createRawLabel(new THREE.Vector3(
+                        0,
+                        size.y / 2,
+                        -size.z / 2
+                    )));
+                }
+
+                // Note: Raw labels sit exactly on the edge (size.y / 2), so they stay flush
+                // and don't need scaling — they're already tight against the opening.
                 break;
             }
         }
@@ -1333,7 +1425,8 @@ const UI = {
         const d = AppState.currentDuct;
         const dimsValid = Utils.validateDuct(typeId, dims);
         const sidesValid = Utils.validateSideConnections(d.sideA, d.sideB);
-        const isValid = dimsValid && sidesValid;
+        const quantityValid = d.quantity && d.quantity >= 1;
+        const isValid = dimsValid && sidesValid && quantityValid;
         
         // Update 3D preview
         if (ThreePreview.scene) {
@@ -1360,15 +1453,13 @@ const UI = {
                 statusBadge.textContent = '✓ Valid - Ready to add';
             } else {
                 const errors = Utils.getValidationErrors();
-                if (errors.includes('sideA') && !errors.includes('sideB')) {
-                    statusBadge.textContent = '✗ Missing — Choose Side B connection';
-                } else if (errors.includes('sideB') && !errors.includes('sideA')) {
-                    statusBadge.textContent = '✗ Missing — Choose Side A connection';
-                } else if (errors.includes('sideA') && errors.includes('sideB')) {
-                    statusBadge.textContent = '✗ Missing — Choose both Side A and Side B connections';
-                } else {
-                    statusBadge.textContent = '✗ Invalid - Check dimensions';
-                }
+                // List all pending items (notes and label excluded from verification)
+                const pending = [];
+                if (errors.includes('dimensions')) pending.push('Dimensions');
+                if (errors.includes('sideA')) pending.push('Side A connection');
+                if (errors.includes('sideB')) pending.push('Side B connection');
+                if (errors.includes('quantity')) pending.push('Quantity');
+                statusBadge.textContent = `✗ Invalid — ${pending.join(', ')}`;
             }
         }
         
@@ -1653,6 +1744,7 @@ const Events = {
         if (quantityInput) {
             quantityInput.addEventListener('input', (e) => {
                 AppState.currentDuct.quantity = parseInt(e.target.value) || 1;
+                UI.updatePreview();
             });
         }
         
@@ -1687,10 +1779,7 @@ const Events = {
                 if (flangeGroupA) {
                     flangeGroupA.style.display = (e.target.value === 'flange' || e.target.value === 'flange-in') ? 'block' : 'none';
                 }
-                // Refresh 3D labels
-                if (ThreePreview.scene) {
-                    ThreePreview.updateMesh();
-                }
+                UI.updatePreview();
             });
         }
         
@@ -1714,10 +1803,7 @@ const Events = {
                 if (flangeGroupB) {
                     flangeGroupB.style.display = (e.target.value === 'flange' || e.target.value === 'flange-in') ? 'block' : 'none';
                 }
-                // Refresh 3D labels
-                if (ThreePreview.scene) {
-                    ThreePreview.updateMesh();
-                }
+                UI.updatePreview();
             });
         }
         
@@ -1737,6 +1823,7 @@ const Events = {
         if (notesInput) {
             notesInput.addEventListener('input', (e) => {
                 AppState.currentDuct.notes = e.target.value;
+                UI.updatePreview();
             });
         }
         

@@ -8,7 +8,7 @@
 - **Purpose:** Measure ductwork on-site, input dimensions with real-time 3D preview, generate printable cutlists, work offline
 - **Tech Stack:** Vanilla JavaScript, Three.js r128 (isometric 3D preview), CSS2DRenderer for labels, localStorage persistence
 - **URL:** http://localhost:4000
-- **Current Version:** 0.2.0-dev
+- **Current Version:** 0.3.0-dev
 
 ---
 
@@ -155,6 +155,68 @@ Dsh cutlist generator/
 
 ---
 
+### 2026-12-01 — Side B S&D/D&S Labels on 3D Model
+
+**Goal:** Show S&D and D&S dimension labels on Side B (negative z end) when Side B has an S&D or D&S connection.
+
+#### Label Placement
+- **Side B = S&D:** Red "S" and "D" labels now appear on the **negative z face** (`center.z - size.z / 2 - labelScale`)
+- **Side B = D&S:** Purple "D" and "S" labels now appear on the **negative z face** (swapped positions)
+- **Rationale:** S&D/D&S labels should appear on whichever side (A or B) has the connection, not just Side A
+
+---
+
+### 2026-12-01 — Scaled 3D Label Offsets
+
+**Goal:** Labels stay close to the duct edge regardless of duct size (small ducts weren't showing labels near the edge, large ducts had labels floating far away).
+
+#### Scaling Algorithm
+- **Chosen:** `labelScale = clamp(Math.round(minDim * 0.25), 2, 12)` where `minDim` is the smallest of H, W, L
+- A 4" duct → 2px offset (minimum), a 16" duct → 4px, a 32" → 8px, a 72" → 12px (maximum)
+- **Rationale:** Proportional offsets keep labels visually tight against the duct at any scale
+
+#### Applied to
+- Blue dimension labels (H, W, L)
+- Red/Purple S&D/D&S connection labels
+- Green A/B opening labels
+- White "Raw" labels
+
+---
+
+### 2026-12-01 — "Clear All" Form Button
+
+**Goal:** One-click reset of all form fields to their default values.
+
+#### Button Added
+- Positioned to the right of "Add to Cutlist" button
+- Resets dimensions to `"0"`, quantity to `1`, connections to `"none"`, label to auto, notes to empty
+- Clears AppState.currentDuct back to defaults
+- Re-renders 3D preview and status badge after reset
+
+---
+
+### 2026-12-01 — Status Badge Verification Updates
+
+**Goal:** Improve verification to require all fields filled and list all pending items in the badge.
+
+#### Validation Fields
+- **Dimensions** — all 3 must be non-zero and within range
+- **Side A connection** — must be active (not "none")
+- **Side B connection** — must be active (not "none")
+- **Quantity** — must be ≥ 1
+- Notes and label excluded from badge verification (optional fields)
+
+#### Badge Display
+- Green: `✓ Valid - Ready to add` when all required fields pass
+- Red: `✗ Invalid — Dimensions, Side A connection, Side B connection, Quantity` listing all pending items
+- Badge now updates in real-time on any field change (connection selects, quantity, notes)
+
+#### Bug Fix
+- Connection select and quantity event handlers now call `UI.updatePreview()` to refresh the badge
+- Previously the badge only updated when a dimension changed, so selecting "Flange-Out" on both sides wouldn't refresh the validation state
+
+---
+
 ## Design Decisions Summary
 
 | Feature | Decision | Reasoning |
@@ -203,4 +265,4 @@ Visit: **http://localhost:4000**
 
 ---
 
-*Last updated: 2024-12-01*
+*Last updated: 2026-12-02*
