@@ -125,7 +125,8 @@
                         <label for="input-side-a">Side A Connection</label>
                         <select id="input-side-a" class="form-control">
                             <option value="none">None</option>
-                            <option value="flange">Flange</option>
+                            <option value="flange">Flange-Out</option>
+                            <option value="flange-in">Flange-In</option>
                             <option value="sd">S&D</option>
                             <option value="ds">D&S</option>
                             <option value="raw">Raw</option>
@@ -142,7 +143,8 @@
                         <label for="input-side-b">Side B Connection</label>
                         <select id="input-side-b" class="form-control">
                             <option value="none">None</option>
-                            <option value="flange">Flange</option>
+                            <option value="flange">Flange-Out</option>
+                            <option value="flange-in">Flange-In</option>
                             <option value="sd">S&D</option>
                             <option value="ds">D&S</option>
                             <option value="raw">Raw</option>
@@ -171,6 +173,9 @@
                     <div class="buttons-row">
                         <button class="btn btn-success" id="btn-add-to-cutlist" disabled>
                             ➕ Add to Cutlist
+                        </button>
+                        <button class="btn btn-secondary" id="btn-clear-all">
+                            🗑️ Clear All
                         </button>
                     </div>
                 </div>

@@ -166,7 +166,7 @@ const Utils = {
 
     // Check that Side A and Side B both have a valid connection (not "none")
     validateSideConnections(sideA, sideB) {
-        const validConnections = ['flange', 'sd', 'ds', 'raw'];
+        const validConnections = ['flange', 'flange-in', 'sd', 'ds', 'raw'];
         return (sideA && validConnections.includes(sideA)) &&
                (sideB && validConnections.includes(sideB));
     },
@@ -952,6 +952,84 @@ const ThreePreview = {
                         group.add(rightMesh);
                     }
 
+                    // Side A flange-in — inward-pointing flange at positive z end
+                    if (sideA === 'flange-in' && flangeA > 0 && dims.H > 0 && dims.W > 0) {
+                        const f = Math.min(flangeA, 10); // flap extends inward by this amount
+                        const t = 0.05; // flap thickness (sheet metal gauge)
+                        const fz = outerL / 2; // hinge line at the positive z end
+
+                        // TOP flap (hinged at y=+H/2, folds INWARD 90° along -y)
+                        const topGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const topMesh = new THREE.Mesh(topGeo, flangeMat);
+                        topMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), edgeMat));
+                        topMesh.position.set(0, outerH / 2 - f / 2, fz - t / 2);
+                        topMesh.castShadow = true;
+                        group.add(topMesh);
+
+                        // BOTTOM flap (hinged at y=-H/2, folds INWARD 90° along +y)
+                        const botGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const botMesh = new THREE.Mesh(botGeo, flangeMat);
+                        botMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(botGeo), edgeMat));
+                        botMesh.position.set(0, -outerH / 2 + f / 2, fz - t / 2);
+                        botMesh.castShadow = true;
+                        group.add(botMesh);
+
+                        // LEFT flap (hinged at x=-W/2, folds INWARD 90° along +x)
+                        const leftGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const leftMesh = new THREE.Mesh(leftGeo, flangeMat);
+                        leftMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(leftGeo), edgeMat));
+                        leftMesh.position.set(-outerW / 2 + f / 2, 0, fz - t / 2);
+                        leftMesh.castShadow = true;
+                        group.add(leftMesh);
+
+                        // RIGHT flap (hinged at x=+W/2, folds INWARD 90° along -x)
+                        const rightGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const rightMesh = new THREE.Mesh(rightGeo, flangeMat);
+                        rightMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(rightGeo), edgeMat));
+                        rightMesh.position.set(outerW / 2 - f / 2, 0, fz - t / 2);
+                        rightMesh.castShadow = true;
+                        group.add(rightMesh);
+                    }
+
+                    // Side B flange-in — inward-pointing flange at negative z end
+                    if (sideB === 'flange-in' && flangeB > 0 && dims.H > 0 && dims.W > 0) {
+                        const f = Math.min(flangeB, 10); // flap extends inward by this amount
+                        const t = 0.05; // flap thickness (sheet metal gauge)
+                        const fz = -outerL / 2; // hinge line at the negative z end
+
+                        // TOP flap (hinged at y=+H/2, folds INWARD 90° along -y)
+                        const topGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const topMesh = new THREE.Mesh(topGeo, flangeMat);
+                        topMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), edgeMat));
+                        topMesh.position.set(0, outerH / 2 - f / 2, fz + t / 2);
+                        topMesh.castShadow = true;
+                        group.add(topMesh);
+
+                        // BOTTOM flap (hinged at y=-H/2, folds INWARD 90° along +y)
+                        const botGeo = new THREE.BoxGeometry(outerW, f, t);
+                        const botMesh = new THREE.Mesh(botGeo, flangeMat);
+                        botMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(botGeo), edgeMat));
+                        botMesh.position.set(0, -outerH / 2 + f / 2, fz + t / 2);
+                        botMesh.castShadow = true;
+                        group.add(botMesh);
+
+                        // LEFT flap (hinged at x=-W/2, folds INWARD 90° along +x)
+                        const leftGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const leftMesh = new THREE.Mesh(leftGeo, flangeMat);
+                        leftMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(leftGeo), edgeMat));
+                        leftMesh.position.set(-outerW / 2 + f / 2, 0, fz + t / 2);
+                        leftMesh.castShadow = true;
+                        group.add(leftMesh);
+
+                        // RIGHT flap (hinged at x=+W/2, folds INWARD 90° along -x)
+                        const rightGeo = new THREE.BoxGeometry(f, outerH, t);
+                        const rightMesh = new THREE.Mesh(rightGeo, flangeMat);
+                        rightMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(rightGeo), edgeMat));
+                        rightMesh.position.set(outerW / 2 - f / 2, 0, fz + t / 2);
+                        rightMesh.castShadow = true;
+                        group.add(rightMesh);
+                    }
+
                     break;
                 }
                 default:
@@ -1186,7 +1264,8 @@ const ThreePreview = {
                 };
 
                 // Side A label — above the opening on the same end as the H/W dimensions (positive z face)
-                if (sideA === 'sd' || sideA === 'ds') {
+                // Shows for ANY active connection (flange-out, flange-in, sd, ds, raw)
+                if (sideA && sideA !== 'none') {
                     group.add(createOpeningLabel('A', new THREE.Vector3(
                         0,
                         size.y / 2 + 8,
@@ -1195,7 +1274,8 @@ const ThreePreview = {
                 }
 
                 // Side B label — above the opening on the opposite end (negative z face)
-                if (sideB === 'sd' || sideB === 'ds') {
+                // Shows for ANY active connection (flange-out, flange-in, sd, ds, raw)
+                if (sideB && sideB !== 'none') {
                     group.add(createOpeningLabel('B', new THREE.Vector3(
                         0,
                         size.y / 2 + 8,
@@ -1358,7 +1438,7 @@ const UI = {
         if (sideASelect) sideASelect.value = d.sideA || 'none';
         const flangeGroupA = document.getElementById('group-flange-size-a');
         if (flangeGroupA) {
-            flangeGroupA.style.display = (d.sideA || 'none') === 'flange' ? 'block' : 'none';
+            flangeGroupA.style.display = (d.sideA || 'none') === 'flange' || (d.sideA || 'none') === 'flange-in' ? 'block' : 'none';
         }
         if (flangeSizeAInput) flangeSizeAInput.value = d.flangeSizeA || 1;
         
@@ -1366,7 +1446,7 @@ const UI = {
         if (sideBSelect) sideBSelect.value = d.sideB || 'none';
         const flangeGroupB = document.getElementById('group-flange-size-b');
         if (flangeGroupB) {
-            flangeGroupB.style.display = (d.sideB || 'none') === 'flange' ? 'block' : 'none';
+            flangeGroupB.style.display = (d.sideB || 'none') === 'flange' || (d.sideB || 'none') === 'flange-in' ? 'block' : 'none';
         }
         if (flangeSizeBInput) flangeSizeBInput.value = d.flangeSizeB || 1;
         
@@ -1605,7 +1685,7 @@ const Events = {
                 AppState.currentDuct.sideA = e.target.value;
                 const flangeGroupA = document.getElementById('group-flange-size-a');
                 if (flangeGroupA) {
-                    flangeGroupA.style.display = e.target.value === 'flange' ? 'block' : 'none';
+                    flangeGroupA.style.display = (e.target.value === 'flange' || e.target.value === 'flange-in') ? 'block' : 'none';
                 }
                 // Refresh 3D labels
                 if (ThreePreview.scene) {
@@ -1632,7 +1712,7 @@ const Events = {
                 AppState.currentDuct.sideB = e.target.value;
                 const flangeGroupB = document.getElementById('group-flange-size-b');
                 if (flangeGroupB) {
-                    flangeGroupB.style.display = e.target.value === 'flange' ? 'block' : 'none';
+                    flangeGroupB.style.display = (e.target.value === 'flange' || e.target.value === 'flange-in') ? 'block' : 'none';
                 }
                 // Refresh 3D labels
                 if (ThreePreview.scene) {
@@ -1665,6 +1745,72 @@ const Events = {
         if (addBtn) {
             addBtn.addEventListener('click', () => {
                 UI.addCutlistItem();
+            });
+        }
+        
+        // Clear All button — resets all form fields to defaults
+        const clearAllBtn = document.getElementById('btn-clear-all');
+        if (clearAllBtn) {
+            clearAllBtn.addEventListener('click', () => {
+                // Reset dimension inputs to "0"
+                const dimInputs = document.querySelectorAll('.dim-fraction');
+                dimInputs.forEach(input => { input.value = '0'; });
+                
+                // Reset quantity to 1
+                const quantityInput = document.getElementById('input-quantity');
+                if (quantityInput) quantityInput.value = 1;
+                
+                // Reset label mode to auto
+                const labelMode = document.getElementById('input-label-mode');
+                if (labelMode) labelMode.value = 'auto';
+                
+                // Hide custom label group
+                const customLabelGroup = document.getElementById('group-custom-label');
+                if (customLabelGroup) customLabelGroup.style.display = 'none';
+                
+                // Reset custom label input
+                const labelInput = document.getElementById('input-label');
+                if (labelInput) labelInput.value = '';
+                
+                // Reset side A / side B connections to "none"
+                const sideA = document.getElementById('input-side-a');
+                if (sideA) sideA.value = 'none';
+                
+                const sideB = document.getElementById('input-side-b');
+                if (sideB) sideB.value = 'none';
+                
+                // Reset flange size inputs to "1" and hide flange groups
+                const flangeSizeA = document.getElementById('input-flange-size-a');
+                if (flangeSizeA) flangeSizeA.value = '1';
+                
+                const flangeSizeB = document.getElementById('input-flange-size-b');
+                if (flangeSizeB) flangeSizeB.value = '1';
+                
+                const flangeGroupA = document.getElementById('group-flange-size-a');
+                if (flangeGroupA) flangeGroupA.style.display = 'none';
+                
+                const flangeGroupB = document.getElementById('group-flange-size-b');
+                if (flangeGroupB) flangeGroupB.style.display = 'none';
+                
+                // Reset notes
+                const notes = document.getElementById('input-notes');
+                if (notes) notes.value = '';
+                
+                // Update app state
+                AppState.currentDuct.dimensions = { H: 0, W: 0, L: 0 };
+                AppState.currentDuct.quantity = 1;
+                AppState.currentDuct.sideA = 'none';
+                AppState.currentDuct.sideB = 'none';
+                AppState.currentDuct.flangeSizeA = 1;
+                AppState.currentDuct.flangeSizeB = 1;
+                AppState.currentDuct.labelMode = 'auto';
+                AppState.currentDuct.label = '';
+                AppState.currentDuct.notes = '';
+                
+                // Re-render 3D preview and validation
+                ThreePreview.render();
+                UI.updateStatusBadge();
+                UI.toggleFlangeSizeFields();
             });
         }
         

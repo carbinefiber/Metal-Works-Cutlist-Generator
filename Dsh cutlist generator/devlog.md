@@ -36,6 +36,7 @@ Dsh cutlist generator/
 - **Duct Input Screen** — duct type selection (6 types), dynamic dimension fields, real-time 3D isometric preview, input validation, quantity, custom label, connection type selection
 - **Connection Types** — Flange, S&D, D&S, Raw, None for both Side A and Side B
 - **Flange Sizing** — configurable flange size with fraction input support
+- **Connection Types** — Flange-Out, Flange-In, S&D, D&S, Raw, None for both Side A and Side B (with 3D geometry for all types)
 - **3D Preview** — Three.js r128, OrbitControls (rotate/zoom), CSS2DRenderer labels
 - **Cutlist Management** — add/edit/delete/reorder/search items
 - **Export** — printable PDF (print-optimized CSS), CSV download
@@ -48,6 +49,54 @@ Dsh cutlist generator/
 ---
 
 ## Development Log
+
+### 2026-12-01 — Flange-In Geometry for Side A and Side B
+
+**Goal:** Add proper 3D flange-in geometry that renders inward-pointing flanges for both Side A and Side B connections.
+
+#### Connection Types Updated
+- **Chosen:** Rename "Flange" to "Flange-Out" and add "Flange-In" as separate option
+- **Side A options:** None, Flange-Out, Flange-In, S&D, D&S, Raw
+- **Side B options:** None, Flange-Out, Flange-In, S&D, D&S, Raw
+- **Rationale:** Clear distinction between outward and inward flange orientations
+
+#### Flange-In Geometry Design
+- **Chosen:** 90° inward folding flanges from the duct end face
+- **TOP flap:** `BoxGeometry(outerW, f, t)` positioned at `(0, H/2 - f/2, fz - t/2)` — folds DOWN 90° (inward from top)
+- **BOTTOM flap:** `BoxGeometry(outerW, f, t)` positioned at `(0, -H/2 + f/2, fz - t/2)` — folds UP 90° (inward from bottom)
+- **LEFT flap:** `BoxGeometry(f, outerH, t)` positioned at `(-W/2 + f/2, 0, fz - t/2)` — folds RIGHT 90° (inward from left)
+- **RIGHT flap:** `BoxGeometry(f, outerH, t)` positioned at `(W/2 - f/2, 0, fz - t/2)` — folds LEFT 90° (inward from right)
+- **Rationale:** Creates inward-pointing frame that mates with flange-out on adjoining duct pieces
+
+#### Side A Flange-In (Positive Z End)
+- Uses same geometry as flange-out but positioned INSIDE the duct:
+  - TOP: `outerH/2 - f/2` instead of `outerH/2 + f/2`
+  - BOTTOM: `-outerH/2 + f/2` instead of `-outerH/2 - f/2`
+  - LEFT: `-outerW/2 + f/2` instead of `-outerW/2 - f/2`
+  - RIGHT: `outerW/2 - f/2` instead of `outerW/2 + f/2`
+- **Rationale:** Mirrors flange-out geometry with inward orientation
+
+#### Side B Flange-In (Negative Z End)
+- Same geometry as Side A but positioned at negative z end: `fz = -outerL / 2`
+- Uses `+ t/2` offset instead of `-t/2` for inward positioning
+- **Rationale:** Consistent flange-in geometry at both ends of the duct
+
+#### Validation Enhancements
+- `Utils.validateSideConnections()` now includes `'flange-in'` in valid connections list
+- `Utils.getValidationErrors()` returns specific error identifiers for UI display
+- Side connection validation prevents adding items without valid connections
+- Specific error messages in status badge:
+  - "✗ Missing — Choose Side B connection" (when only Side A is missing)
+  - "✗ Missing — Choose Side A connection" (when only Side B is missing)
+  - "✗ Missing — Choose both Side A and Side B connections" (when both are missing)
+
+#### UI Integration
+- Flange size input fields show for both Flange-Out and Flange-In selections
+- `updateFields()` properly displays flange size input when form loads with flange type
+- Status badge updates in real-time with validation state
+- Add to Cutlist button disabled until all validation passes
+
+---
 
 ### 2024-12-01 — Side A 3D Label Enhancements
 
