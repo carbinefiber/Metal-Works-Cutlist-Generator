@@ -1924,13 +1924,100 @@ const Events = {
             });
         }
         
-        // Export PDF (inside hamburger menu)
+        // Print Export button (inside hamburger menu) → open print preview
         const exportPdfBtn = document.getElementById('btn-export-pdf');
         if (exportPdfBtn) {
             exportPdfBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                window.print();
+                PrintPreview.open();
                 if (hamburgerMenu) hamburgerMenu.classList.remove('open');
+            });
+        }
+
+        // ===== Print Preview Event Handlers =====
+        // Close button
+        const printCloseBtn = document.getElementById('btn-print-preview-close');
+        if (printCloseBtn) {
+            printCloseBtn.addEventListener('click', () => PrintPreview.close());
+        }
+
+        // Print button
+        const printPrintBtn = document.getElementById('btn-print-preview-print');
+        if (printPrintBtn) {
+            printPrintBtn.addEventListener('click', () => PrintPreview.print());
+        }
+
+        // Sort by dropdown
+        const printSortBy = document.getElementById('print-sort-by');
+        if (printSortBy) {
+            printSortBy.addEventListener('change', (e) => {
+                PrintPreview.sortBy = e.target.value;
+                PrintPreview.render();
+            });
+        }
+
+        // Sort direction dropdown
+        const printSortDir = document.getElementById('print-sort-dir');
+        if (printSortDir) {
+            printSortDir.addEventListener('change', (e) => {
+                PrintPreview.sortDir = e.target.value;
+                PrintPreview.render();
+            });
+        }
+
+        // Filter by dropdown
+        const printFilterBy = document.getElementById('print-filter-by');
+        if (printFilterBy) {
+            printFilterBy.addEventListener('change', (e) => {
+                PrintPreview.filterBy = e.target.value;
+                PrintPreview.filterValue = 'all';
+                const filterValueSelect = document.getElementById('print-filter-value');
+                if (filterValueSelect) filterValueSelect.value = 'all';
+                PrintPreview.updateFilterDropdown();
+                PrintPreview.render();
+            });
+        }
+
+        // Filter value dropdown
+        const printFilterValue = document.getElementById('print-filter-value');
+        if (printFilterValue) {
+            printFilterValue.addEventListener('change', (e) => {
+                PrintPreview.filterValue = e.target.value;
+                PrintPreview.render();
+            });
+        }
+
+        // Clear filters button
+        const printClearFilters = document.getElementById('btn-clear-filters');
+        if (printClearFilters) {
+            printClearFilters.addEventListener('click', () => {
+                PrintPreview.filterBy = 'none';
+                PrintPreview.filterValue = 'all';
+                const filterBySelect = document.getElementById('print-filter-by');
+                const filterValueSelect = document.getElementById('print-filter-value');
+                if (filterBySelect) filterBySelect.value = 'none';
+                if (filterValueSelect) filterValueSelect.value = 'all';
+                PrintPreview.render();
+            });
+        }
+
+        // Scale dropdown
+        const printScale = document.getElementById('print-scale');
+        if (printScale) {
+            printScale.addEventListener('change', (e) => {
+                PrintPreview.scale = parseFloat(e.target.value);
+                PrintPreview.render();
+            });
+        }
+
+        // Reset scale button
+        const btnResetScale = document.getElementById('btn-reset-scale');
+        if (btnResetScale) {
+            btnResetScale.addEventListener('click', () => {
+                PrintPreview.scale = 0.75;
+                const scaleSelect = document.getElementById('print-scale');
+                if (scaleSelect) scaleSelect.value = '0.3';
+                PrintPreview.render();
             });
         }
         
@@ -2333,7 +2420,283 @@ const App = {
     }
 };
 
+// ===== PRINT PREVIEW =====
+const PrintPreview = {
+    // Current sort/filter/scale state
+    sortBy: 'chronological',
+    sortDir: 'asc',
+    filterBy: 'none',
+    filterValue: 'all',
+    scale: 0.3,
+
+    // Get a sorted, filtered copy of the cutlist
+    getPreviewItems() {
+        let items = [...AppState.cutlist];
+
+        // Apply sort
+        if (this.sortBy === 'chronological') {
+            // Keep original order (add order)
+        } else if (this.sortBy === 'type') {
+            items.sort((a, b) => {
+                const cmp = (a.typeName || '').localeCompare(b.typeName || '');
+                return this.sortDir === 'asc' ? cmp : -cmp;
+            });
+        } else if (this.sortBy === 'width') {
+            items.sort((a, b) => {
+                const wa = (a.dimensionsObj && a.dimensionsObj.W) || 0;
+                const wb = (b.dimensionsObj && b.dimensionsObj.W) || 0;
+                return this.sortDir === 'asc' ? wa - wb : wb - wa;
+            });
+        } else if (this.sortBy === 'height') {
+            items.sort((a, b) => {
+                const ha = (a.dimensionsObj && a.dimensionsObj.H) || 0;
+                const hb = (b.dimensionsObj && b.dimensionsObj.H) || 0;
+                return this.sortDir === 'asc' ? ha - hb : hb - ha;
+            });
+        } else if (this.sortBy === 'length') {
+            items.sort((a, b) => {
+                const la = (a.dimensionsObj && a.dimensionsObj.L) || 0;
+                const lb = (b.dimensionsObj && b.dimensionsObj.L) || 0;
+                return this.sortDir === 'asc' ? la - lb : lb - la;
+            });
+        }
+
+        // Apply filter
+        if (this.filterBy !== 'none' && this.filterValue !== 'all') {
+            items = items.filter(item => {
+                if (this.filterBy === 'type') {
+                    return (item.typeName || '') === this.filterValue;
+                } else if (this.filterBy === 'width') {
+                    return Math.round((item.dimensionsObj && item.dimensionsObj.W) || 0) === parseInt(this.filterValue);
+                } else if (this.filterBy === 'height') {
+                    return Math.round((item.dimensionsObj && item.dimensionsObj.H) || 0) === parseInt(this.filterValue);
+                } else if (this.filterBy === 'length') {
+                    return Math.round((item.dimensionsObj && item.dimensionsObj.L) || 0) === parseInt(this.filterValue);
+                }
+                return true;
+            });
+        }
+
+        return items;
+    },
+
+    // Get unique filter values for the current filter type
+    getFilterValues() {
+        const filterBy = this.filterBy;
+        if (filterBy === 'none' || this.filterValue === 'all') return [];
+
+        const values = new Set();
+        AppState.cutlist.forEach(item => {
+            if (filterBy === 'type') {
+                values.add(item.typeName);
+            } else if (filterBy === 'width') {
+                const w = Math.round((item.dimensionsObj && item.dimensionsObj.W) || 0);
+                values.add(w.toString());
+            } else if (filterBy === 'height') {
+                const h = Math.round((item.dimensionsObj && item.dimensionsObj.H) || 0);
+                values.add(h.toString());
+            } else if (filterBy === 'length') {
+                const l = Math.round((item.dimensionsObj && item.dimensionsObj.L) || 0);
+                values.add(l.toString());
+            }
+        });
+
+        return Array.from(values).sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+    },
+
+    // Update the filter value dropdown options
+    updateFilterDropdown() {
+        const filterValueSelect = document.getElementById('print-filter-value');
+        if (!filterValueSelect) return;
+
+        const values = this.getFilterValues();
+        const currentVal = this.filterValue;
+
+        filterValueSelect.innerHTML = '<option value="all">All</option>';
+        values.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            // Format the display text based on filter type
+            let labelText = v;
+            if (this.filterBy === 'type') {
+                labelText = v;
+            } else if (this.filterBy === 'width') {
+                labelText = `${v}" W`;
+            } else if (this.filterBy === 'height') {
+                labelText = `${v}" H`;
+            } else if (this.filterBy === 'length') {
+                labelText = `${v}" L`;
+            }
+            opt.textContent = labelText;
+            if (v === currentVal) opt.selected = true;
+            filterValueSelect.appendChild(opt);
+        });
+
+        // If current value is no longer valid, reset to first available
+        if (values.length > 0 && !values.includes(currentVal)) {
+            this.filterValue = values[0];
+            filterValueSelect.value = values[0];
+        }
+    },
+
+    // Render the preview content
+    render() {
+        const items = this.getPreviewItems();
+        const container = document.getElementById('print-cutlist-items');
+        const emptyState = document.getElementById('print-empty-state');
+
+        // Update item count
+        const countEl = document.getElementById('print-item-count');
+        if (countEl) {
+            countEl.textContent = `${items.length} of ${AppState.cutlist.length} items`;
+        }
+
+        if (items.length === 0) {
+            container.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        // Build project info
+        const projectInfo = document.getElementById('print-preview-project-info');
+        if (projectInfo && AppState.currentProject.id) {
+            projectInfo.textContent = `${AppState.currentProject.title} • Job #${AppState.currentProject.jobNumber || '—'} • ${AppState.currentProject.material}`;
+        } else if (projectInfo) {
+            projectInfo.textContent = '';
+        }
+
+        // Build date
+        const dateEl = document.getElementById('print-preview-date');
+        if (dateEl) {
+            dateEl.textContent = `Generated: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        // Update title based on active filters/sorts
+        const titleEl = document.getElementById('print-preview-title');
+        if (titleEl) {
+            const activeParts = [];
+            if (this.sortBy !== 'chronological') {
+                activeParts.push(`${this.sortBy.charAt(0).toUpperCase() + this.sortBy.slice(1)} ${this.sortDir === 'asc' ? '↑' : '↓'}`);
+            }
+            if (this.filterBy !== 'none' && this.filterValue !== 'all') {
+                let filterLabel = this.filterValue;
+                if (this.filterBy === 'width') filterLabel = `${this.filterValue}" W`;
+                else if (this.filterBy === 'height') filterLabel = `${this.filterValue}" H`;
+                else if (this.filterBy === 'length') filterLabel = `${this.filterValue}" L`;
+                else if (this.filterBy === 'type') filterLabel = this.filterValue;
+                activeParts.push(`${this.filterBy}: ${filterLabel}`);
+            }
+            titleEl.textContent = activeParts.length ? `Print Preview — ${activeParts.join(' • ')}` : 'Print Preview';
+        }
+
+        // Helper: format side connection with optional flange size
+        function formatSide(side, flangeSize) {
+            if (!side || side === 'none') return 'None';
+            let text = side.charAt(0).toUpperCase() + side.slice(1);
+            if (flangeSize) {
+                text += ' (' + FractionUtil.formatFraction(flangeSize) + '" flange)';
+            }
+            return text;
+        }
+
+        // Build cutlist items
+        const html = items.map((item, index) => {
+            const sideA = formatSide(item.sideA, item.flangeSizeA);
+            const sideB = formatSide(item.sideB, item.flangeSizeB);
+            const hasA = item.sideA && item.sideA !== 'none';
+            const hasB = item.sideB && item.sideB !== 'none';
+
+            // Build connection display: fraction style if both sides have connections
+            let connectionHTML = '';
+            if (hasA && hasB) {
+                connectionHTML = `<span style="display:block; margin:4px auto; padding:4px 8px; border-radius:4px; line-height:1.3; background:#d1fae5 !important; color:#065f46 !important; width:fit-content;"><span class="conn-top" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideA}</span><span class="conn-line" style="display:block; width:100%; height:1px; background:#065f46 !important; margin:2px 0;"></span><span class="conn-bottom" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideB}</span></span>`;
+            } else if (hasA) {
+                connectionHTML = `<span class="connection">A: ${sideA}</span>`;
+            } else if (hasB) {
+                connectionHTML = `<span class="connection">B: ${sideB}</span>`;
+            }
+
+            return `<div class="cutlist-item" data-id="${item.id}">
+                <div class="cutlist-item-header">
+                    <div>
+                        <span class="cutlist-item-type">${item.typeName}</span>
+                        ${item.label ? `<span class="cutlist-item-label">"${item.label}"</span>` : ''}
+                    </div>
+                    <span style="color:#9ca3af; font-size:13px;">#${index + 1}</span>
+                </div>
+                <div class="cutlist-item-details">
+                    <span class="quantity">Qty: ${item.quantity}</span>
+                    <span class="dimensions">${item.dimensions}</span>
+                    ${connectionHTML}
+                    ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+
+        container.innerHTML = html;
+
+        // Apply scale to the cutlist items container
+        const itemsContainer = document.getElementById('print-cutlist-items');
+        if (itemsContainer) {
+            itemsContainer.style.transform = `scale(${this.scale})`;
+            itemsContainer.style.transformOrigin = 'top center';
+            itemsContainer.style.width = `${100 / this.scale}%`;
+        }
+    },
+
+    open() {
+        const modal = document.getElementById('print-preview-modal');
+        if (!modal) {
+            console.error('Print preview modal element not found!');
+            return;
+        }
+        console.log('Opening print preview, cutlist length:', AppState.cutlist.length);
+
+        // Reset to defaults
+        this.sortBy = 'chronological';
+        this.sortDir = 'asc';
+        this.filterBy = 'none';
+        this.filterValue = 'all';
+        this.scale = 0.3;
+
+        // Update dropdowns to defaults
+        const sortBySelect = document.getElementById('print-sort-by');
+        const sortDirSelect = document.getElementById('print-sort-dir');
+        const filterBySelect = document.getElementById('print-filter-by');
+        const scaleSelect = document.getElementById('print-scale');
+        if (sortBySelect) sortBySelect.value = 'chronological';
+        if (sortDirSelect) sortDirSelect.value = 'asc';
+        if (filterBySelect) filterBySelect.value = 'none';
+        if (scaleSelect) scaleSelect.value = this.scale.toString();
+
+        this.updateFilterDropdown();
+        this.render();
+
+        modal.style.display = 'flex';
+        console.log('Modal display set to flex');
+    },
+
+    close() {
+        const modal = document.getElementById('print-preview-modal');
+        if (modal) modal.style.display = 'none';
+    },
+
+    print() {
+        console.log('Print button clicked, triggering window.print()');
+        // Temporarily hide the modal elements for clean print
+        const modal = document.getElementById('print-preview-modal');
+        if (modal) {
+            // Ensure the modal is visible for print
+            modal.style.display = 'block';
+        }
+        window.print();
+    }
+};
+
 // Make functions globally accessible for inline onclick handlers
+window.PrintPreview = PrintPreview;
 window.UI = UI;
 window.ThreePreview = ThreePreview;
 window.AppState = AppState;

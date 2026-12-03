@@ -341,6 +341,91 @@
         </div>
     </div>
 
+    <!-- Print Preview Modal -->
+    <div class="print-preview-backdrop" id="print-preview-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:white; z-index:10003; flex-direction:column;">
+        <!-- Print Preview Header -->
+        <div class="print-preview-header" style="padding:4px 8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <button class="btn btn-outline" id="btn-print-preview-close" style="padding:2px 4px; font-size:10px; min-height:auto;">✕ Close</button>
+                <h2 style="font-size:11px; font-weight:700; color:white; margin:0; text-align:center; flex:1;" id="print-preview-title">Print Preview</h2>
+                <div style="display:flex; gap:4px;">
+                    <button class="btn btn-primary" id="btn-print-preview-print" style="padding:2px 4px; font-size:10px; min-height:auto;">🖨️ Print</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sort & Filter Bar -->
+        <div class="print-preview-toolbar" style="background:#f9fafb; border-bottom:1px solid #e5e7eb; padding:4px 6px;">
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+                <!-- Sort Controls -->
+                <span style="font-size:9px; font-weight:600; color:#6b7280; margin-right:1px;">Sort:</span>
+                <select id="print-sort-by" class="form-control" style="padding:2px 4px; font-size:9px; min-width:80px; flex:0 0 auto;">
+                    <option value="chronological">⏱ Chronological</option>
+                    <option value="type">📐 Type</option>
+                    <option value="width">↔ Width (W)</option>
+                    <option value="height">↕ Height (H)</option>
+                    <option value="length">↕ Length (L)</option>
+                </select>
+                <select id="print-sort-dir" class="form-control" style="padding:2px 4px; font-size:9px; min-width:60px; flex:0 0 auto;">
+                    <option value="asc">↑ Asc</option>
+                    <option value="desc">↓ Desc</option>
+                </select>
+
+                <div style="width:1px; height:14px; background:#e5e7eb; margin:0 1px;"></div>
+
+                <!-- Filter Controls -->
+                <span style="font-size:9px; font-weight:600; color:#6b7280; margin-right:1px;">Filter:</span>
+                <select id="print-filter-by" class="form-control" style="padding:2px 4px; font-size:9px; min-width:70px; flex:0 0 auto;">
+                    <option value="none">No Filter</option>
+                    <option value="type">Type</option>
+                    <option value="width">Width</option>
+                    <option value="height">Height</option>
+                    <option value="length">Length</option>
+                </select>
+                <select id="print-filter-value" class="form-control" style="padding:2px 4px; font-size:9px; min-width:60px; flex:0 0 auto;">
+                    <option value="all">All</option>
+                </select>
+                <button class="btn btn-outline" id="btn-clear-filters" style="padding:2px 4px; font-size:9px; min-height:auto; flex:0 0 auto;">Clear</button>
+
+                <div style="width:1px; height:14px; background:#e5e7eb; margin:0 1px;"></div>
+
+                <!-- Scale Control -->
+                <span style="font-size:9px; font-weight:600; color:#6b7280; margin-right:1px;">Scale:</span>
+                <select id="print-scale" class="form-control" style="padding:2px 4px; font-size:9px; min-width:50px; flex:0 0 auto;">
+                    <option value="0.3">30%</option>
+                    <option value="0.4">40%</option>
+                    <option value="0.5">50%</option>
+                    <option value="0.75">75%</option>
+                    <option value="1">100%</option>
+                    <option value="1.25">125%</option>
+                    <option value="1.5">150%</option>
+                    <option value="2">200%</option>
+                </select>
+                <button class="btn btn-outline" id="btn-reset-scale" style="padding:2px 4px; font-size:9px; min-height:auto; flex:0 0 auto;">Reset</button>
+
+                <div style="flex:1;"></div>
+
+                <!-- Item Count -->
+                <span id="print-item-count" style="font-size:9px; color:#6b7280; white-space:nowrap;">0 items</span>
+            </div>
+        </div>
+
+        <!-- Print Preview Content -->
+        <div class="print-preview-content" id="print-preview-content" style="flex:1; overflow:auto;">
+            <div id="print-preview-header-info" style="text-align:center; margin-bottom:8px;">
+                <h1 style="font-size:12px; font-weight:700; color:#1f2937; margin-bottom:2px;">HVAC Cutlist</h1>
+                <div id="print-preview-project-info" style="font-size:9px; color:#6b7280;"></div>
+                <div id="print-preview-date" style="font-size:8px; color:#9ca3af; margin-top:1px;"></div>
+            </div>
+            <div id="print-cutlist-items"></div>
+            <div id="print-empty-state" class="empty-state" style="display:none;">
+                <div class="empty-state-icon">📭</div>
+                <div class="empty-state-text" style="font-size:11px;">No items to display</div>
+                <p style="font-size:9px;">Add ductwork items from the Input tab.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Three.js for 3D isometric preview -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
