@@ -1127,7 +1127,9 @@ select.form-control {
 .print-preview-content .cutlist-item-details .dimensions {
     font-weight: 600;
     color: var(--gray-800);
-    flex: 1;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
 }
 
 .print-preview-content .cutlist-item-details .quantity {

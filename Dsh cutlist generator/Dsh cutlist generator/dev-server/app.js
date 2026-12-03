@@ -2611,7 +2611,7 @@ const PrintPreview = {
             // Build connection display: fraction style if both sides have connections
             let connectionHTML = '';
             if (hasA && hasB) {
-                connectionHTML = `<span style="display:block; margin:4px auto; padding:4px 8px; border-radius:4px; line-height:1.3; background:#d1fae5 !important; color:#065f46 !important; width:fit-content;"><span class="conn-top" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideA}</span><span class="conn-line" style="display:block; width:100%; height:1px; background:#065f46 !important; margin:2px 0;"></span><span class="conn-bottom" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideB}</span></span>`;
+                connectionHTML = `<span style="display:inline-block; margin:0 4px; padding:2px 8px; border-radius:4px; line-height:1.3; background:#d1fae5 !important; color:#065f46 !important; width:auto; white-space:nowrap;"><span class="conn-top" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideA}</span><span class="conn-line" style="display:block; width:100%; height:1px; background:#065f46 !important; margin:2px 0;"></span><span class="conn-bottom" style="display:block; font-weight:600; font-size:10px; text-align:center; background:transparent !important; padding:0 !important; border-radius:0 !important;">${sideB}</span></span>`;
             } else if (hasA) {
                 connectionHTML = `<span class="connection">A: ${sideA}</span>`;
             } else if (hasB) {
@@ -2627,8 +2627,8 @@ const PrintPreview = {
                     <span style="color:#9ca3af; font-size:13px;">#${index + 1}</span>
                 </div>
                 <div class="cutlist-item-details">
-                    <span class="quantity">Qty: ${item.quantity}</span>
-                    <span class="dimensions">${item.dimensions}</span>
+                    <span class="quantity" style="flex: 0 0 auto !important;">Qty: ${item.quantity}</span>
+                    <span class="dimensions" style="flex: 0 0 auto !important; min-width: 0 !important; max-width: none !important;">${item.dimensions}</span>
                     ${connectionHTML}
                     ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
                 </div>
