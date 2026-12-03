@@ -151,9 +151,9 @@ const Utils = {
         const fmt = (val) => useFraction ? FractionUtil.formatFraction(val) : val.toString();
         switch (typeId) {
             case 'rectangular':
-                return `${fmt(dimensions.H)}"×${fmt(dimensions.W)}"×${fmt(dimensions.L)}"`;
+                return `${fmt(dimensions.H)}"/${fmt(dimensions.W)}"-${fmt(dimensions.L)}"`;
             default:
-                return `${fmt(dimensions.H)}"×${fmt(dimensions.W)}"×${fmt(dimensions.L)}"`;
+                return `${fmt(dimensions.H)}"/${fmt(dimensions.W)}"-${fmt(dimensions.L)}"`;
         }
     },
     
@@ -1481,10 +1481,11 @@ const UI = {
         
         // Update dimension fields based on duct type
         const dimensionFields = document.querySelectorAll('[id^="dim-"]');
+        const dims = d.dimensions || {};
         dimensionFields.forEach(field => {
             const param = field.id.replace('dim-', '');
-            if (d.dimensions[param] !== undefined) {
-                const val = d.dimensions[param];
+            if (dims[param] !== undefined) {
+                const val = dims[param];
                 // Show empty for 0, otherwise show the fraction
                 field.value = val === 0 ? '' : (FractionUtil.isFractional(val) ? FractionUtil.formatFraction(val) : val.toString());
                 field.style.display = 'block';
@@ -1502,7 +1503,7 @@ const UI = {
         // Show/hide dimension labels
         document.querySelectorAll('[id^="label-dim-"]').forEach(label => {
             const param = label.id.replace('label-dim-', '');
-            label.style.display = d.dimensions[param] !== undefined ? 'block' : 'none';
+            label.style.display = dims[param] !== undefined ? 'block' : 'none';
         });
 
         // Update other fields
@@ -1581,9 +1582,9 @@ const UI = {
                     </div>
                 </div>
                 <div class="cutlist-item-details">
-                    <span class="dimensions">${item.dimensions}</span>
-                    <span class="quantity">Qty: ${item.quantity}</span>
-                    ${(item.sideA && item.sideA !== 'none') && (item.sideB && item.sideB !== 'none') ? `<span class="connection-fraction"><span class="conn-top">${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span><span class="conn-line"></span><span class="conn-bottom">${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span></span>` : (item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : (item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''))}
+                    <span class="quantity" style="flex: 0 0 auto !important;">Qty: ${item.quantity}</span>
+                    <span class="dimensions" style="flex: 0 0 auto !important; min-width: 0 !important; max-width: none !important;">${item.dimensions}</span>
+                    ${(item.sideA && item.sideA !== 'none') && (item.sideB && item.sideB !== 'none') ? `<span class="connection-fraction"><span class="conn-top">${item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span> / <span class="conn-bottom">${item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span></span>` : (item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : (item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''))}
                     ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
                 </div>
             </div>
@@ -1601,22 +1602,107 @@ const UI = {
         const item = AppState.cutlist.find(i => i.id === id);
         if (!item) return;
         
-        // Load item into current duct form
-        AppState.currentDuct.typeId = item.typeId;
-        AppState.currentDuct.dimensions = {...item.dimensions};
-        AppState.currentDuct.quantity = item.quantity;
-        AppState.currentDuct.labelMode = item.labelMode || 'auto';
-        AppState.currentDuct.label = item.label || '';
-        AppState.currentDuct.sideA = item.sideA || 'none';
-        AppState.currentDuct.flangeSizeA = item.flangeSizeA || 1;
-        AppState.currentDuct.sideB = item.sideB || 'none';
-        AppState.currentDuct.flangeSizeB = item.flangeSizeB || 1;
-        AppState.currentDuct.wallThickness = item.wallThickness || 0.05;
-        AppState.currentDuct.notes = item.notes || '';
+        const modal = document.getElementById('edit-item-modal');
+        if (!modal) return;
         
-        // Update UI
-        UI.updateFields();
-        UI.showScreen('input');
+        // Store the item being edited
+        AppState.editingItemId = id;
+        
+        // Populate form fields
+        const typeSelect = document.getElementById('edit-type');
+        if (typeSelect) typeSelect.value = item.typeId || 'rectangular';
+        
+        const quantityInput = document.getElementById('edit-quantity');
+        if (quantityInput) quantityInput.value = item.quantity || 1;
+        
+        ['H', 'W', 'L'].forEach(param => {
+            const input = document.getElementById(`edit-dim-${param}`);
+            const dims = item.dimensionsObj || item.dimensions;
+            if (input && dims && dims[param] !== undefined) {
+                const val = dims[param];
+                input.value = val === 0 ? '' : (FractionUtil.isFractional(val) ? FractionUtil.formatFraction(val) : val.toString());
+                input.style.display = 'block';
+            }
+        });
+        
+        const sideASelect = document.getElementById('edit-side-a');
+        const sideBSelect = document.getElementById('edit-side-b');
+        if (sideASelect) sideASelect.value = item.sideA || 'none';
+        if (sideBSelect) sideBSelect.value = item.sideB || 'none';
+        
+        ['A', 'B'].forEach((side, idx) => {
+            const flangeInput = document.getElementById(`edit-flange-${side.toLowerCase()}`);
+            const flangeGroup = document.getElementById(`edit-flange-group-${side.toLowerCase()}`);
+            const sideVal = idx === 0 ? (item.sideA || 'none') : (item.sideB || 'none');
+            const flangeSize = idx === 0 ? (item.flangeSizeA || 1) : (item.flangeSizeB || 1);
+            if (flangeInput) flangeInput.value = flangeSize || 1;
+            if (flangeGroup) {
+                if (sideVal === 'flange' || sideVal === 'flange-in') {
+                    flangeGroup.style.display = 'block';
+                    flangeGroup.classList.add('show');
+                } else {
+                    flangeGroup.style.display = 'none';
+                    flangeGroup.classList.remove('show');
+                }
+            }
+        });
+        
+        const notesInput = document.getElementById('edit-notes');
+        if (notesInput) notesInput.value = item.notes || '';
+        
+        // Show modal
+        modal.style.display = 'flex';
+    },
+    
+    saveEditedItem() {
+        const id = AppState.editingItemId;
+        if (!id) return;
+        
+        const itemIndex = AppState.cutlist.findIndex(i => i.id === id);
+        if (itemIndex === -1) return;
+        
+        // Get form values
+        const typeId = document.getElementById('edit-type').value || 'rectangular';
+        const quantity = parseInt(document.getElementById('edit-quantity').value) || 1;
+        
+        const dimensions = {};
+        ['H', 'W', 'L'].forEach(param => {
+            const input = document.getElementById(`edit-dim-${param}`);
+            dimensions[param] = Utils.parseDimension(input.value);
+        });
+        
+        const sideA = document.getElementById('edit-side-a').value || 'none';
+        const sideB = document.getElementById('edit-side-b').value || 'none';
+        
+        const flangeSizeA = sideA === 'flange' || sideA === 'flange-in' ? 
+            (Utils.parseDimension(document.getElementById('edit-flange-a').value) || 1) : 0;
+        const flangeSizeB = sideB === 'flange' || sideB === 'flange-in' ? 
+            (Utils.parseDimension(document.getElementById('edit-flange-b').value) || 1) : 0;
+        
+        const notes = document.getElementById('edit-notes').value;
+        
+        // Get existing item and update it
+        const item = AppState.cutlist[itemIndex];
+        item.typeId = typeId;
+        item.dimensionsObj = {...dimensions};
+        item.dimensions = Utils.formatDimensions(dimensions, undefined, true);
+        item.quantity = quantity;
+        item.sideA = sideA;
+        item.sideB = sideB;
+        item.flangeSizeA = flangeSizeA;
+        item.flangeSizeB = flangeSizeB;
+        item.notes = notes;
+        
+        // Re-render cutlist
+        UI.renderCutlist();
+        Utils.saveToLocalStorage();
+        
+        // Close modal
+        const modal = document.getElementById('edit-item-modal');
+        if (modal) modal.style.display = 'none';
+        
+        // Clear editing ID
+        AppState.editingItemId = null;
     },
     
     deleteItem(id) {
@@ -1700,6 +1786,22 @@ const UI = {
         if (btn) {
             btn.classList.add('added');
             setTimeout(() => btn.classList.remove('added'), 1000);
+        }
+    },
+    
+    // Helper: show/hide flange size inputs based on connection type
+    updateEditFlangeFields() {
+        const sideA = document.getElementById('edit-side-a')?.value || 'none';
+        const sideB = document.getElementById('edit-side-b')?.value || 'none';
+        const groupA = document.getElementById('edit-flange-group-a');
+        const groupB = document.getElementById('edit-flange-group-b');
+        if (groupA) {
+            groupA.style.display = (sideA === 'flange' || sideA === 'flange-in') ? 'block' : 'none';
+            groupA.classList.toggle('show', sideA === 'flange' || sideA === 'flange-in');
+        }
+        if (groupB) {
+            groupB.style.display = (sideB === 'flange' || sideB === 'flange-in') ? 'block' : 'none';
+            groupB.classList.toggle('show', sideB === 'flange' || sideB === 'flange-in');
         }
     }
 };
@@ -2019,6 +2121,42 @@ const Events = {
                 PrintPreview.render();
             });
         }
+
+        // ===== Edit Item Modal Event Handlers =====
+        const editModalClose = document.getElementById('edit-modal-close');
+        if (editModalClose) {
+            editModalClose.addEventListener('click', () => {
+                const modal = document.getElementById('edit-item-modal');
+                if (modal) modal.style.display = 'none';
+                AppState.editingItemId = null;
+            });
+        }
+
+        const editModalCancel = document.getElementById('edit-modal-cancel');
+        if (editModalCancel) {
+            editModalCancel.addEventListener('click', () => {
+                const modal = document.getElementById('edit-item-modal');
+                if (modal) modal.style.display = 'none';
+                AppState.editingItemId = null;
+            });
+        }
+
+        const editModalSave = document.getElementById('edit-modal-save');
+        if (editModalSave) {
+            editModalSave.addEventListener('click', () => {
+                UI.saveEditedItem();
+            });
+        }
+
+        // Side A/B selects for flange size visibility
+        const editSideA = document.getElementById('edit-side-a');
+        const editSideB = document.getElementById('edit-side-b');
+        if (editSideA) {
+            editSideA.addEventListener('change', UI.updateEditFlangeFields);
+        }
+        if (editSideB) {
+            editSideB.addEventListener('change', UI.updateEditFlangeFields);
+        }
         
         // Export CSV (removed)
         
@@ -2049,7 +2187,7 @@ const Events = {
                 ProjectUI.openManageModal();
             });
         }
-
+        
         // Import project file
         const importFile = document.getElementById('import-project-file');
         if (importFile) {
@@ -2593,7 +2731,8 @@ const PrintPreview = {
         // Helper: format side connection with optional flange size
         function formatSide(side, flangeSize) {
             if (!side || side === 'none') return 'None';
-            let text = side.charAt(0).toUpperCase() + side.slice(1);
+            // Proper capitalization for S&D and D&S
+            let text = side === 'sd' ? 'S&D' : side === 'ds' ? 'D&S' : side.charAt(0).toUpperCase() + side.slice(1);
             // Skip flange size for S&D and D&S connections
             if (flangeSize && side !== 'sd' && side !== 'ds') {
                 text += ' (' + FractionUtil.formatFraction(flangeSize) + '" flange)';
