@@ -1583,8 +1583,7 @@ const UI = {
                 <div class="cutlist-item-details">
                     <span class="dimensions">${item.dimensions}</span>
                     <span class="quantity">Qty: ${item.quantity}</span>
-                    ${item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : ''}
-                    ${item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''}
+                    ${(item.sideA && item.sideA !== 'none') && (item.sideB && item.sideB !== 'none') ? `<span class="connection-fraction"><span class="conn-top">${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span><span class="conn-line"></span><span class="conn-bottom">${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span></span>` : (item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : (item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''))}
                     ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
                 </div>
             </div>
@@ -2595,7 +2594,8 @@ const PrintPreview = {
         function formatSide(side, flangeSize) {
             if (!side || side === 'none') return 'None';
             let text = side.charAt(0).toUpperCase() + side.slice(1);
-            if (flangeSize) {
+            // Skip flange size for S&D and D&S connections
+            if (flangeSize && side !== 'sd' && side !== 'ds') {
                 text += ' (' + FractionUtil.formatFraction(flangeSize) + '" flange)';
             }
             return text;
