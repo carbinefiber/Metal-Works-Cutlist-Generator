@@ -1584,7 +1584,7 @@ const UI = {
                 <div class="cutlist-item-details">
                     <span class="quantity" style="flex: 0 0 auto !important;">Qty: ${item.quantity}</span>
                     <span class="dimensions" style="flex: 0 0 auto !important; min-width: 0 !important; max-width: none !important;">${item.dimensions}</span>
-                    ${(item.sideA && item.sideA !== 'none') && (item.sideB && item.sideB !== 'none') ? `<span class="connection-fraction"><span class="conn-top">${item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span> / <span class="conn-bottom">${item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span></span>` : (item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}${item.flangeSizeA && item.sideA !== 'sd' && item.sideA !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeA) + '" flange)' : ''}</span>` : (item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}${item.flangeSizeB && item.sideB !== 'sd' && item.sideB !== 'ds' ? ' (' + FractionUtil.formatFraction(item.flangeSizeB) + '" flange)' : ''}</span>` : ''))}
+                    ${(item.sideA && item.sideA !== 'none') && (item.sideB && item.sideB !== 'none') ? `<span class="connection-fraction"><span class="conn-top">${item.sideA === 'flange' ? FractionUtil.formatFraction(item.flangeSizeA) + '" Flange Out' : item.sideA === 'flange-in' ? FractionUtil.formatFraction(item.flangeSizeA) + '" Flange In' : item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}</span> / <span class="conn-bottom">${item.sideB === 'flange' ? FractionUtil.formatFraction(item.flangeSizeB) + '" Flange Out' : item.sideB === 'flange-in' ? FractionUtil.formatFraction(item.flangeSizeB) + '" Flange In' : item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}</span></span>` : (item.sideA && item.sideA !== 'none' ? `<span class="connection">A: ${item.sideA === 'flange' ? FractionUtil.formatFraction(item.flangeSizeA) + '" Flange Out' : item.sideA === 'flange-in' ? FractionUtil.formatFraction(item.flangeSizeA) + '" Flange In' : item.sideA === 'sd' ? 'S&D' : item.sideA === 'ds' ? 'D&S' : item.sideA.charAt(0).toUpperCase() + item.sideA.slice(1)}</span>` : (item.sideB && item.sideB !== 'none' ? `<span class="connection">B: ${item.sideB === 'flange' ? FractionUtil.formatFraction(item.flangeSizeB) + '" Flange Out' : item.sideB === 'flange-in' ? FractionUtil.formatFraction(item.flangeSizeB) + '" Flange In' : item.sideB === 'sd' ? 'S&D' : item.sideB === 'ds' ? 'D&S' : item.sideB.charAt(0).toUpperCase() + item.sideB.slice(1)}</span>` : ''))}
                     ${item.notes ? `<span class="notes">${item.notes}</span>` : ''}
                 </div>
             </div>
@@ -2731,13 +2731,16 @@ const PrintPreview = {
         // Helper: format side connection with optional flange size
         function formatSide(side, flangeSize) {
             if (!side || side === 'none') return 'None';
-            // Proper capitalization for S&D and D&S
-            let text = side === 'sd' ? 'S&D' : side === 'ds' ? 'D&S' : side.charAt(0).toUpperCase() + side.slice(1);
-            // Skip flange size for S&D and D&S connections
-            if (flangeSize && side !== 'sd' && side !== 'ds') {
-                text += ' (' + FractionUtil.formatFraction(flangeSize) + '" flange)';
+            // Flange-Out: show size first then name (e.g., 1" Flange Out)
+            if (side === 'flange') {
+                return FractionUtil.formatFraction(flangeSize) + '" Flange Out';
             }
-            return text;
+            // Flange-In: show size first then name (e.g., 1" Flange In)
+            if (side === 'flange-in') {
+                return FractionUtil.formatFraction(flangeSize) + '" Flange In';
+            }
+            // Proper capitalization for S&D and D&S
+            return side === 'sd' ? 'S&D' : side === 'ds' ? 'D&S' : side.charAt(0).toUpperCase() + side.slice(1);
         }
 
         // Build cutlist items
@@ -2782,6 +2785,8 @@ const PrintPreview = {
             itemsContainer.style.transform = `scale(${this.scale})`;
             itemsContainer.style.transformOrigin = 'top center';
             itemsContainer.style.width = `${100 / this.scale}%`;
+            itemsContainer.style.maxWidth = '100%';
+            itemsContainer.style.overflow = 'hidden';
         }
     },
 

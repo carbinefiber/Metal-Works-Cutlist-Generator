@@ -286,6 +286,110 @@
         </div>
     </div>
 
+    <!-- Edit Item Modal (from cutlist) -->
+    <div class="edit-modal-backdrop" id="edit-item-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:10004; align-items:center; justify-content:center; padding:20px;">
+        <div class="edit-modal-card" style="background:#fff; border-radius:16px; padding:24px; max-width:500px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="font-size:16px; font-weight:700; color:#1f2937; margin:0;">✏️ Edit Duct Item</h3>
+                <button class="btn btn-outline" id="edit-modal-close" style="padding:8px 16px; font-size:14px;">✕</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:16px;">
+                <div style="flex:1;">
+                    <div style="font-size:12px; color:#6b7280; margin-bottom:2px;">Type</div>
+                    <select id="edit-type" class="form-control" style="font-size:14px;">
+                        <option value="rectangular">Straight Duct</option>
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <div style="font-size:12px; color:#6b7280; margin-bottom:2px;">Quantity</div>
+                    <input type="number" id="edit-quantity" class="form-control" value="1" min="1" style="font-size:14px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <div style="font-size:12px; font-weight:600; color:#374151; margin-bottom:8px;">Dimensions</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:80px;">
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Height (H)</div>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <input type="text" id="edit-dim-H" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true" style="flex:1;">
+                            <button class="fraction-ruler-btn" data-dim="edit-dim-H" title="Use Fraction Ruler">📏</button>
+                        </div>
+                    </div>
+                    <div style="flex:1; min-width:80px;">
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Width (W)</div>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <input type="text" id="edit-dim-W" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true" style="flex:1;">
+                            <button class="fraction-ruler-btn" data-dim="edit-dim-W" title="Use Fraction Ruler">📏</button>
+                        </div>
+                    </div>
+                    <div style="flex:1; min-width:80px;">
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Length (L)</div>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <input type="text" id="edit-dim-L" class="form-control dim-fraction" placeholder="0" autocomplete="off" data-fraction="true" style="flex:1;">
+                            <button class="fraction-ruler-btn" data-dim="edit-dim-L" title="Use Fraction Ruler">📏</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <div style="font-size:12px; font-weight:600; color:#374151; margin-bottom:8px;">Connections</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:140px;">
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Side A</div>
+                        <select id="edit-side-a" class="form-control" style="font-size:14px;">
+                            <option value="none">None</option>
+                            <option value="flange">Flange-Out</option>
+                            <option value="flange-in">Flange-In</option>
+                            <option value="sd">S&D</option>
+                            <option value="ds">D&S</option>
+                            <option value="raw">Raw</option>
+                        </select>
+                    </div>
+                    <div style="flex:1; min-width:140px;">
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Side B</div>
+                        <select id="edit-side-b" class="form-control" style="font-size:14px;">
+                            <option value="none">None</option>
+                            <option value="flange">Flange-Out</option>
+                            <option value="flange-in">Flange-In</option>
+                            <option value="sd">S&D</option>
+                            <option value="ds">D&S</option>
+                            <option value="raw">Raw</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="edit-flange-sizes" style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1; min-width:100px;" id="edit-flange-group-a" hidden>
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Flange Size A</div>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <input type="text" id="edit-flange-a" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" style="flex:1;">
+                            <button class="fraction-ruler-btn" data-dim="edit-flange-a" title="Use Fraction Ruler">📏</button>
+                        </div>
+                    </div>
+                    <div style="flex:1; min-width:100px;" id="edit-flange-group-b" hidden>
+                        <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Flange Size B</div>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <input type="text" id="edit-flange-b" class="form-control dim-fraction" placeholder="1" autocomplete="off" data-fraction="true" style="flex:1;">
+                            <button class="fraction-ruler-btn" data-dim="edit-flange-b" title="Use Fraction Ruler">📏</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <div style="font-size:11px; color:#6b7280; margin-bottom:2px;">Notes</div>
+                <textarea id="edit-notes" class="form-control" rows="2" placeholder="Special instructions..." style="font-size:14px;"></textarea>
+            </div>
+
+            <div class="buttons-row">
+                <button class="btn btn-outline" id="edit-modal-cancel" style="flex:1;">Cancel</button>
+                <button class="btn btn-success" id="edit-modal-save" style="flex:1;">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
     <!-- New Project Modal -->
     <div class="project-modal-backdrop" id="new-project-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:10002; align-items:center; justify-content:center; padding:20px;">
         <div class="project-modal-card" style="background:#fff; border-radius:16px; padding:24px; max-width:400px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
@@ -412,10 +516,10 @@
 
         <!-- Print Preview Content -->
         <div class="print-preview-content" id="print-preview-content" style="flex:1; overflow:auto;">
-            <div id="print-preview-header-info" style="text-align:center; margin-bottom:8px;">
-                <h1 style="font-size:12px; font-weight:700; color:#1f2937; margin-bottom:2px;">HVAC Cutlist</h1>
-                <div id="print-preview-project-info" style="font-size:9px; color:#6b7280;"></div>
-                <div id="print-preview-date" style="font-size:8px; color:#9ca3af; margin-top:1px;"></div>
+            <div id="print-preview-header-info" style="text-align:center; margin-bottom:8px; max-width:100%; overflow:hidden;">
+                <h1 style="font-size:12px; font-weight:700; color:#1f2937; margin-bottom:2px; width:100%;">HVAC Cutlist</h1>
+                <div id="print-preview-project-info" style="font-size:9px; color:#6b7280; text-align:center; width:100%;"></div>
+                <div id="print-preview-date" style="font-size:8px; color:#9ca3af; margin-top:1px; text-align:center; width:100%;"></div>
             </div>
             <div id="print-cutlist-items"></div>
             <div id="print-empty-state" class="empty-state" style="display:none;">
