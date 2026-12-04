@@ -7,8 +7,8 @@
 - **App:** HVAC Field Cutlist Generator — a mobile-friendly Progressive Web App for HVAC fabrication technicians
 - **Purpose:** Measure ductwork on-site, input dimensions with real-time 3D preview, generate printable cutlists, work offline
 - **Tech Stack:** Vanilla JavaScript, Three.js r128 (isometric 3D preview), CSS2DRenderer for labels, localStorage persistence
-- **URL:** http://localhost:4000
-- **Current Version:** 0.3.0-dev
+- **URL:** http://localhost:3000
+- **Current Version:** 0.4.0-dev
 
 ---
 
@@ -18,10 +18,10 @@
 Dsh cutlist generator/
 ├── Dsh cutlist generator/
 │   ├── dev-server/
-│   │   ├── index.html        # Main HTML structure (348 lines)
-│   │   ├── styles.css        # All CSS styling (1006 lines)
-│   │   ├── app.js            # Core application logic (2186+ lines)
-│   │   ├── server.js         # Node.js HTTP dev server (port 4000)
+│   │   ├── index.html        # Main HTML structure (419 lines)
+│   │   ├── styles.css        # All CSS styling (1222 lines)
+│   │   ├── app.js            # Core application logic (2662 lines)
+│   │   ├── server.js         # Node.js HTTP dev server (port 3000)
 │   │   └── README.md
 │   └── PROJECT_BLUEPRINT.md
 ├── devlog.md                 # This file
@@ -39,7 +39,8 @@ Dsh cutlist generator/
 - **Connection Types** — Flange-Out, Flange-In, S&D, D&S, Raw, None for both Side A and Side B (with 3D geometry for all types)
 - **3D Preview** — Three.js r128, OrbitControls (rotate/zoom), CSS2DRenderer labels
 - **Cutlist Management** — add/edit/delete/reorder/search items
-- **Export** — printable PDF (print-optimized CSS), CSV download
+- **Export** — **Full-Screen Print Preview** (scrollable preview with sort/filter controls, print-optimized CSS), CSV download
+- **Print Preview** — Full-screen modal showing sorted/filtered cutlist items; supports sorting by chronological order, type, width, height, or length (ascending/descending); supports filtering by type, width, height, or length; live item count display; **paper-size scaling view** (Letter, A4, A5, Legal) toggle for preview as if printed
 - **Persistence** — localStorage auto-save after every cutlist modification
 - **Project Management** — multi-project support (create, load, save, export/import JSON)
 - **Fraction Ruler** — touch-friendly fraction input (16ths)
@@ -243,13 +244,96 @@ Dsh cutlist generator/
 - [ ] Consider React Native + react-three-fiber for true native mobile performance
 - [ ] Add barcode/QR code generation for cutlist items
 - [ ] Cloud backup/sync option
+- [ ] Print preview — improve print dialog handling on Android/iOS browsers
+
+---
+
+### 2026-12-02 — Full-Screen Print Preview with Sort and Filter
+
+**Goal:** Replace the native Android print modal with a custom full-screen, scrollable print preview page with sorting and filtering controls.
+
+#### Features Added
+- **Print Preview Modal** — Full-screen overlay replacing `window.print()` modal; shows all cutlist items with project info, date, and item details
+- **Sort Controls** — Two dropdowns: `sort by` (chronological, type, width, height, length) and `sort direction` (ascending/descending)
+- **Filter Controls** — Two dropdowns: `filter by` (type, width, height, length) and `filter value` (populated dynamically from available values), plus a Clear button
+- **Item Count** — Shows `"X of Y items"` indicating how many pass the active filter
+- **Title Updates** — Header title updates to show active sort/filter combinations (e.g., "Print Preview — Type ↓")
+- **Print-Optimized CSS** — `@media print` rules hide header, toolbar, and buttons; show only cutlist content with proper page-break handling
+- **Project Info Display** — Shows project title, job number, material in the preview header (when a project is active)
+
+#### Technical Implementation
+- **PrintPreview Module** — New module in `app.js` with `open()`, `close()`, `render()`, `print()` methods
+- **Sort Logic** — `getPreviewItems()` applies sorting in-memory (chronological keeps add order, type sorts alphabetically, width/height/length sort numerically)
+- **Filter Logic** — `getFilterValues()` extracts unique values for the current filter type; filter values populated as dropdown options
+- **Event Handlers** — Sort/filter dropdown changes trigger `render()` in real-time; Clear button resets all filters
+- **CSS** — Flex layout with fixed header/toolbar and independently scrollable content area; print CSS hides non-print elements
+- **Integration** — Both the hamburger menu "🖨️ Print" button and the cutlist "📤 Export" button now open the print preview instead of triggering `window.print()`
+
+#### Files Modified
+- `index.html` — Added print preview modal HTML structure (~70 lines)
+- `styles.css` — Added print preview modal CSS + print-optimized styles (~120 lines)
+- `app.js` — Added PrintPreview module (~130 lines), event handlers (~50 lines)
+
+#### Design Decisions
+
+| Feature | Decision | Reasoning |
+|---------|----------|-----------|
+| Sort/filter scope | Preview-only (doesn't modify cutlist) | Sort/filter are for viewing/printing; actual data order stays unchanged |
+| Filter granularity | Whole-inch values only | Simpler UX for field use; fractional values would create too many options |
+| Sort options | Chronological, type, width, height, length | Covers all common field sorting needs |
+| Print behavior | `window.print()` after modal is displayed | Browser's native print dialog handles PDF generation; print CSS ensures clean output |
+| Layout | Fixed header + toolbar, scrollable content | Keeps sort/filter controls visible at all times while scrolling through items |
+
+---
+
+### 2026-12-02 — Print Preview Bug Fixes
+
+**Goal:** Fix bugs in the print preview's sort/filter functionality and make notes optional.
+
+#### Issues Fixed
+
+1. **Filter Value Dropdown Text Bug** — The `updateFilterDropdown()` method had a ternary expression that checked `v === 'type'` (where `v` is the actual value like "Straight Duct") instead of checking `this.filterBy === 'type'`. This caused incorrect filter value display text. Replaced with a proper if/else block that formats the label based on `this.filterBy`.
+
+2. **Filter Value Dropdown State Sync** — When switching `filterBy` from a specific value to "none", the filter value dropdown was not resetting to "All". Now it explicitly sets `filterValueSelect.value = 'all'` and calls `updateFilterDropdown()` to rebuild options.
+
+3. **Title Update Logic** — Improved the title display to show proper filter labels (e.g., "Width: 16\" W") instead of raw filter values.
+
+4. **Notes Validation** — Notes field is now optional (was incorrectly requiring notes to be filled).
+
+5. **Ruler Modal Display Bug** — The ruler modal HTML had `display:none` specified twice in the inline style, which could cause display issues. Removed the duplicate.
+
+6. **Chronological Sort After Filter** — Added clarification that chronological sorting preserves original add order even after filtering.
+
+---
+
+### 2026-12-02 — Tailscale Network Access
+
+**Goal:** Make the dev server accessible over Tailscale for remote testing on mobile devices.
+
+#### Changes Made
+- Created `server4000.js` — standalone Node.js dev server on port 4000
+- Server binds to `0.0.0.0` (all interfaces) instead of `127.0.0.1` (localhost only)
+- Port 3000 server remains unchanged (localhost only)
+
+#### Access URLs
+
+| Method | URL |
+|--------|-----|
+| Local | http://127.0.0.1:4000 |
+| Tailscale | http://100.123.174.17:4000 |
+
+Any device on your Tailscale network can now access the app over the wire.
 
 ---
 
 ## How to Run
 
 ```bash
-# Port 4000 is already running the dev server
+# Port 4000 — accessible locally and over Tailscale (bound to 0.0.0.0)
+cd "Dsh cutlist generator/Dsh cutlist generator/dev-server"
+node server4000.js
+
+# Port 3000 — localhost only (bound to 127.0.0.1)
 cd "Dsh cutlist generator/Dsh cutlist generator/dev-server"
 node server.js
 
@@ -261,8 +345,105 @@ python -m http.server 4000
 # Right-click index.html → "Open with Live Server"
 ```
 
-Visit: **http://localhost:4000**
+Visit: **http://127.0.0.1:4000** (local) or **http://100.123.174.17:4000** (Tailscale)
 
 ---
 
-*Last updated: 2026-12-02*
+---
+
+### 2026-12-02 — Paper-Size Scaling Print Preview
+
+**Goal:** Let users view the print preview scaled to actual paper proportions (as if printed), while keeping sort/filter controls active.
+
+#### Features Added
+- **Paper Size Selector** — Dropdown with 4 paper sizes: Letter (8.5×11"), A4 (210×297mm), A5 (148×210mm), Legal (8.5×14")
+- **Scale to Paper Toggle** — Button switches between mobile scroll view and paper-scale view; the paper page is scaled to fit the viewport while maintaining its aspect ratio
+- **Paper-Sized Preview** — White "page" with shadow, scaled proportionally so items appear as they would on real paper
+- **Automatic Scaling** — Calculates optimal scale factor to fit the page in the viewport while maintaining aspect ratio (scales down to fit, never up)
+- **Sort & Filter Preserved** — All existing sort (chronological, type, width, height, length) and filter (by type, width, height, length) controls work identically in both views
+
+#### Technical Implementation
+- **PrintPreview.pageSize** — Tracks selected paper size ('letter', 'a4', 'a5', 'legal')
+- **PrintPreview.paperSizes** — Object mapping paper names to dimensions in pixels (72 DPI)
+- **PrintPreview.updatePaperScaling()** — Calculates scale factor based on viewport size and paper dimensions, applies `transform: scale()` to the paper page
+- **Paper wrapper** — New `#print-paper-wrapper` element with `#print-paper-page` that renders items at paper proportions
+- **Toggle button** — `#btn-toggle-paper-scale` switches between scroll view and paper-scale view
+
+#### Files Modified
+- `index.html` — Added paper size dropdown, toggle button, and paper wrapper HTML structure
+- `styles.css` — Added `.print-paper-wrapper`, `.print-paper-page`, and `.print-paper-content` styles
+- `app.js` — Added paper size state, toggle handler, scaling logic to `PrintPreview` module
+
+#### Design Decisions
+
+| Feature | Decision | Reasoning |
+|---------|----------|-----------|
+| Toggle vs auto-detect | Explicit toggle button | Users may want to switch between views; auto-detection would be confusing |
+| Paper sizes | Letter, A4, A5, Legal | Covers all common international paper formats |
+| Scaling approach | CSS transform scale() | Preserves aspect ratio, performs well on mobile |
+| Scale limit | Math.min(scaleX, scaleY, 1) | Never scale up beyond 1× to avoid pixelation |
+
+---
+
+### 2026-12-02 — Full-Screen Print Preview with Scale Control & Fraction-Style Connections
+
+**Goal:** Replace `window.print()` with a custom full-screen print preview modal with sorting, filtering, scale control, and improved connection display.
+
+#### Features Added
+- **Print Preview Modal** — Full-screen overlay with header (Close/Print buttons), sort/filter toolbar, and scrollable cutlist content
+- **Sort Controls** — Chronological, type, width, height, length with ascending/descending direction
+- **Filter Controls** — Filter by type, width, height, or length with dynamic value options and Clear button
+- **Scale Control** — Dropdown with presets (30%, 40%, 50%, 75%, 100%, 125%, 150%, 200%) and Reset button; applies CSS transform scale to cutlist items container
+- **Fraction-Style Connections** — When both Side A and Side B have connections, displays as vertical fraction with horizontal divider (e.g., "S&D / D&S")
+- **Quantity First** — Reordered display: Qty → Dimensions → Connections
+- **Compact Layout** — Reduced typography and spacing throughout (font sizes down to 8px, tight padding)
+- **Skip Flange Text** — S&D and D&S connections no longer show "(1\" flange)" text
+- **Dimension Format** — Changed from `20"×10"×40"` to `20"/10"-40"` format
+
+#### Edit Item Modal
+- **Simplified Modal** — Standalone modal for editing cutlist items without switching to Input screen
+- **Fraction Ruler Support** — Each dimension input has a 📏 fraction ruler button
+- **Smart Flange Fields** — Flange size inputs appear only when Flange-Out or Flange-In is selected
+- **Save Button** — Saves changes back to the cutlist item and re-renders
+
+#### Technical Implementation
+- **PrintPreview Module** — `getPreviewItems()`, `getFilterValues()`, `updateFilterDropdown()`, `render()`, `open()`, `close()`, `print()` methods
+- **Scale Application** — CSS `transform: scale()` on `#print-cutlist-items` with `transformOrigin: top center` and width compensation
+- **Fraction Layout** — Inline-block container with `display: inline` span elements for top/bottom connections and `/` separator
+- **Edit Modal** — New `#edit-item-modal` with form fields, event handlers, and `saveEditedItem()` method
+- **Dimension Fix** — `updateFields()` now correctly reads from `dimensionsObj` instead of string-formatted `dimensions`
+
+---
+
+### 2026-12-02 — Bug Fixes & Polish
+
+**Issues Fixed**
+1. **Print preview layout** — Dimensions no longer stretch across entire row (`flex: 0 0 auto`)
+2. **Fraction alignment** — Changed from `display: block` to `display: inline-block` for proper inline flow
+3. **S&D/D&S capitalization** — Fixed to show "S&D" instead of "Sd" via explicit check in `formatSide()`
+4. **Edit item modal** — Fixed to populate from `item.dimensionsObj` instead of string-formatted `item.dimensions`
+5. **Main UI dimension inputs** — Fixed `updateFields()` to read from `dimensionsObj` object instead of `dimensions` string
+6. **Divider thickness** — Reduced to `0.5px` (browser minimum) for clean fraction line
+7. **Scale default** — Changed from 75% to 30% for maximum content density
+
+---
+
+### 2026-12-03/04 — Print UI Redesign & Print Preview Fixes
+
+**New Features**
+- **Custom print modal** — Replaced native print button with clean modal offering 3 options: Print, Save as PDF, Export CSV
+- **Flange display format** — Changed from "Flange Out (1" flange)" to "1" Flange Out" — size first, no leading quote
+- **Raw connection fix** — Raw connections no longer show "(1" flange)" text
+- **Print preview layout** — Duct detail cards left-aligned (not centered), project header centered at top
+- **Blue header hidden** — `.print-preview-header` blue bar removed from print preview UI
+- **Print button added** — 🖨️ Print button on toolbar next to item count
+
+**Print Preview Fixes**
+- **Missing `@media print` closing brace** — First `@media print` block was missing `}`, causing all subsequent CSS to be incorrectly inside it
+- **`#print-page` wrapper removed** — Header and cutlist items now direct siblings in `.print-preview-content`
+- **Scale transform removed in print** — `transform: scale()` on cutlist wrapper no longer causes page splits in print output
+- **Print document container** — Print uses a dedicated `#print-document` div with clean HTML, avoiding page break issues
+
+---
+
+*Last updated: 2026-12-04*
